@@ -23,7 +23,12 @@ const MAPS = {
   alley: { HOT: [], SMOKE: [[1382, 352], [645, 258], [1353, 247], [1731, 194]], BUSH: [], RIVER: [], BRIDGE: [], lamp: 0, moon: 0,
     TREES: [[174, 456, 80, 138], [786, 450, 72, 125], [1174, 435, 64, 112], [1740, 462, 84, 132], [202, 880, 82, 145], [154, 228, 38, 58], [1788, 222, 28, 55], [1300, 480, 54, 90], [120, 1125, 170, 90], [1790, 1130, 170, 80], [890, 1155, 80, 45], [1778, 765, 58, 32]],
     HOUSE: [[612, 252, 88, 66], [1296, 240, 82, 70], [1674, 190, 88, 68]], win: [[[678, 305]], [[1315, 278], [1348, 293], [1362, 291]], [[1696, 224]]], say: [[656, 250], [1338, 240], [1716, 188]],
-    YARD: [[[1386, 846], [1644, 806], [1846, 982], [1548, 1044]]] }
+    YARD: [[[1386, 846], [1644, 806], [1846, 982], [1548, 1044]]] },
+  // 소미네 동네: ICE 언 연못 [가운데 x, y, 반너비, 반높이], YARD 아직 빈 자리
+  home: { HOT: [['mill', '풍차', 53.5, 10, 9.5, 19]], SMOKE: [[1397, 232], [397, 232], [1587, 232]].slice(1), BUSH: [], RIVER: [], BRIDGE: [], lamp: 0, moon: 1, ICE: [958, 682, 215, 78],
+    TREES: [[195, 300, 75, 125], [78, 300, 50, 95], [85, 610, 100, 150], [1770, 305, 85, 140], [1665, 330, 48, 78], [1884, 315, 45, 80], [502, 265, 28, 45], [335, 245, 28, 48], [225, 680, 60, 50], [1870, 445, 65, 50], [70, 415, 80, 45], [870, 507, 32, 18], [1040, 480, 36, 22]],
+    HOUSE: [[362, 235, 98, 62], [1533, 236, 80, 56]], win: [[[433, 280]], [[1550, 282]]], say: [[410, 240], [1573, 242]],
+    YARD: [[[180, 500], [530, 402], [800, 495], [460, 624]], [[1120, 495], [1395, 398], [1738, 495], [1450, 616]], [[1255, 860], [1500, 742], [1845, 860], [1565, 1024]], [[758, 900], [1155, 900], [1240, 1120], [675, 1115]]] }
 };
 let M = MAPS.plaza;
 const inside = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
@@ -87,6 +92,19 @@ function glow(x, y, r, col, ms, delay = 0, peak = 1) {
   if (calm()) return; const e = document.createElement('i'); e.className = 'glow'; e.style.cssText = `left:${x / VW * 100}%;top:${y / VH * 100}%;width:${r / VW * 200}%;--c:${col}`; $('stage').append(e);
   e.animate([{ opacity: 0 }, { opacity: peak, offset: 0.2 }, { opacity: peak, offset: 0.65 }, { opacity: 0 }], { duration: ms, delay, fill: 'backwards' }).onfinish = () => e.remove();
 }
+// 언 연못: 동물이 미끄러지며 지나감
+function skate() {
+  if (document.querySelector('.ska')) return; const [a, b, w, h] = M.ICE, who = turn('ska', ['hamster', 'catknit', 'rabbit', 'dogscarf']), e = document.createElement('img'), S = $('stage'), H = 118;
+  e.className = 'ska'; e.src = `${G}v_${who}.webp`; e.alt = ''; e.style.cssText = `position:absolute;left:0;top:0;height:${H / VH * 100}%;pointer-events:none;z-index:1;opacity:0`; S.insertBefore(e, S.querySelector('.lot'));
+  const run = () => { const s = S.offsetWidth / VW, W = e.offsetWidth, K = many(25, (i) => { const t = i / 24, q = -2.9 + t * 7.6, z = 0.82; return { transform: `translate(${(a + Math.cos(q) * w * z) * s - W / 2}px,${(b + 34 + Math.sin(q) * h * 0.62 - H) * s}px) rotate(${Math.sin(q) * -9}deg)`, opacity: t < 0.04 || t > 0.97 ? 0 : 1 }; }); Fx.play('whoosh'); setTimeout(() => { if (!going) talk(turn('ice', ['미끌미끌, 재미있다!', '빙글빙글 돌아요!', '같이 타요, 소미!']), e); }, 300); e.animate(K, { duration: calm() ? 10 : 3600, easing: 'ease-in-out' }).onfinish = () => { Fx.play('twinkle'); const [X, Y, u] = at(a - 60, b); stars(X, Y, 8, 60 * u + 20); e.remove(); }; };
+  if (e.complete) run(); else { e.onload = run; e.onerror = () => e.remove(); }
+}
+// 아직 빈 자리: 눈 속에서 동물이 폴짝 나와 한마디
+function visit(x, y) {
+  if (document.querySelector('.vis')) return; const e = document.createElement('img'), S = $('stage'); e.className = 'vis'; e.src = `${G}v_${turn('vis', ['rabbit', 'catknit', 'hamster'])}.webp`; e.alt = ''; e.style.cssText = `position:absolute;left:${x / VW * 100}%;top:${y / VH * 100}%;height:11%;translate:-50% -100%;transform-origin:50% 100%;pointer-events:none;z-index:1`; S.insertBefore(e, S.querySelector('.lot'));
+  const run = () => { Fx.play('snow'); const [X, Y, s] = at(x, y); Dust(many(14, () => { const a = R(-2.7, -0.44), q = R(70, 170); return { c: '#fff', e: EDGE, x: X, y: Y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, g: 320, r: R(3, 7) * Math.max(0.6, s), l: 0.7 }; })); setTimeout(() => { Fx.play('peek'); talk(turn('visit', ['여기엔 뭐가 생길까요?', '새 집이 들어올 자리예요!', '아빠가 생각하고 있대요!']), e); }, 260); e.animate([{ transform: 'scale(.2)', opacity: 0, easing: 'cubic-bezier(.2,1.6,.4,1)' }, { transform: 'none', opacity: 1, offset: 0.14 }, { transform: 'translateY(-14%)', offset: 0.24 }, { transform: 'none', offset: 0.34 }, { transform: 'none', opacity: 1, offset: 0.9 }, { transform: 'scale(.3)', opacity: 0 }], { duration: 2900 }).onfinish = () => e.remove(); };
+  if (e.complete) run(); else { e.onload = run; e.onerror = () => e.remove(); }
+}
 // 덤불 뒤에서 동물이 빼꼼
 function peek(i) {
   if (document.querySelector('.peek')) return; const B = BUSH[i], [x, y, h] = B.a, who = turn('peek', season === 'winter' ? ['rabbit', 'catknit', 'hamster'] : ['rabbit', 'cat', 'chick', 'hamster']);
@@ -110,6 +128,9 @@ const PLAY = {
   dog(b) { wig(b, 'hop'); Fx.play('bark'); const [X, Y] = mid(b, 0.5, 0); hearts(X, Y + 6, 4); talk(turn('dog', ['멍멍!', '왈왈!', '쓰다듬어 줘서 좋아요!']), b); },
   water(b) { Fx.play('water'); const [X, Y] = mid(b, 0.5, 0.3), s = at(0, 0)[2]; splash(X, Y, s * 1.2, 0.8); },
   fall() { Fx.play('water'); const [X, Y, s] = at(392, 372); splash(X, Y, s); },
+  igloo(b) { wig(b, 'wig'); Fx.play('knock'); const [X, Y] = mid(b, 0.5, 0.2); hearts(X, Y, 4); talk(turn('igloo', ['똑똑! 누가 살고 있을까요?', '이글루 안은 따뜻해요', '눈으로 만든 집이에요!']), b); },
+  sled(b) { wig(b, 'hop'); Fx.play('whoosh'); talk(turn('sled', ['썰매 타러 가요!', '슝! 신나게 달려요']), b); },
+  mill() { Fx.play('whoosh'); const [X, Y, s] = at(1117, 208); Dust(many(26, (i) => { const a = i / 26 * 6.283, r = R(45, 95) * s; return { k: i % 3 ? 'dot' : 'star', c: i % 3 ? '#fff' : '#ffd75e', e: i % 3 ? EDGE : 0, x: X + Math.cos(a) * r, y: Y + Math.sin(a) * r, vx: -Math.sin(a) * 130 * s, vy: Math.cos(a) * 130 * s, d: 0.7, z: 3, r: R(3, 6.5) * Math.max(0.7, s), l: R(0.9, 1.4) }; })); talk(turn('mill', ['바람이 휘이잉!', '풍차가 바람을 불러요']), [1360, 215]); },
   castle() { Fx.play('boom'); const P = [['#ff5f86', '#ffc93c'], ['#3fa9f5', '#ff8fd0'], ['#ffb01f', '#8a6cf0']]; firework(870, 210, 790, 135, 105, P[0], 0); firework(1050, 210, 1135, 120, 110, P[1], 0.32); firework(1000, 90, 965, 165, 135, P[2], 0.68); },
   wheel() { if (document.querySelector('.glow.w')) return; Fx.play('wheel'); WHEEL.forEach(([x, y], i) => { for (const k of [0, 1]) glow(x, y, 15, DAYC[(i + k) % 4], 520, i * 80 + k * 960); glow(x, y, 17, DAYC[i % 4], 900, 1980); }); document.querySelectorAll('.glow').forEach((e) => e.classList.add('w')); }
 };
@@ -121,6 +142,7 @@ function thing(x, y) {
   if (M.lamp && x > 1040 && x < 1098 && y > 440 && y < 592) return ['lamp'];
   i = M.TREES.findIndex((q) => oval(x, y, q)); if (i >= 0) return ['tree', i];
   if (inside(x, y, M.BRIDGE)) return ['bridge'];
+  if (M.ICE && oval(x, y, M.ICE)) return ['ice'];
   if (M.YARD.some((p) => inside(x, y, p))) return ['yard'];
   return M.RIVER.some((p) => inside(x, y, p)) ? ['river'] : null;
 }
@@ -143,6 +165,8 @@ function ground(e) {
   if (k === 'lamp') { Fx.play('lamp'); if (night) return glow(1069, 470, 70, '#ffe28a', 1500, 0, 0.6); if (lampOn) { lampOn.remove(); lampOn = null; } else { lampOn = document.createElement('i'); lampOn.className = 'glow'; lampOn.style.cssText = `left:${1069 / VW * 100}%;top:${470 / VH * 100}%;width:3.6%;opacity:.8;--c:#ffd84a`; $('stage').append(lampOn); } return; }
   if (k === 'tree') { const t = M.TREES[i]; Fx.play('rustle'); return shed(...t, Math.round(Math.min(20, 7 + t[2] / 8))); }
   if (k === 'bridge') { Fx.play('wood'); return Dust(many(5, () => ({ c: '#e6c48f', x: X + R(-12, 12), y: Y, vy: -R(30, 70), vx: R(-40, 40), g: 160, r: R(2, 4), l: 0.55 }))); }
+  if (k === 'ice') return skate();
+  if (k === 'yard' && area === 'home') return visit(x, y);
   if (k === 'yard') { Fx.play('hammer'); return talk(turn('yard', ['여기엔 어떤 집이 생길까요?', '아빠가 생각하고 있는 자리예요', '소미는 뭐가 생기면 좋겠어요?']), [x, y]); }
   if (k === 'river') { Fx.play('plop'); return splash(X, Y, Math.max(0.55, s)); }
   if (y < 215) { Fx.play('twinkle'); return stars(X, Y, 6, 40); }

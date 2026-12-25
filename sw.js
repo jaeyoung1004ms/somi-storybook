@@ -89,7 +89,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const path = url.pathname;
-  if (/\/(closet|play|paint|shop|write|clock|puzzle|castle)\//.test(path)) return; // 옷장·놀이터·색칠·가게·작가의 방·시계탑은 서비스 워커가 따로 있음
+  if (/\/(closet|play|paint|shop|write|clock|puzzle|castle|nail)\//.test(path)) return; // 옷장·놀이터·색칠·가게·작가의 방·시계탑은 서비스 워커가 따로 있음
 
   // 책 목록·앱 설정은 항상 최신으로 (새 책이 바로 보이도록)
   if (path.endsWith('/books.json') || path.endsWith('/manifest.json')) {

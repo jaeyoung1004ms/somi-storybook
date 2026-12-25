@@ -1,10 +1,11 @@
-"""배움 골목은 맨 아래 두 줄: python3 tools/village.py alley 폴더  (폴더에 네 계절 somi-alley-계절.png를 모두 넣을 것, 결과는 alley_*, ta_*, play/alley.js)
+"""소미네 동네는 python3 tools/village.py home 폴더 (somi-home-계절.png와 build02.png → home_*, th_*, play/home.js)
+배움 골목은 맨 아래 두 줄: python3 tools/village.py alley 폴더  (폴더에 네 계절 somi-alley-계절.png를 모두 넣을 것, 결과는 alley_*, ta_*, play/alley.js)
 피클이 그린 마을 배경(2400x1500, 네 계절 구도 같음)을 놀이터 그림으로 바꿈.
 python3 tools/village.py 폴더     폴더 안 somi-village-{spring,summer,autumn,winter}.png
 만드는 것(play/img): village_계절_d 낮, village_계절_n 밤(창문에 불), t_계절_건물 고르면 환해질 건물.  play/town.js: 건물 자리(%). 새 그림의 구도가 바뀌면 P(건물 윤곽)와 WIN(창문)을 고칠 것"""
 import sys,os,json,math,numpy as np,cv2
 from PIL import Image
-os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..');AL=sys.argv[1]=='alley';D=sys.argv[1+AL]
+os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..');AL=sys.argv[1]=='alley';HM=sys.argv[1]=='home';D=sys.argv[1+(AL or HM)]
 P=dict(
 castle=[(1021,505),(1022,412),(1014,400),(1015,385),(1021,376),(1016,370),(1035,322),(1040,314),(1040,284),(1069,296),(1043,306),(1048,318),(1067,370),(1062,378),(1069,386),(1067,404),(1061,414),(1080,420),(1079,379),(1070,374),(1088,330),(1104,325),(1104,292),(1096,286),(1118,226),(1122,220),(1122,188),(1152,199),(1126,210),(1130,224),(1152,286),(1145,300),(1156,300),(1155,282),(1165,242),(1175,282),(1175,300),(1179,300),(1195,271),(1202,268),(1212,275),(1228,300),(1229,279),(1219,268),(1220,251),(1228,250),(1229,221),(1221,215),(1247,132),(1250,128),(1250,95),(1285,110),(1254,120),(1256,132),(1270,180),(1279,151),(1292,188),(1289,192),(1289,222),(1276,232),(1275,250),(1283,253),(1282,270),(1277,280),(1278,320),(1292,338),(1299,340),(1299,320),(1292,316),(1311,270),(1313,249),(1316,270),(1332,319),(1327,321),(1327,348),(1335,365),(1334,378),(1324,382),(1324,420),(1335,414),(1350,418),(1348,410),(1341,402),(1341,385),(1348,379),(1341,373),(1366,316),(1367,283),(1396,297),(1370,307),(1373,318),(1395,371),(1390,380),(1396,386),(1395,403),(1389,412),(1390,495),(1365,503),(1348,500),(1330,493),(1315,500),(1303,520),(1290,524),(1270,527),(1255,523),(1152,523),(1130,532),(1104,524),(1095,508),(1078,498),(1060,505)],
 library=[(150,528),(200,503),(290,486),(310,496),(390,461),(428,482),(440,500),(509,630),(498,658),(493,662),(493,745),(535,778),(528,802),(490,804),(428,838),(428,848),(350,872),(320,850),(225,881),(180,862),(110,870),(52,848),(54,800),(98,778),(98,678),(75,660),(77,633)],
@@ -29,6 +30,8 @@ puzzle=[(314,1100),(320,1085),(365,1030),(395,980),(427,945),(428,905),(440,895)
 A(376,1196,410,1246),A(468,1224,506,1280),A(586,1230,621,1286),A(664,1082,699,1126),A(744,1188,779,1240),A(673,1218,701,1248),(1685,365,5,6),(1704,362,5,6),(1644,347,5,7),(2120,280,5,6)]
     # 눈이 없는 계절의 지붕 윤곽(네모 자리는 겨울과 같게 둠)
     DRY=dict(write=[(1638,640),(1630,633),(1629,620),(1636,611),(1697,550),(1697,466),(1690,458),(1690,444),(1728,435),(1765,441),(1765,460),(1761,464),(1761,478),(1772,475),(1930,447),(1941,440),(1960,410),(2000,375),(2041,368),(2042,380),(2030,415),(2011,450),(1999,465),(2003,470),(2100,596),(2105,606),(2101,621)]+P['write'][P['write'].index((2082,636)):-1],puzzle=[(316,1117),(315,1107),(333,1081),(400,990),(427,951),(428,905),(440,895),(480,886),(520,898),(525,905),(525,934),(689,975),(699,981),(717,1001),(825,1115),(825,1119),(818,1130)]+P['puzzle'][P['puzzle'].index((819,1134)):-1])
+elif HM: # 소미네 동네: 건물은 모두 LOT으로 세움. WIN은 멀리 있는 집과 풍차, 세운 건물의 창문
+    P={};DRY={};WIN=[[(1392,316),(1408,316),(1408,336),(1392,336)],[(1432,360),(1446,360),(1446,380),(1432,380)],[(528,352),(538,352),(538,366),(528,366)],[(546,348),(556,348),(556,364),(546,364)],(1939,335,7,8),(1984,352,6,8)]
 else:DRY={}
 W,H=2400,1500;OW,OH=1920,1200
 def dial(a): # 시계판의 자국을 지우고 점 12개만. 바늘은 앱이 그림(play/index.html의 hands)
@@ -49,28 +52,32 @@ def night(a,snow):
     r=np.random.RandomState(8);s=np.zeros((H,W),np.float32)
     for _ in range(110):x,q=r.randint(20,W-20),int(r.beta(1,2)*230)+8;cv2.circle(s,(x,q),r.choice([1,2,2,3]),float(r.uniform(.5,1)),-1,cv2.LINE_AA)
     cl=f.min(2);s*=(cl<(.94 if AL else .80));s[200:]=0
-    if AL:s[60:,1080:1320]=0
+    if HM:s[130:,1260:1520]=0
+    elif AL:s[60:,1080:1320]=0
     else:s[100:,1000:1420]=0;s[120:,1720:2060]=0 # 구름·성·관람차에는 별이 없음
-    for i in range(0 if AL else 12):t_=i*math.pi/6;cv2.circle(s,(int(1887+128*math.cos(t_)),int(283+128*math.sin(t_))),4,1,-1,cv2.LINE_AA) # 관람차 불빛
+    for i in range(0 if AL or HM else 12):t_=i*math.pi/6;cv2.circle(s,(int(1887+128*math.cos(t_)),int(283+128*math.sin(t_))),4,1,-1,cv2.LINE_AA) # 관람차 불빛
     n+=(s+cv2.GaussianBlur(s,(0,0),4)*2)[...,None]*np.float32([1,.95,.75])
     m=np.zeros((H,W),np.float32);AL or cv2.circle(m,(225,112),50,1,-1,cv2.LINE_AA);halo=cv2.GaussianBlur(m,(0,0),60);n=n*(1-m[...,None])+m[...,None]*np.float32([1,.95,.76])+(halo*(1-m))[...,None]*np.float32([.75,.68,.45])
     w=fill(WIN,1.5).astype(np.float32)/255;L=f.mean(2);pane=np.clip((L-.42)/.2,0,1)*w;warm=np.float32([1,.84,.46])*(.62+.42*L[...,None]);n=n*(1-pane[...,None])+warm*pane[...,None]
     sm=cv2.resize(w,(W//4,H//4),interpolation=cv2.INTER_AREA);g=cv2.GaussianBlur(sm,(0,0),5)*.55+cv2.GaussianBlur(sm,(0,0),22)*.75;g=cv2.resize(g,(W,H))
     p=np.zeros((H//4,W//4),np.float32)
-    for x,q in((725,815),(1200,790),(1715,850),(700,1365),(960,1010),(1440,1010)) if AL else((370,880),(890,750),(1570,780),(2015,895),(840,1375),(1570,1345),(1337,735),(1230,960),(1150,960),(1310,960)):cv2.ellipse(p,(x//4,q//4),(40,14),0,0,360,1,-1)
+    for x,q in ((470,1310),(1200,1010),(760,900),(1640,880),(1390,440)) if HM else ((725,815),(1200,790),(1715,850),(700,1365),(960,1010),(1440,1010)) if AL else((370,880),(890,750),(1570,780),(2015,895),(840,1375),(1570,1345),(1337,735),(1230,960),(1150,960),(1310,960)):cv2.ellipse(p,(x//4,q//4),(40,14),0,0,360,1,-1)
     p=cv2.resize(cv2.GaussianBlur(p,(0,0),17),(W,H));n+=(g[...,None]*np.float32([.80,.50,.18])+p[...,None]*f*np.float32([.62,.40,.16]))
     return (np.clip(n,0,1)*255).astype(np.uint8)
 # 빈터에 새 건물 세우기(배움 골목): LOT = 이름:(그림, 빈터 울타리 [1920 기준], 건물 가운데 x, 바닥 y, 너비 [2400 기준]). 그림의 왼쪽 위는 눈 없음, 오른쪽 위는 눈 쌓임
-LOT=dict(battle=('build01',[(1052,900),(1398,900),(1508,1178),(984,1178)],1555,1412,560)) if AL else {}
+LOT=dict(battle=('build01',[(1052,900),(1398,900),(1508,1178),(984,1178)],1555,1412,560)) if AL else dict(nail=('build02',None,470,1262,560)) if HM else {}
+# 건물 그림 안의 둥근 창문 (눈 쌓인 그림에서 [가로, 세로, 반지름] 비율). 밤에 불이 켜짐
+LWIN=dict(nail=[(.292,.517,.037),(.784,.512,.034),(.140,.753,.036),(.475,.767,.041),(.695,.755,.038),(.850,.717,.034)])
 def cutout(f,snow):
     i=np.array(Image.open(f'{D}/{f}.png').convert('RGB'))[:768,512*snow:512*snow+512];bg=(i.min(2)>240).astype(np.uint8);l=cv2.connectedComponents(bg,connectivity=4)[1];m=(l!=l[0,0]).astype(np.uint8)
     n,l,st,_=cv2.connectedComponentsWithStats(m);m=(l==1+st[1:,4].argmax()).astype(np.uint8);al=cv2.GaussianBlur(cv2.erode(m,np.ones((3,3),np.uint8))*255,(0,0),.8);y,x=np.where(m);return i[y.min():y.max()+1,x.min():x.max()+1],al[y.min():y.max()+1,x.min():x.max()+1]
 def raise_(a,s):
     for k,(f,q,cx,by,w) in LOT.items():
         if not os.path.exists(f'{D}/{f}.png'):continue
-        L=cv2.fillPoly(np.zeros((H,W),np.uint8),[np.int32(np.float32(q)*1.25)],255);m=L
-        y0,y1,x0,x1=1100,1490,1200,1900;a=a.copy();u=a[y0:y1,x0:x1];z=(u.shape[1]//4,u.shape[0]//4);v=cv2.inpaint(cv2.resize(cv2.medianBlur(u,9),z,interpolation=cv2.INTER_AREA),cv2.dilate(cv2.resize(m[y0:y1,x0:x1],z),np.ones((3,3),np.uint8)),5,cv2.INPAINT_TELEA);v=cv2.GaussianBlur(cv2.resize(v,(u.shape[1],u.shape[0]),interpolation=cv2.INTER_CUBIC),(0,0),6)+np.random.RandomState(3).normal(0,2.2,u.shape[:2])[...,None];g=cv2.GaussianBlur(m[y0:y1,x0:x1],(0,0),4)[...,None]/255;a[y0:y1,x0:x1]=np.clip(u*(1-g)+v*g,0,255)
+        a=a.copy();m=cv2.fillPoly(np.zeros((H,W),np.uint8),[np.int32(np.float32(q)*1.25)],255) if q else None
+        if q:y0,y1,x0,x1=1100,1490,1200,1900;u=a[y0:y1,x0:x1];z=(u.shape[1]//4,u.shape[0]//4);v=cv2.inpaint(cv2.resize(cv2.medianBlur(u,9),z,interpolation=cv2.INTER_AREA),cv2.dilate(cv2.resize(m[y0:y1,x0:x1],z),np.ones((3,3),np.uint8)),5,cv2.INPAINT_TELEA);v=cv2.GaussianBlur(cv2.resize(v,(u.shape[1],u.shape[0]),interpolation=cv2.INTER_CUBIC),(0,0),6)+np.random.RandomState(3).normal(0,2.2,u.shape[:2])[...,None];g=cv2.GaussianBlur(m[y0:y1,x0:x1],(0,0),4)[...,None]/255;a[y0:y1,x0:x1]=np.clip(u*(1-g)+v*g,0,255)
         c,al=cutout(f,s=='winter');z=w/c.shape[1];c=cv2.resize(c,None,fx=z,fy=z,interpolation=cv2.INTER_CUBIC);al=cv2.resize(al,(c.shape[1],c.shape[0]),interpolation=cv2.INTER_CUBIC);x,y=int(cx-w/2),by-c.shape[0]
+        WIN.extend(q_ for u,v,z_ in LWIN.get(k,[]) if (q_:=(int(x+u*c.shape[1]),int(y+v*c.shape[0]),int(z_*w*.85),int(z_*w))) not in WIN)
         P[k]=[(int(u)+x,int(v)+y) for u,v in cv2.approxPolyDP(max(cv2.findContours((al>128).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=cv2.contourArea),1.5,True)[:,0]] if s=='winter' or k not in P else P[k]
         if s!='winter':DRY[k]=[(int(u)+x,int(v)+y) for u,v in cv2.approxPolyDP(max(cv2.findContours((al>128).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=cv2.contourArea),1.5,True)[:,0]]
         sh=np.zeros((H,W),np.uint8);sh[y:y+al.shape[0],x:x+al.shape[1]]=al;sh[:by-190]=0;t=cv2.GaussianBlur(np.roll(np.roll(sh,14,0),12,1),(0,0),13).astype(np.float32)/255*.34;a=(a*(1-t[...,None]*(1-np.float32([.42,.46,.66])))).astype(np.uint8)
@@ -78,13 +85,14 @@ def raise_(a,s):
     return a
 def sv(a,f,q=86):Image.fromarray(a).save('play/img/'+f,quality=q,method=6)
 B={}
-SS=[s for s in('spring','summer','autumn','winter') if not AL or os.path.exists(f'{D}/somi-alley-{s}.png')];V,TT=('alley','ta') if AL else('village','t')
+SS=[s for s in('spring','summer','autumn','winter') if not(AL or HM) or os.path.exists(f'{D}/somi-{sys.argv[1]}-{s}.png')];V,TT=('alley','ta') if AL else('home','th') if HM else('village','t')
 for s in sorted(SS,key=lambda s:s!='winter'): # 겨울 먼저(건물 자리의 기준)
     a=np.array(Image.open(f'{D}/somi-{V}-{s}.png').convert('RGB'));assert a.shape==(H,W,3)
-    if AL:a=raise_(dial(a),s)
+    if AL or HM:a=raise_(dial(a) if AL else a,s)
     sv(cv2.resize(a,(OW,OH),interpolation=cv2.INTER_AREA),f'{V}_{s}_d.webp');sv(cv2.resize(night(a,s=='winter'),(OW,OH),interpolation=cv2.INTER_AREA),f'{V}_{s}_n.webp')
     for n,p in P.items():
         m=fill([DRY.get(n,p) if s!='winter' else p],2.5);p=np.int32(p);x0,y0=p.min(0)-8;x1,y1=p.max(0)+8;c=a[y0:y1,x0:x1].astype(np.float32);g=c.mean(2,keepdims=True);c=np.clip((g+(c-g)*1.35)*1.05,0,255).astype(np.uint8)
         k=np.dstack([c,m[y0:y1,x0:x1]]);sv(cv2.resize(k,None,fx=.8,fy=.8,interpolation=cv2.INTER_AREA),f'{TT}_{s}_{n}.webp');B[n]=[round(float(v),2) for v in(x0/W*100,y0/H*100,(x1-x0)/W*100,(y1-y0)/H*100)]
 if AL:open('play/alley.js','w').write('// tools/village.py alley가 만듦: 배움 골목 건물의 자리(%)와 그림이 있는 계절\nconst BOX2='+json.dumps(B,separators=(',',':'))+',ALLEY='+json.dumps(SS)+';\n')
+elif HM:open('play/home.js','w').write('// tools/village.py home이 만듦: 소미네 동네 건물의 자리(%)와 그림이 있는 계절\nconst BOX3='+json.dumps(B,separators=(',',':'))+',HOMES='+json.dumps(SS)+';\n')
 else:open('play/town.js','w').write('// tools/village.py가 만듦: 고르면 환해질 건물의 자리 [왼쪽, 위, 너비, 높이] (%), 네 계절 공통\nconst BOX='+json.dumps(B,separators=(',',':'))+';\n')

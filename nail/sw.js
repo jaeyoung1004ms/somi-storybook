@@ -1,0 +1,8 @@
+// 네일 가게 서비스 워커: 한 번 열면 와이파이 없이도 되게 저장. 화면과 목록은 인터넷 먼저, 그림은 저장본 먼저.
+// 같은 이름의 그림을 바꾸면 VERSION을 올릴 것. 지울 때는 nail- 로 시작하는 것만 지움.
+const VERSION='nail-v1',FILES=["./index.html","./nail.js","../play/kit.css","../play/kit.js","../closet/icons.js","../closet/fonts/jua.woff2","./img/b0.webp","./img/b1.webp","./img/b2.webp","./img/b3.webp","./img/berry.webp","./img/bg.webp","./img/bowl.webp","./img/brush.webp","./img/cat.webp","./img/cherry.webp","./img/daisy.webp","./img/dryer.webp","./img/file.webp","./img/fly.webp","./img/gem.webp","./img/hand.webp","./img/moon.webp","./img/pearl.webp","./img/r0.webp","./img/r1.webp","./img/r2.webp","./img/r3.webp","./img/rainbow.webp","./img/ribbon.webp","./img/snow.webp","./img/star.webp"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('nail-')&&n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin)return;const first=q.mode==='navigate'||/\.(js|json)$/.test(u.pathname);
+  e.respondWith((async()=>{const c=await caches.open(VERSION),key=q.mode==='navigate'?'./index.html':q;if(!first){const h=await c.match(key);if(h)return h}
+    try{const r=await fetch(q,first?{cache:'no-store'}:undefined);if(r.ok&&r.status===200)c.put(key,r.clone());return r}catch(x){const h=await c.match(key,{ignoreSearch:true});if(h)return h;throw x}})())});
