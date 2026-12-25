@@ -1,5 +1,17 @@
 // 색칠 도안 목록 [이름, 제목]. tools/paint_pages.py가 적음
 const PAGES=[
+['hanbok','설날 한복 소미'],
+['winter','눈사람과 소미'],
+['birthday','소미의 생일'],
+['night','잘 자요, 소미'],
+['spring','봄 소풍 소미'],
+['summer','바닷가 소미'],
+['autumn','가을 소미'],
+['dress','드레스 가게'],
+['music','동물 음악회'],
+['cafe','고양이 카페'],
+['school','강아지의 교실'],
+['bath','보글보글 목욕'],
 ['mermaid','인어공주 바다'],
 ['dinosaur','공룡 나라'],
 ['fairy','요정의 숲'],
