@@ -63,7 +63,7 @@ GitHub Pages로 배포되는 아이용 전자 동화책 PWA. 빌드 과정 없�
 ## 소미네 동네와 네일 가게 (`nail/`, 2026-12-26 만듦)
 - **소미네 동네**: 마을 광장 왼쪽의 세 번째 동네(`area` 이름 `home`). 길은 이 동네 놀이가 하나라도 열린 날부터 보임(`play/new.js`의 `a:'home'`). 동네 차례는 `play/index.html`의 `WAY`, 그림 이름은 `ART`, 자리는 `AREA.home`·`MAPS.home`. 지금은 겨울 그림뿐이라 다른 계절에도 겨울이 나옴 → 피클에게 봄·여름·가을 부탁함. 받으면 `originals`의 `home/`(배경과 `build02.png`)과 한 폴더에 모아 `python3 tools/village.py home 폴더`, `play/sw.js` VERSION 올리기. 겨울이 아닐 때는 이글루·썰매(`ON.home`)와 언 연못(`skate`)도 바꿀 것.
 - 건물은 `village.py`의 `LOT`에 한 줄(그림, None, 가운데 x, 바닥 y, 너비)과 `LWIN`(밤에 켜질 창문)으로 세움. 남은 빈터 네 곳(왼쪽 뒤, 오른쪽 뒤, 가운데 앞, 오른쪽 앞).
-- **네일 가게**: 씻기 → 다듬기 → 색칠 → 장식 → 말리기 → 반지. 마음대로 꾸미기와 주문 받기(`OR`, 운이 아니라 바라는 것 목록으로 확인). 색 `COL`, 무늬 `PAT`, 장식 `CH`는 뒤로 이어 적으면 늘어남. 그림은 `python3 tools/nail_make.py 폴더`(원본 `originals`의 `nail/`). 기록 `somi-nail`. 여는 날은 `play/new.js`의 `open`(사용자가 정함).
+- **네일 가게**: 씻기 → 다듬기 → 색칠 → 장식 → 말리기 → 반지. 마음대로 꾸미기와 주문 받기(`OR`, 운이 아니라 바라는 것 목록으로 확인). 색 `COL`, 무늬 `PAT`, 장식 `CH`는 뒤로 이어 적으면 늘어남. 그림은 `python3 tools/nail_make.py 폴더`(원본 `originals`의 `nail/`). 기록 `somi-nail`. 2026-12-31에 열림(사용자 결정, `play/new.js`의 `open`).
 
 ## 메이크업 방 (`closet/makeup.js`, `closet/face.js`, 2026-12-25 만듦)
 - 들어가는 곳: 배틀에서 꾸미는 중의 '메이크업' 단추, 옷장 표정 칸 맨 위 단추(배틀이 열리는 날부터 보임), 미리 보기 `closet/?go=makeup`. 세안(거품·물·수건·팩) → 립·볼·눈 → 반짝이와 스티커. 배틀 점수에는 넣지 않음(소미가 좋아하면 '메이크업 점수'를 더하기로 함).

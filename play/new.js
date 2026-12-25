@@ -6,6 +6,6 @@ const NEWPLAY=[
   {k:'clock',n:'시계탑',s:'바늘을 돌리면 하늘이 바뀌어요',img:'../closet/img/u_faceclock.webp',open:'2026-12-27'},
   {k:'puzzle',n:'퍼즐 놀이관',s:'크로스퍼즐과 그림 스도쿠를 풀어요',img:'../closet/img/u_toybox.webp',open:'2026-12-28'},
   {k:'battle',n:'패션쇼장',s:'주제에 맞게 꾸미고 런웨이에서 겨뤄요',img:'../closet/img/u_trophy.webp',open:'2026-12-30',go:'../closet/?go=battle'}, // 여는 날은 closet/battle.js의 BATTLE_OPEN과 같게
-  {k:'nail',a:'home',n:'소미 네일 가게',s:'손톱을 칠하고 예쁘게 꾸며요',img:'../nail/img/b1.webp',open:''} // a: 있는 동네(없으면 배움 골목). 소미네 동네로 가는 길은 그 동네 놀이가 하나라도 열린 날부터 보임
+  {k:'nail',a:'home',n:'소미 네일 가게',s:'손톱을 칠하고 예쁘게 꾸며요',img:'../nail/img/b1.webp',open:'2026-12-31'} // a: 있는 동네(없으면 배움 골목). 소미네 동네로 가는 길은 그 동네 놀이가 하나라도 열린 날부터 보임
 ];
 const GO=x=>x.go||`../${x.k}/`; // 들어가는 주소. 다른 앱 안에 있는 놀이는 go를 적음
