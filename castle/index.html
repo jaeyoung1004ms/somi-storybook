@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>보물의 성</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#f9dbe4"><link rel="icon" href="../icons/icon-192.png"><link rel="stylesheet" href="../play/kit.css">
+<style>
+:root{--wall:#f9dbe4}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#app{height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+#main{display:grid;grid-template-columns:minmax(150px,.42fr) minmax(0,1.6fr);gap:22px;padding:0 24px 22px;min-height:0;width:100%;max-width:1220px;margin:auto;height:100%}
+#cat{align-self:end;display:grid;justify-items:center;gap:12px;padding-bottom:6px}#cat button{display:block}#cat img{height:min(30dvh,230px);display:block}
+#say{background:#fffaf1;border:4px solid #fff;border-radius:24px;padding:13px 16px;text-align:center;font-size:19px;position:relative}#say::after{content:"";position:absolute;left:50%;bottom:-15px;border:8px solid transparent;border-top-color:#fff;transform:translateX(-50%)}
+/* 진열장 */
+#box{align-self:center;height:100%;max-height:680px;display:grid;grid-template-rows:auto minmax(0,1fr);background:#e9b86f;border:4px solid #b9803f;border-radius:36px 36px 16px 16px;padding:12px 16px 16px;box-shadow:inset 0 0 0 5px #f8dca0,0 10px 0 #0000001a}
+#box h2{margin:0 auto 9px;font-weight:400;font-size:22px;color:#7a4a1c;background:#fff3d1;border:3px solid #c98f48;border-radius:20px;padding:3px 24px}
+#shelf{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;min-height:0}.sh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:linear-gradient(#fdeef1,#f7d5de);border-radius:12px;border-bottom:13px solid #d39a55;min-height:0;box-shadow:inset 0 8px 0 #c47f9222}
+.g{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:end;padding:10px 4px 0;min-height:0}.g img{height:100%;width:100%;object-fit:contain;object-position:50% 100%;min-height:0;pointer-events:none}.g span{font-size:15px;line-height:26px;white-space:nowrap}
+.g.no img{filter:brightness(0);opacity:.13}.g.no span{opacity:.55}
+.g.new::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#fff7c9,#ffe08a88 45%,transparent);animation:shine 1.6s infinite ease-in-out}.g.new img,.g.new span{position:relative}@keyframes shine{50%{transform:scale(1.12);opacity:.65}}
+.g.new::after{content:"새 보물";position:absolute;top:5px;right:4px;background:var(--rose);color:#fff;border-radius:12px;padding:1px 9px;font-size:14px}
+.g.hop img{animation:hop .6s}@keyframes hop{30%{transform:translateY(-14%)}60%{transform:none}80%{transform:translateY(-5%)}}
+#big{height:min(38dvh,250px);object-fit:contain;margin:auto;display:block;max-width:100%}
+@media(max-width:720px){#main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:0 12px 12px;gap:10px}#cat{order:2;grid-template-columns:auto minmax(0,1fr);align-items:center;padding:0}#cat img{height:92px}#cat button{order:0}#say{order:1;font-size:17px}#say::after{display:none}#box{padding:8px 9px 11px;border-radius:26px 26px 14px 14px}#box h2{font-size:18px;margin-bottom:6px}.g{padding:8px 1px 0}.g span{font-size:13px;line-height:20px;letter-spacing:-.4px}.g.new::after{content:"새";font-size:13px;padding:0 7px}.sh{border-bottom-width:9px}}
+@media(max-height:560px){#cat img{height:34dvh}#say{font-size:16px;padding:8px}#box h2{display:none}.g span{font-size:13px;line-height:18px}.sh{border-bottom-width:7px}#shelf{gap:6px}}
+</style></head><body>
+<svg id="bg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#fbe3ea"/><stop offset="1" stop-color="#f3c6d4"/></linearGradient><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#bfe3f7"/><stop offset="1" stop-color="#fdf1dc"/></linearGradient><pattern id="wp" width="90" height="90" patternUnits="userSpaceOnUse"><path d="M45 34l5 9 10 2-7 7 1 10-9-5-9 5 1-10-7-7 10-2Z" fill="#fff" opacity=".35"/></pattern><pattern id="fl" width="160" height="80" patternUnits="userSpaceOnUse"><path d="M0 0h160v80H0Z" fill="#f6e3cd"/><path d="M80 0l80 40-80 40L0 40Z" fill="#eccfae"/></pattern></defs>
+<path fill="url(#w)" d="M0 0h1600v1000H0Z"/><path fill="url(#wp)" d="M0 0h1600v820H0Z"/>
+<g stroke="#c98f48" stroke-width="10"><path d="M90 640V330a110 110 0 0 1 220 0v310Z" fill="url(#sk)"/><path d="M200 220v420M90 430h220" stroke-width="7"/><path d="M1290 640V330a110 110 0 0 1 220 0v310Z" fill="url(#sk)"/><path d="M1400 220v420M1290 430h220" stroke-width="7"/></g>
+<path d="M0 0h1600v70q-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0Z" fill="#e58aa6"/><path d="M0 70q100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0" fill="none" stroke="#f3c768" stroke-width="9"/>
+<path fill="url(#fl)" d="M0 820h1600v180H0Z"/><path d="M0 800h1600v24H0Z" fill="#fff6ea"/><path d="M0 824h1600" stroke="#c98f4866" stroke-width="5"/></svg>
+<div id="app"><div id="top"><button id="home"></button><h1>보물의 성</h1><span class="chip" id="purse"></span></div>
+<div id="main"><div id="cat"><div id="say" role="status"></div><button aria-label="성지기 고양이"><img src="../closet/img/v_catwizard.webp" alt=""></button></div><div id="box"><h2>소미의 보물 진열장</h2><div id="shelf"></div></div></div></div>
+<script src="../closet/icons.js"></script><script src="../play/kit.js"></script><script src="../play/gems.js"></script>
+<script>
+// 보물의 성: 마을 하늘의 풍선에서 받은 보물을 모아 보는 곳. 보물과 기록은 play/gems.js
+homeBtn();const S=Gem.read(),fresh=new Set(S.fresh),ROOM=GEMS.slice(0,15),n=ROOM.filter(g=>S.got[g[0]]).length;
+$('purse').innerHTML=ic('st')+`보물 ${n} / ${ROOM.length}`;
+$('shelf').innerHTML=[0,1,2].map(r=>`<div class="sh">${ROOM.slice(r*5,r*5+5).map(([k,t])=>{const o=S.got[k];return`<button class="g${o?'':' no'}${fresh.has(k)?' new':''}" data-g="${k}" aria-label="${o?t:'아직 못 찾은 보물'}"><img src="${G+k}.webp" alt=""><span>${o?t:'?'}</span></button>`}).join('')}</div>`).join('');
+const say=t=>$('say').textContent=t;let turn=0;
+const HINT=()=>n===ROOM.length?['우아! 보물을 모두 모았어요!','소미는 진짜 보물 박사예요','성 안쪽에 새 방을 준비하고 있어요. 기대해요!']:Gem.ready()?['마을 하늘에 풍선이 지나가면 콕 눌러 봐요!','풍선에 매달린 선물 속에 보물이 있어요','까만 그림자는 어떤 보물일까요?','나는 성을 지키는 고양이예요. 야옹!']:['오늘은 보물을 다 찾았어요. 내일 또 만나요!','보물을 콕 누르면 이야기를 들려줘요','까만 그림자는 어떤 보물일까요?'];
+const TUNE={y_uke:[392,523,659,784],v_star:[1047,1319,1568],v_moon:[659,523,392],v_party:[523,523,587,523,698,659],y_wand:[784,988,1175,1568],v_rainbow:[523,587,659,698,784,880]};
+$('cat').querySelector('button').onclick=e=>{SND.tap();const H=HINT();say(H[turn=++turn%H.length]);calm||e.currentTarget.animate([{transform:'none'},{transform:'translateY(-8%)'},{transform:'none'}],{duration:380})};
+$('shelf').onclick=e=>{const b=e.target.closest('.g');if(!b)return;const g=GEMS.find(x=>x[0]===b.dataset.g);b.classList.remove('hop');b.offsetWidth;b.classList.add('hop');
+  if(!S.got[g[0]]){SND.hm();say(n===0||Gem.ready()?'아직 못 찾은 보물이에요. 하늘의 풍선을 잡아 봐요!':'아직 못 찾은 보물이에요. 내일 풍선에서 나올지도 몰라요!');return}
+  b.classList.remove('new');const T=TUNE[g[0]];T?T.forEach((f,i)=>note(f,i*.15,.5,.1,'triangle')):SND.good();
+  const[,m,d]=S.got[g[0]].split('-');card(`<img id="big" src="${G+g[0]}.webp" alt=""><h2>${g[1]}</h2><p>${g[2]}</p><p style="font-size:16px;color:#8d6f78">${m}월 ${d}일에 찾았어요</p><div class="row"><button class="b hot" data-k="x">닫기</button></div>`)};
+if(fresh.size){say(fresh.size>1?`새 보물이 ${fresh.size}개나 왔어요!`:'새 보물이 왔어요! 콕 눌러 봐요');setTimeout(()=>SND.good(),500);if(n===ROOM.length)setTimeout(()=>{SND.win();confetti(70);say('우아! 보물을 모두 모았어요!')},1100);Gem.seen()}else say(n?HINT()[0]:'어서 와요, 소미! 여기는 보물의 성이에요. 하늘의 풍선을 잡으면 보물이 와요!');
+</script></body></html>

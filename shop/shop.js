@@ -1,0 +1,67 @@
+// 소미네 가게: 물건 놓고 값 정하기 → 손님이 말한 물건 찾기 → 모두 얼마인지 더하기 → 거스름돈 주기. 손님 다섯이 다녀가면 하루가 끝남.
+// 물건을 더하려면 GOODS에 [그림, 이름, 묶음]. 디자인 공방에서 만든 옷은 localStorage somi-design-pics(closet/studio.js가 적음)에서 읽음
+// 틀려도 줄어드는 것은 없음. 별은 손님 한 명에 하나, 가게를 꾸미는 데 씀(써도 모은 별 수는 그대로 남음)
+const GOODS=[['v_cake','딸기 케이크'],['v_donut','도넛'],['v_icecream','아이스크림'],['v_candyfloss','솜사탕'],['v_cocoa','코코아'],['v_macaron','마카롱'],['v_lollipop','막대 사탕'],['v_teddy','곰 인형'],['v_balloon','풍선'],['v_pinwheel','바람개비'],['v_lightstick','요술봉'],['v_bow','분홍 리본'],
+['d_princess','공주 드레스'],['d_rainbow','무지개 원피스'],['d_berry','딸기 원피스'],['d_mermaid','인어 공주 드레스'],['t_bearsweat','곰돌이 맨투맨'],['t_rainbowknit','무지개 니트'],['s_tutu','무지개 치마'],['s_denim','청치마'],['o_raincoat','노란 비옷'],['f_rain_full','노란 장화'],['f_pink_full','분홍 구두'],['f_glass_full','유리 구두'],['f_roller_full','롤러스케이트'],['a_beret_full','빨간 베레모'],['a_bunnycap_full','토끼 모자'],['a_straw_full','밀짚모자'],['a_wizard_full','마법사 모자'],['a_frog_full','개구리 모자'],['b_bunny_full','토끼 가방'],['b_strawberry_full','딸기 가방'],['b_catbag_full','고양이 가방'],['b_rainbowbag_full','무지개 가방']];
+const GUEST=[['v_dog','강아지'],['v_cat','고양이'],['v_rabbit','토끼'],['v_hamster','햄스터'],['v_panda','판다'],['v_chick','병아리'],['v_dogstripe','강아지'],['v_catdress','고양이'],['v_bunnydress','토끼'],['v_hambee','햄스터'],['v_dograin','강아지'],['v_catberry','고양이'],['v_bunnyhood','토끼'],['v_hamrain','햄스터'],['v_catwizard','마법사 고양이']];
+// 단계: 값의 가장 작은 단위, 가장 낮은 값과 높은 값, 값 단추
+const LV=[null,{n:'1단계',t:'100원짜리로 셈하기',s:'손님이 돈을 딱 맞게 내요',u:100,lo:100,hi:900,b:[-100,100]},{n:'2단계',t:'거스름돈 주기',s:'10원까지 셈하고, 1000원을 받아요',u:10,lo:100,hi:900,b:[-100,-10,10,100]},{n:'3단계',t:'큰돈 다루기',s:'네 자리 수로 셈해요',u:100,lo:1000,hi:4900,b:[-1000,-100,100,1000]}];
+const WALL=[['bg_rshop','분홍 줄무늬',0],['bg_rmint','민트 체크',3],['bg_rsky','구름 하늘',3],['bg_rdot','노란 물방울',3],['bg_rstar','별 총총',5],['bg_rwood','숲속 나무',5],['bg_rpink','분홍 꽃',5],['bg_rrunway','패션쇼',8]],HANG=[['','없음',0],['u_flags','깃발',2],['u_lights','별 전구',4]];
+const KEY='somi-shop',PER=5;
+let S={v:1,lv:1,shelf:[],star:0,spent:0,day:1,won:0,own:['bg_rshop',''],wall:'bg_rshop',hang:'',...get(KEY,{})};
+const save=()=>{if(!put(KEY,S))toast('저장할 자리가 모자라요')},L=()=>LV[S.lv];
+const pics=get('somi-design-pics',[]).filter(p=>p&&p.id&&/^data:image\/(webp|png);/.test(p.u)),MINE=pics.map(p=>['my:'+p.id,p.t]);
+const all=()=>[...MINE,...GOODS],nameOf=k=>(all().find(g=>g[0]===k)||[])[1],srcOf=k=>k.startsWith('my:')?pics.find(p=>'my:'+p.id===k)?.u:G+k+'.webp',im=k=>`<img src="${esc(srcOf(k))}" alt="">`;
+const fair=()=>{const l=L(),a=S.lv===3?1000:200,b=S.lv===3?3500:700;return Math.round((a+R(b-a))/l.u)*l.u};
+function tidy(){S.shelf=Array.from({length:6},(_,i)=>{const x=S.shelf[i];return x&&nameOf(x.k)?{k:x.k,p:Math.max(L().lo,Math.min(L().hi,Math.round(x.p/L().u)*L().u))}:null})}
+if(!LV[S.lv])S.lv=1;if(!S.shelf.length){S.shelf=shuffle(GOODS).slice(0,4).map(g=>({k:g[0],p:fair()}));}tidy();
+let step='set',q=null,n=0,day=[],input='',tray=[],tries=0,last='';
+const say=t=>$('bub').innerHTML=t;
+function chrome(){$('purse').innerHTML=ic('st')+`별 ${S.star-S.spent}개`;$('look').innerHTML=ic('deco')+'꾸미기';$('lvb').innerHTML=L().n;$('look').disabled=$('lvb').disabled=step!=='set';$('app').style.backgroundImage=`url(${G+S.wall}.webp)`;$('deco').style.backgroundImage=S.hang?`url(${G+S.hang}.webp)`:'none'}
+function shelf(){$('shelf').innerHTML=S.shelf.map((x,i)=>{const got=q&&q.got.includes(i);return`<button class="slot${got?' got':''}" data-i="${i}" ${step==='set'||step==='find'&&x&&!got?'':'disabled'} aria-label="${x?esc(nameOf(x.k))+' '+won(x.p):'빈 자리'}">${x?im(x.k)+`<span class="tag">${won(x.p)}</span>`:`<i>+</i><span class="tag">빈 자리</span>`}</button>`}).join('')}
+const somi=()=>{const m=new Date().getMonth()+1;return`../play/img/somi_${m===12||m<3?'winter':m<6?'spring':m<9?'summer':'autumn'}.webp`};
+function guest(src,come){const g=$('guest');g.src=src;g.classList.remove('in');if(come){g.offsetWidth;g.classList.add('in')}}
+// ---- 1. 물건 놓기 ----
+function setup(){step='set';q=null;chrome();shelf();guest(somi());const c=S.shelf.filter(Boolean).length;say(c<3?'선반에 물건을 세 가지 넘게 놓아 주세요!':'물건을 눌러 값을 정해요.<br>다 되면 가게를 열어요!');
+  const on=S.shelf.filter(Boolean).map(x=>x.k);$('bar').innerHTML=`<div class="goods" aria-label="놓을 물건">${all().filter(g=>!on.includes(g[0])).map(g=>`<button data-g="${esc(g[0])}" class="${g[0].startsWith('my:')?'mine':''}">${im(g[0])}<span>${esc(g[1])}</span></button>`).join('')}</div><div class="row"><button class="b big hot" id="open" ${c<3?'disabled':''}>가게 열기</button></div>`}
+function place(k){const i=S.shelf.indexOf(null);if(i<0){toast('선반이 꽉 찼어요. 물건을 눌러서 내려 주세요.');return}S.shelf[i]={k,p:fair()};save();setup();price(i)}
+function price(i){const x=S.shelf[i];let p=x.p;const b=L().b,h=b.length/2,btn=v=>`<button class="b" data-k="${v}">${v>0?'+':'−'}${Math.abs(v)}</button>`;
+  card(`<h2>${esc(nameOf(x.k))}</h2><div>${im(x.k).replace('<img','<img style="height:130px;max-width:60%;object-fit:contain"')}</div><p>얼마에 팔까요?</p><div class="price" style="${h===1?'grid-template-columns:72px minmax(130px,auto) 72px':''}">${b.slice(0,h).map(btn).join('')}<output>${won(p)}</output>${b.slice(h).map(btn).join('')}</div><div class="row"><button class="b" data-k="off">선반에서 내리기</button><button class="b hot" data-k="ok">이 값으로 할래요</button></div>`,(k,_,o)=>{
+    if(k==='off')S.shelf[i]=null;else if(k==='ok')x.p=p;else{p=Math.max(L().lo,Math.min(L().hi,p+ +k));o.querySelector('output').textContent=won(p);return true}save();setup()})}
+// ---- 2. 손님 ----
+function come(){const idx=S.shelf.map((x,i)=>x?i:-1).filter(i=>i>=0),c=S.lv===1&&n<2?1:2;let g;do g=pick(GUEST);while(g[0]===last);last=g[0];
+  const w=shuffle(idx).slice(0,c);q={g,want:w,got:[],sum:w.reduce((a,i)=>a+S.shelf[i].p,0)};q.pay=payOf(q.sum);step='find';tries=0;SND.bell();chrome();shelf();guest(G+g[0]+'.webp',1);
+  const N=w.map(i=>nameOf(S.shelf[i].k));say(pick(['안녕하세요!','똑똑, 들어가도 돼요?','와, 예쁜 가게다!'])+'<br>'+esc(N.length>1?josa(N[0],'이랑 ','랑 ')+N[1]:N[0])+' 주세요.');findBar()}
+// 손님이 내는 돈: 1단계는 딱 맞게, 2단계는 1000원짜리, 3단계는 1000원짜리나 5000원·10000원
+function payOf(s){if(S.lv===1)return s;const t=Math.ceil(s/1000)*1000;if(S.lv===2)return t;return pick([t,s<=5000?5000:10000])}
+function findBar(){$('bar').innerHTML=`<h2>손님이 말한 물건을 선반에서 찾아 주세요</h2><div class="bill">${q.want.map((_,j)=>{const i=q.got[j];return i==null?'<span class="ans">?</span>':`<figure>${im(S.shelf[i].k)}${won(S.shelf[i].p)}</figure>`}).join('')}</div>`}
+function take(i){if(q.want.includes(i)){q.got.push(i);SND.coin();shelf();findBar();if(q.got.length===q.want.length)setTimeout(total,500)}else{SND.hm();const e=$('shelf').children[i];e.classList.remove('no');e.offsetWidth;e.classList.add('no');say('그것 말고 '+esc(q.want.filter(j=>!q.got.includes(j)).map(j=>nameOf(S.shelf[j].k)).join(', '))+'!')}}
+// ---- 3. 모두 얼마 ----
+const split=v=>[1000,100,10].map(u=>[u,Math.floor(v%(u*10)/u)]).filter(x=>x[1]);
+const coinsOf=v=>{let o=[];for(const u of[10000,5000,1000,500,100,50,10])while(v>=u){o.push(u);v-=u}return o};
+const mny=(v,a='')=>`<${a?'button':'span'} class="mny c${v} ${v>=1000?'bill1':''}" ${a}>${v}</${a?'button':'span'}>`;
+function total(){step='sum';input='';tries=0;say('모두 얼마예요?');shelf();sumBar()}
+function sumBar(tip=''){$('bar').innerHTML=`${tip?`<div id="tip">${tip}</div>`:''}<div class="work"><div class="bill">${q.got.map(i=>`<figure>${im(S.shelf[i].k)}${won(S.shelf[i].p)}</figure>`).join('<span>+</span>')}<span>=</span><span class="ans" aria-live="polite">${input||'?'}</span>원</div><div class="keys">${[1,2,3,4,5].map(k=>`<button data-n="${k}">${k}</button>`).join('')}<button class="del" data-n="del">지우기</button>${[6,7,8,9,0].map(k=>`<button data-n="${k}">${k}</button>`).join('')}<button class="ok" data-n="ok">확인</button></div></div>`}
+function sumTip(){const P=q.got.map(i=>S.shelf[i].p);if(tries===1)return P.length>1?`${S.lv===2?'10원':'100원'} 짜리끼리 먼저 더해 볼까요?`:'값표에 적힌 수를 그대로 써요';
+  if(P.length<2)return`값표에 ${won(P[0])}이라고 적혀 있어요`;const u=[1000,100,10].filter(u=>P.some(p=>Math.floor(p%(u*10)/u)));
+  return u.map(u=>`${u}이 ${P.map(p=>Math.floor(p%(u*10)/u)).join('+')}=${P.reduce((a,p)=>a+Math.floor(p%(u*10)/u),0)}개`).join(', ')+(tries>2?`<br>그래서 ${u.map(u=>P.reduce((a,p)=>a+Math.floor(p%(u*10)/u)*u,0)).join(' + ')}원이에요`:'')}
+function key(k){if(k==='del')input=input.slice(0,-1);else if(k!=='ok'){if(input.length<5)input=input==='0'?k:input+k}else{if(!input)return;if(+input===q.sum){SND.good();paid();return}tries++;SND.hm();const t=sumTip();input='';sumBar(t);$('bar').querySelector('.ans').classList.add('no');return}SND.tap();sumBar(document.getElementById('tip')?.innerHTML)}
+// ---- 4. 돈 받고 거스름돈 ----
+function paid(){step='pay';tray=[];tries=0;const c=q.pay-q.sum;if(!c){say(`${won(q.pay)} 여기 있어요!`);$('bar').innerHTML=`<h2>손님이 돈을 딱 맞게 냈어요</h2><div class="coins">${coinsOf(q.pay).map(v=>mny(v)).join('')}</div><div class="row"><button class="b big hot" id="thx">고맙습니다!</button></div>`;return}
+  say(`${won(q.pay)} 낼게요.<br>거스름돈 주세요!`);payBar()}
+function payBar(tip=''){const t=tray.reduce((a,b)=>a+b,0),D=S.lv===3?[1000,500,100]:[500,100,50,10];$('bar').innerHTML=`${tip?`<div id="tip">${tip}</div>`:`<h2>받은 돈 ${won(q.pay)}, 물건 값 ${won(q.sum)}. 얼마를 돌려줄까요?</h2>`}<div class="work"><div class="row"><div class="tray" aria-label="거스름돈 접시">${tray.length?tray.map((v,i)=>mny(v,`data-out="${i}" aria-label="${v}원 빼기"`)).join(''):'<span>돈을 눌러 담아요</span>'}</div><span class="sum" aria-live="polite">${won(t)}</span></div><div class="coins">${D.map(v=>mny(v,`data-in="${v}" aria-label="${v}원 담기"`)).join('')}<button class="b hot" id="give" ${t?'':'disabled'}>드리기</button></div></div>`}
+// 물건 값에서 받은 돈까지 세어 올라가는 방법을 보여 줌
+function upTip(){let a=q.sum,o=[won(a)];for(const u of[100,1000]){const b=Math.min(q.pay,Math.ceil(a/u)*u);if(b>a){o.push(`${won(b-a)} 더하면 ${won(b)}`);a=b}}if(a<q.pay)o.push(`${won(q.pay-a)} 더하면 ${won(q.pay)}`);return o.join(' → ')}
+function give(){const t=tray.reduce((a,b)=>a+b,0),c=q.pay-q.sum;if(t===c){bye();return}tries++;SND.hm();payBar(tries===1?(t<c?'조금 모자라요. 더 담아 볼까요?':'너무 많아요. 접시의 돈을 누르면 빠져요.'):tries===2?`물건 값에서 받은 돈까지 세어 봐요: ${upTip()}`:`${upTip()}<br>거스름돈은 ${won(c)}이에요`)}
+function bye(){step='bye';SND.good();confetti(22);S.star++;S.won+=q.sum;day.push([q.g[1],q.want.map(i=>nameOf(S.shelf[i].k)).join(', '),q.sum]);n++;save();chrome();say(pick(['고맙습니다! 또 올게요!','정말 마음에 들어요!','친구들한테도 알려 줄래요!','최고의 가게예요!']));
+  $('bar').innerHTML=`<h2>손님이 별을 주고 갔어요! 오늘 손님 ${n}명</h2><div class="row"><span style="display:inline-flex;gap:4px">${Array.from({length:PER},(_,i)=>`<span style="opacity:${i<n?1:.2}">${ic('st').replace('class="mi"','class="mi" style="--z:42px"')}</span>`).join('')}</span><button class="b big hot" id="nx">${n<PER?'다음 손님':'가게 닫기'}</button></div>`}
+// ---- 5. 하루 끝 ----
+function close(){const t=day.reduce((a,d)=>a+d[2],0);SND.win();confetti(60);const N=S.day++;save();
+  card(`<h2>장사 ${N}일째, 수고했어요!</h2><ul class="day">${day.map(d=>`<li><span>${esc(d[0])}: ${esc(d[1])}</span><span style="white-space:nowrap">${won(d[2])}</span></li>`).join('')}</ul><p style="font-size:23px">오늘 번 돈 <b style="font-weight:400;color:#b8375c">${won(t)}</b></p><p>저금통에 모두 ${won(S.won)} 모였어요</p><div class="row"><button class="b" data-k="deco">가게 꾸미기</button><button class="b hot" data-k="ok">좋아요!</button></div>`,k=>{n=0;day=[];setup();if(k==='deco')look()},1).dataset.lock=1}
+function look(){const st=S.star-S.spent,cell=(a,t)=>a.map(([k,nm,c])=>`<button data-k="${t}:${k}" aria-pressed="${S[t]===k}"><span class="${t==='hang'?'c':''}" style="${k?`background-image:url(${G+k}.webp)`:''}"></span>${nm}<br>${S.own.includes(k)?S[t]===k?'쓰는 중':'있어요':`별 ${c}개`}</button>`).join('');
+  card(`<h2>가게 꾸미기</h2><p>쓸 수 있는 별 ${st}개</p><p>벽지</p><div class="decos">${cell(WALL,'wall')}</div><p>천장 장식</p><div class="decos">${cell(HANG,'hang')}</div><div class="row"><button class="b hot" data-k="x">다 했어요</button></div>`,(k,b,o)=>{if(k==='x')return;const[t,v]=k.split(':'),c=(t==='wall'?WALL:HANG).find(x=>x[0]===v)[2];if(!S.own.includes(v)){if(S.star-S.spent<c){toast(`별이 ${c-(S.star-S.spent)}개 더 있으면 돼요!`);return true}S.spent+=c;S.own.push(v);SND.good()}S[t]=v;save();chrome();o.remove();look();return true})}
+function levels(){card(`<h2>어떻게 셈할까요?</h2><div class="lv">${LV.slice(1).map((l,i)=>`<button data-k="${i+1}" aria-pressed="${S.lv===i+1}">${l.n} ${l.t}<small>${l.s}</small></button>`).join('')}</div>`,k=>{if(+k!==S.lv){const big=(+k===3)!==(S.lv===3);S.lv=+k;S.shelf=S.shelf.map(x=>x&&{k:x.k,p:big?fair():x.p});tidy();save()}setup()})}
+$('shelf').onclick=e=>{const b=e.target.closest('.slot');if(!b||b.disabled)return;const i=+b.dataset.i;if(step==='set'){SND.tap();if(S.shelf[i])price(i);else toast('아래에서 놓을 물건을 골라 주세요')}else if(step==='find')take(i)};
+$('bar').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.g){SND.tap();place(d.g)}else if(d.n!=null)key(d.n);else if(d.in){if(tray.length<14){tray.push(+d.in);tray.sort((a,b)=>b-a);SND.coin();payBar($('tip')?.innerHTML)}}else if(d.out!=null){tray.splice(+d.out,1);SND.tap();payBar($('tip')?.innerHTML)}else if(b.id==='open'){n=0;day=[];come()}else if(b.id==='give')give();else if(b.id==='thx')bye();else if(b.id==='nx')n<PER?come():close()};
+addEventListener('keydown',e=>{if(step!=='sum'||document.querySelector('.over'))return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter'&&document.activeElement===document.body)key('ok')});
+$('look').onclick=()=>{SND.tap();look()};$('lvb').onclick=()=>{SND.tap();levels()};homeBtn();setup();

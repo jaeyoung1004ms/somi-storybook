@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>초성 퀴즈 놀이방</title>
+<meta name="description" content="소미의 초성 퀴즈 놀이방 · 아홉 단계 225개 초성 퀴즈를 맞히고 별을 모으는 어린이 웹앱">
+<meta name="theme-color" content="#FFF8EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="초성 퀴즈 놀이방">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/*
+ * Look exploration (own-look.md):
+ * 1) 초등 1학년 교실 칠판 위의 알록달록한 자석 한글 블록 놀이판
+ * 2) 문구점의 코팅된 낱말 카드 묶음 (링으로 묶인 플래시카드)
+ * 3) 잠자리 옆 따뜻한 무드등 아래 우드 퍼즐 상자
+ * -> Chosen: (1) 알록달록한 자석 한글 블록 놀이판.
+ *    밝은 크림-버터 바탕(#FFF8EC) 위에 파스텔 나무 블록 색(민트·살구·레몬·하늘·라벤더)의
+ *    초성 타일이 또렷하게 올라오고, 답을 적고 제출하면 도장과 별이 팡! 터진다.
+ *    다크 모드는 밤 독서등 아래 어두운 차콜-우드 보드(#1B1815)와 따뜻한 호박빛 타일.
+ */
+:root {
+  --bg: #FFF8EC;
+  --bg-soft: #F7ECDA;
+  --card: #FFFFFF;
+  --border: #E8DAC1;
+  --text: #2C241B;
+  --muted: #766654;
+  --accent: #E86F51;
+  --accent-dark: #C85538;
+  --ok: #2A9D8F;
+  --ok-bg: #E7F7F5;
+  --warn: #E9A03B;
+  --warn-bg: #FFF4E0;
+  --star: #F4B942;
+  --shadow: rgba(65, 45, 22, 0.10);
+  --t0: #FFE1DF; --t0b: #D9857E;
+  --t1: #FFF1C2; --t1b: #D4A73A;
+  --t2: #D8F3E5; --t2b: #5FA987;
+  --t3: #DCEEFF; --t3b: #689FCC;
+  --t4: #ECE2FF; --t4b: #937BC9;
+  --t5: #FFDFC4; --t5b: #D88B4A;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1A1714;
+    --bg-soft: #25201B;
+    --card: #2B2520;
+    --border: #3F362E;
+    --text: #F7EFE5;
+    --muted: #B6A594;
+    --accent: #F28B6B;
+    --accent-dark: #DC6E4D;
+    --ok: #5EC7B9;
+    --ok-bg: #1E3330;
+    --warn: #F4B942;
+    --warn-bg: #352B19;
+    --star: #F7C85C;
+    --shadow: rgba(0, 0, 0, 0.4);
+    --t0: #4A2C2A; --t0b: #C87972;
+    --t1: #4A3E1F; --t1b: #E0B856;
+    --t2: #213D31; --t2b: #6CC49E;
+    --t3: #1E3447; --t3b: #74B4E8;
+    --t4: #32274A; --t4b: #AB92E0;
+    --t5: #4B3220; --t5b: #DE9A5E;
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  padding-bottom: calc(36px + env(safe-area-inset-bottom));
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 14px 0;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.2px;
+}
+
+.brand p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.star-pill {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 7px 12px;
+  text-align: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 var(--border);
+}
+
+.star-pill .big {
+  font-family: 'Jua', sans-serif;
+  font-size: 20px;
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.star-pill .sub {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: var(--bg-soft);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--star), var(--accent));
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+
+.ch-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.ch-tabs::-webkit-scrollbar { display: none; }
+
+.ch-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+  box-shadow: 0 2px 0 var(--border);
+}
+.ch-btn:active { transform: translateY(2px); box-shadow: none; }
+.ch-btn.active {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  box-shadow: 0 2px 0 var(--shadow);
+}
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+/* 놀이터 단추: 색칠·옷장·공방·책장과 같은 모양과 자리 */
+.out-link { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 6px; height: 50px; padding: 0 17px; border-radius: 25px; background: #fff; color: #4a3a42; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18px; white-space: nowrap; text-decoration: none; box-shadow: 0 2px 0 #0002; z-index: 1; }
+.out-link svg { width: 24px; height: 24px; flex: none; stroke: #7d5866; stroke-width: 1.7; stroke-linejoin: round; }
+#home-view { padding-top: 76px; }
+@media (max-width: 600px), (max-height: 500px) { .out-link { height: 42px; padding: 0 11px; font-size: 15px; } #home-view { padding-top: 64px; } }
+button.home-link { border: none; background: none; padding: 0; font-family: inherit; cursor: pointer; }
+
+/* 단계 고르기 */
+.lv-list { display: grid; gap: 16px; margin-top: 18px; }
+.lv-card {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 4px 16px;
+  align-items: center;
+  width: 100%;
+  padding: 16px;
+  border: 3px solid var(--cb);
+  border-radius: 24px;
+  background: var(--c);
+  box-shadow: 0 6px 0 var(--cb);
+  color: var(--text);
+  font-family: 'Pretendard', sans-serif;
+  text-align: left;
+  word-break: keep-all;
+  cursor: pointer;
+}
+.lv-card:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--cb); }
+.lv-card:nth-child(1) { --c: var(--t2); --cb: var(--t2b); }
+.lv-card:nth-child(2) { --c: var(--t3); --cb: var(--t3b); }
+.lv-card:nth-child(3) { --c: var(--t4); --cb: var(--t4b); }
+.lv-card:nth-child(4) { --c: var(--t0); --cb: var(--t0b); }
+.lv-card:nth-child(5) { --c: var(--t5); --cb: var(--t5b); }
+.lv-card:nth-child(6) { --c: var(--t2); --cb: var(--t2b); }
+.lv-card:nth-child(7) { --c: var(--t4); --cb: var(--t4b); }
+.lv-card:nth-child(8) { --c: var(--t3); --cb: var(--t3b); }
+.lv-card:nth-child(9) { --c: var(--t0); --cb: var(--t0b); }
+@media (min-width: 700px) { .lv-list { grid-template-columns: 1fr 1fr; } }
+.lv-num {
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: var(--card);
+  font-family: 'Jua', sans-serif;
+  font-size: 46px;
+}
+.lv-info strong { display: block; font-family: 'Jua', 'Pretendard', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.3; }
+.lv-info > span { font-size: 14.5px; }
+.lv-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin-top: 8px; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; }
+.lv-foot i { flex: 1; height: 12px; border-radius: 99px; background: var(--card); overflow: hidden; }
+.lv-foot i b { display: block; height: 100%; border-radius: 99px; background: var(--cb); }
+.lv-go { padding: 7px 14px; border-radius: 99px; background: var(--text); color: var(--bg); }
+
+/* 아빠가 내는 문제 */
+.lv-card.mine-card { --c: var(--t1); --cb: var(--t1b); }
+.mine-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.mine-item {
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+.mine-item.active { border-color: var(--accent); background: var(--warn-bg); }
+.mine-item.solved { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.tile-row.wide { min-height: 76px; }
+.tile-row.wide.many .tile { width: 56px; height: 64px; font-size: 34px; }
+.tile-gap { width: 4px; }
+.mine-foot { display: grid; gap: 8px; margin-top: 28px; font-size: 14px; color: var(--muted); }
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 17px;
+  outline: none;
+}
+.field:focus { border-color: var(--accent); }
+.make-form { margin-top: 16px; }
+.make-form label { display: block; margin: 12px 0 4px; font-size: 14.5px; font-weight: 700; }
+.make-form .copy-btn { margin: 18px 0 0; }
+.draft-title { margin: 26px 0 10px; font-family: 'Jua', 'Pretendard', sans-serif; font-weight: 400; font-size: 20px; }
+.draft { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 6px 6px 6px 14px; border-radius: 12px; background: var(--bg-soft); }
+.draft span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.draft button { width: 44px; height: 44px; border: none; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+.wide-btn { display: block; width: 100%; margin-top: 10px; }
+
+/* 인트로: 초성 블록이 떨어져 글자로 뒤집힘 */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  border: none;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  cursor: pointer;
+  transition: opacity 0.35s ease;
+}
+.intro.bye { opacity: 0; pointer-events: none; }
+.in-row { display: flex; gap: clamp(8px, 2.4vw, 18px); }
+.in-tile {
+  position: relative;
+  width: clamp(66px, 19vw, 128px);
+  aspect-ratio: 0.92;
+  border: 4px solid var(--cb);
+  border-radius: 24%;
+  background: var(--c);
+  box-shadow: 0 8px 0 var(--cb);
+  font-size: clamp(38px, 11vw, 76px);
+  animation: drop 0.6s cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+}
+.in-tile.c0 { --c: var(--t0); --cb: var(--t0b); --d: 0.1s; }
+.in-tile.c1 { --c: var(--t1); --cb: var(--t1b); --d: 0.25s; }
+.in-tile.c2 { --c: var(--t2); --cb: var(--t2b); --d: 0.4s; }
+.in-tile.c3 { --c: var(--t3); --cb: var(--t3b); --d: 0.55s; }
+.in-tile { animation-delay: var(--d); }
+.in-tile i, .in-tile b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-weight: 400;
+}
+.in-tile i { animation: flipOut 0.2s ease-in calc(var(--d) + 1.1s) forwards; }
+.in-tile b { animation: flipIn 0.3s ease-out calc(var(--d) + 1.3s) backwards; }
+.in-title { font-size: clamp(34px, 9vw, 60px); animation: popIn 0.4s ease 2.2s backwards; }
+.in-star { display: inline-block; animation: spin 0.7s ease 2.35s backwards; }
+.in-tap { font-size: 16px; color: var(--muted); }
+@keyframes drop { from { transform: translateY(-70vh) rotate(-25deg); } }
+@keyframes flipOut { to { transform: scaleX(0); opacity: 0; } }
+@keyframes flipIn { from { transform: scaleX(0); opacity: 0; } }
+@keyframes spin { from { transform: scale(0) rotate(-200deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .intro *, .pop { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+}
+.frame {
+  text-align: center;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 22px;
+  word-break: keep-all;
+}
+.frame b { color: var(--accent); font-weight: 400; letter-spacing: 2px; }
+.cert-stars { font-family: 'Jua', sans-serif; font-size: 17px; }
+.copy-btn.next-lv { background: var(--accent); color: #FFFFFF; margin-bottom: 12px; }
+.reset-btn { margin-top: 14px; }
+.reset-btn.sure { border-color: var(--accent); color: var(--accent); }
+
+.num-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.num-dot {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Jua', sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 2px 0 var(--border);
+}
+.num-dot.active {
+  border-color: var(--accent);
+  background: var(--warn-bg);
+}
+.num-dot.helped {
+  border-color: var(--t4b);
+  background: var(--t4);
+}
+.num-dot.solved {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.quiz-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 22px;
+  padding: 20px 18px;
+  box-shadow: 0 6px 0 var(--border);
+}
+
+.quiz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.q-badge {
+  font-family: 'Jua', sans-serif;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.q-len {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.tile-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 18px;
+}
+
+.tile {
+  width: 68px;
+  height: 76px;
+  border-radius: 18px;
+  border: 3px solid var(--t0b);
+  background: var(--t0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Jua', sans-serif;
+  font-size: 42px;
+  color: var(--text);
+  box-shadow: 0 5px 0 var(--t0b);
+}
+.tile-row.long { gap: 7px; flex-wrap: nowrap; }
+.tile-row.long .tile { flex: 0 1 68px; min-width: 0; font-size: clamp(28px, 9vw, 42px); }
+.tile.c1 { background: var(--t1); border-color: var(--t1b); box-shadow: 0 5px 0 var(--t1b); }
+.tile.c2 { background: var(--t2); border-color: var(--t2b); box-shadow: 0 5px 0 var(--t2b); }
+.tile.c3 { background: var(--t3); border-color: var(--t3b); box-shadow: 0 5px 0 var(--t3b); }
+.tile.c4 { background: var(--t4); border-color: var(--t4b); box-shadow: 0 5px 0 var(--t4b); }
+
+.hint-box {
+  background: var(--bg-soft);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15.5px;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.hint-btn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  margin-bottom: 16px;
+  border: 2px dashed var(--warn);
+  border-radius: 14px;
+  background: var(--warn-bg);
+  color: var(--text);
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+}
+.hint-btn small { display: block; margin-top: 1px; font-size: 13px; color: var(--muted); }
+.hint-area .hint-box { margin-bottom: 8px; }
+.hint-area .hint-box:last-child { margin-bottom: 16px; }
+
+.hint-label {
+  font-family: 'Jua', sans-serif;
+  color: var(--accent);
+  margin-right: 6px;
+}
+
+.answer-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.answer-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 21px;
+  text-align: center;
+  outline: none;
+}
+.answer-input:focus {
+  border-color: var(--accent);
+}
+
+.submit-btn {
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: none;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-family: 'Jua', sans-serif;
+  font-size: 19px;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 0 var(--accent-dark);
+}
+.submit-btn:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.feedback {
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  margin-top: 10px;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.ok {
+  background: var(--ok-bg);
+  border: 2px solid var(--ok);
+  color: var(--text);
+}
+.feedback.nope {
+  background: var(--warn-bg);
+  border: 2px solid var(--warn);
+  color: var(--text);
+}
+
+.fb-title {
+  font-family: 'Jua', sans-serif;
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+.feedback.ok .fb-title { color: var(--ok); }
+.feedback.nope .fb-title { color: var(--accent-dark); }
+
+.fb-meta {
+  font-size: 14px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.helper-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ghost-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--text);
+  background: var(--text);
+  color: var(--bg);
+  font-family: 'Jua', sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cert-card {
+  background: var(--card);
+  border: 3px solid var(--star);
+  border-radius: 24px;
+  padding: 24px 18px;
+  text-align: center;
+  box-shadow: 0 6px 0 var(--border);
+}
+
+.cert-title {
+  font-family: 'Jua', sans-serif;
+  font-size: 26px;
+  margin: 4px 0 10px;
+  color: var(--accent);
+}
+
+.cert-name-input {
+  width: 180px;
+  min-height: 44px;
+  text-align: center;
+  font-family: 'Gaegu', 'Jua', sans-serif;
+  font-size: 24px;
+  border: none;
+  border-bottom: 2.5px dashed var(--border);
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  margin: 6px 0 14px;
+}
+
+.stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 16px 0 18px;
+}
+
+.stamp-box {
+  background: var(--bg-soft);
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 10px 4px;
+  font-family: 'Jua', sans-serif;
+  font-size: 13px;
+}
+.stamp-box.done {
+  background: var(--ok-bg);
+  border: 2px solid var(--ok);
+  color: var(--ok);
+}
+
+.share-bar {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.copy-btn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  line-height: 48px;
+  text-align: center;
+  border-radius: 14px;
+  border: none;
+  background: var(--text);
+  color: var(--bg);
+  text-decoration: none;
+  font-family: 'Jua', sans-serif;
+  font-size: 17px;
+  cursor: pointer;
+  padding: 0 12px;
+  box-shadow: 0 4px 0 var(--shadow);
+}
+.copy-btn:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 20px);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  background: var(--text);
+  color: var(--bg);
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 15px;
+  padding: 12px 18px;
+  border-radius: 99px;
+  box-shadow: 0 6px 18px var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 50;
+  text-align: center;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hidden { display: none !important; }
+
+@keyframes popIn {
+  0% { transform: scale(0.85); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop { animation: popIn 0.28s ease; }
+</style>
+</head>
+<body>
+<button type="button" class="intro" id="intro" aria-label="초성 퀴즈 놀이방 시작하기">
+  <span class="in-row" aria-hidden="true">
+    <span class="in-tile c0"><i>ㅊ</i><b>초</b></span><span class="in-tile c1"><i>ㅅ</i><b>성</b></span><span class="in-tile c2"><i>ㅋ</i><b>퀴</b></span><span class="in-tile c3"><i>ㅈ</i><b>즈</b></span>
+  </span>
+  <span class="in-title">놀이방 <span class="in-star">⭐</span></span>
+  <span class="in-tap">화면을 톡 누르면 바로 시작해요</span>
+</button>
+
+<div class="wrap" id="home-view">
+  <a class="out-link" id="out-link" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 11h15v9.500h-15Z" fill="#FCEBD0"/><path d="M2.500 11.500 12 3.500l9.500 8Z" fill="#F58FA3"/><path d="M10 14.500h4v6h-4Z" fill="#fff"/></svg><span>책장</span></a><script>if(parent!==window&&parent.somiShell){const a=document.getElementById("out-link");a.href="../play/";a.lastChild.textContent="놀이터"}</script>
+  <header>
+    <div class="brand">
+      <h1>🔤 초성 퀴즈 놀이방</h1>
+      <p id="home-hello"></p>
+    </div>
+    <div class="star-pill">
+      <span class="big" id="home-stars"></span>
+      <span class="sub">모은 별</span>
+    </div>
+  </header>
+  <div class="lv-list" id="lv-list"></div>
+</div>
+
+<div class="wrap hidden" id="play-view">
+  <button type="button" class="home-link" id="home-btn">← 단계 고르기</button>
+  <header>
+    <div class="brand">
+      <h1 id="lv-name"></h1>
+      <p id="lv-sub"></p>
+    </div>
+    <div class="star-pill">
+      <span class="big" id="star-count">0 / 25</span>
+      <span class="sub">모은 별</span>
+    </div>
+  </header>
+
+  <div class="progress-track" aria-label="전체 진행률">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+  <nav class="ch-tabs" id="ch-tabs" role="tablist"></nav>
+
+  <main id="quiz-view">
+    <div class="num-strip" id="num-strip"></div>
+
+    <section class="quiz-card" id="quiz-card">
+      <div class="quiz-top">
+        <span class="q-badge" id="q-badge">1장 · 1번 문제</span>
+        <span class="q-len" id="q-len">2글자</span>
+      </div>
+
+      <div class="frame hidden" id="q-frame"></div>
+      <div class="tile-row" id="tile-row"></div>
+
+      <div class="hint-area" id="hint-area"></div>
+
+      <form class="answer-row" id="answer-form" autocomplete="off">
+        <input type="text" class="answer-input" id="answer-input" placeholder="여기에 답을 적어 봐요!" enterkeyhint="done">
+        <button type="submit" class="submit-btn" id="submit-btn">제출</button>
+      </form>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="helper-row">
+        <button type="button" class="ghost-btn" id="peek-btn">정답 보기</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="ghost-btn" id="prev-btn">이전</button>
+          <button type="button" class="nav-btn" id="next-btn">다음 문제</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="share-bar">
+      <button type="button" class="copy-btn" id="copy-btn-quiz">📋 결과 복사하기</button>
+    </div>
+  </main>
+
+  <section id="cert-view" class="cert-card hidden">
+    <div style="font-size:40px;">🏆</div>
+    <div class="cert-title" id="cert-title">알쏭달쏭 우리말 탐험!</div>
+    <p id="cert-desc" style="margin:0; font-size:15px; color:var(--muted);"></p>
+    <div>
+      <input type="text" id="player-name" class="cert-name-input" placeholder="소미 이름 쓰기" maxlength="12">
+    </div>
+    <div class="cert-stars" id="cert-stars"></div>
+    <div class="stamp-grid" id="stamp-grid"></div>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:14px;">지은이 소미 아빠 · 소미네 책방</div>
+    <button type="button" class="copy-btn next-lv hidden" id="next-lv-btn"></button>
+    <button type="button" class="copy-btn" id="copy-btn-cert">📋 결과 복사하기</button>
+    <button type="button" class="ghost-btn reset-btn" id="reset-btn"></button>
+  </section>
+</div>
+
+<div class="wrap hidden" id="mine-view">
+  <button type="button" class="home-link" data-back="home">← 처음으로</button>
+  <div class="brand"><h1>💌 아빠가 내는 문제</h1><p id="mine-sub"></p></div>
+  <div class="mine-list" id="mine-list"></div>
+  <section class="quiz-card hidden" id="mine-card">
+    <div class="tile-row wide" id="mine-tiles"></div>
+    <div class="hint-area" id="mine-hints"></div>
+    <form class="answer-row" id="mine-form" autocomplete="off">
+      <input type="text" class="answer-input" id="mine-input" placeholder="여기에 답을 적어 봐요!" aria-label="답" enterkeyhint="done">
+      <button type="submit" class="submit-btn">제출</button>
+    </form>
+    <div class="feedback" id="mine-fb"></div>
+  </section>
+  <button type="button" class="copy-btn" id="make-btn" style="margin-top:18px;">✏️ 문제 만들기</button>
+  <div class="mine-foot">
+    <label for="paste-link">받은 링크가 앱에서 안 열리면 여기에 붙여 넣어요</label>
+    <input type="text" class="field" id="paste-link" placeholder="링크 붙여 넣기" autocomplete="off">
+    <button type="button" class="ghost-btn" id="tidy-btn">맞힌 문제 치우기</button>
+  </div>
+</div>
+
+<div class="wrap hidden" id="make-view">
+  <button type="button" class="home-link" data-back="mine">← 문제 목록</button>
+  <div class="brand"><h1>✏️ 문제 만들기</h1><p>낱말만 적으면 초성은 저절로 만들어져요</p></div>
+  <form class="quiz-card make-form" id="make-form" autocomplete="off">
+    <div class="tile-row wide" id="make-tiles"></div>
+    <label for="mk-w">숨길 낱말 (한글 8글자까지)</label>
+    <input type="text" class="field" id="mk-w" maxlength="12" placeholder="예: 할머니">
+    <label for="mk-h">힌트</label>
+    <input type="text" class="field" id="mk-h" maxlength="80" placeholder="예: 주말마다 맛있는 걸 해 주셔">
+    <label for="mk-p">맞히면 보여 줄 한마디 (안 적어도 돼요)</label>
+    <input type="text" class="field" id="mk-p" maxlength="80" placeholder="예: 역시 우리 딸 최고!">
+    <button type="submit" class="copy-btn next-lv">➕ 문제 담기</button>
+  </form>
+  <section class="hidden" id="draft-box">
+    <h2 class="draft-title" id="draft-title"></h2>
+    <div id="draft-list"></div>
+    <button type="button" class="copy-btn" id="send-btn">🔗 링크로 보내기</button>
+    <button type="button" class="ghost-btn wide-btn" id="keep-btn">📥 지금 이 기기에 넣기</button>
+    <button type="button" class="ghost-btn wide-btn" id="clear-btn">담은 문제 비우기</button>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../lib/sound.js"></script>
+<script>
+// 단계와 장. 장 그림(emoji)은 그 단계의 정답을 알려 주지 않는 것으로 고를 것
+const LEVELS = [
+  {"name": "1단계", "title": "알쏭달쏭 우리말 탐험!", "about": "쉬운 낱말로 몸풀기", "chapters": [["🐾", "신기한 동물 친구들"], ["🍽️", "맛있는 음식과 과일"], ["🏫", "학교와 우리 집"], ["🍃", "자연과 계절"], ["💛", "마음이 자라는 말"]]},
+  {"name": "2단계", "title": "쑥쑥 낱말 모험!", "about": "동물, 직업, 과학, 옛이야기, 흉내 내는 말", "chapters": [["🌿", "별난 동물 친구들"], ["🧰", "멋진 직업"], ["🧪", "신나는 과학"], ["📜", "옛날 옛적에"], ["🎵", "흉내 내는 말"]]},
+  {"name": "3단계", "title": "도전! 우리말 박사", "about": "속담, 네 글자 한자말, 순우리말, 과학 상식", "chapters": [["🧩", "속담 빈칸 채우기"], ["📚", "네 글자 한자말"], ["🌱", "예쁜 순우리말"], ["🔭", "깊은 과학 상식"], ["💭", "생각이 자라는 말"]]},
+  {"name": "4단계", "title": "척척! 어휘 탐정", "about": "숨은 뜻이 있는 말, 역사, 생물, 헷갈리는 맞춤법", "chapters": [["🗣️", "숨은 뜻이 있는 말"], ["🧩", "속담 빈칸 채우기"], ["🏛️", "우리 역사와 문화"], ["🧬", "몸과 생물 이야기"], ["✍️", "헷갈리는 맞춤법"]]},
+  {"name": "5단계", "title": "왕중왕! 낱말 마스터", "about": "어려운 네 글자 말, 순우리말, 세계, 깊은 과학", "chapters": [["📚", "더 어려운 네 글자 말"], ["🌱", "숨은 순우리말"], ["🌏", "넓은 세계"], ["⚗️", "더 깊은 과학"], ["💎", "마음이 깊어지는 말"]]},
+  {"name": "6단계", "title": "출발! 2학년 탐험대", "about": "놀이, 교실, 음식, 탈것, 흉내 내는 말", "chapters": [["🎈", "신나는 놀이와 운동"], ["🔔", "우리 교실 이야기"], ["🍴", "냠냠 맛있는 세상"], ["🧭", "탈것과 길"], ["🎨", "모양과 소리를 담은 말"]]},
+  {"name": "7단계", "title": "반짝반짝 관찰왕", "about": "수학, 우리 몸, 날씨, 음악과 미술, 흉내 내는 말", "chapters": [["🔍", "재미있는 수학 나라"], ["🧩", "내 몸을 찾아라"], ["🎐", "오늘의 날씨"], ["🎪", "음악과 미술"], ["🎭", "흉내 내는 말"]]},
+  {"name": "8단계", "title": "슬기로운 우리말 지킴이", "about": "속담, 세는 말, 우리 전통, 곤충과 식물, 맞춤법", "chapters": [["💬", "속담 빈칸 채우기"], ["🧮", "물건을 세는 말"], ["🏮", "우리 옛 문화"], ["🌿", "작은 곤충과 식물"], ["✍️", "헷갈리는 맞춤법"]]},
+  {"name": "9단계", "title": "도전! 낱말 챔피언", "about": "네 글자 말, 몸이 들어간 말, 세계, 과학, 마음의 말", "chapters": [["📖", "또 다른 네 글자 말"], ["🗣️", "몸이 들어간 말"], ["🧳", "떠나자, 세계로"], ["🔬", "궁금한 과학"], ["🌟", "함께 사는 마음"]]}
+];
+const PER = 25; // 한 단계 문제 수 (장마다 5문제)
+// 한 줄에 한 문제. 많이 고치거나 더할 때는 tools/quiz_share.py
+// clue 작은 힌트 → hint 큰 힌트 → 첫 글자. ok 함께 맞는 답, frame 빈칸 문장, typo 자주 틀리는 맞춤법
+const ITEMS = [
+  {"id": 1, "ch": 0, "word": "기린", "clue": "아프리카에 살아요.", "hint": "목이 아주 길어서 높은 나뭇잎도 냠냠! 아프리카 초원에 사는 동물이에요.", "meaning": "목이 아주 길어 높은 나뭇잎을 먹는 아프리카 초원의 동물이에요.", "example": "기린이 긴 목을 굽혀 인사했어요."},
+  {"id": 2, "ch": 0, "word": "코끼리", "clue": "땅에 사는 동물 가운데 가장 커요.", "hint": "몸집이 아주 크고 귀가 넓적해요. 긴 코로 물건을 척척 집어 올려요.", "meaning": "몸집이 크고 귀가 넓적한 동물로, 긴 코로 물건을 척척 집어요.", "example": "코끼리가 긴 코로 물을 뿜었어요."},
+  {"id": 3, "ch": 0, "word": "다람쥐", "clue": "숲에 사는 작은 동물이에요.", "hint": "도토리를 좋아하고 나무 위를 재빠르게 오르내려요. 꼬리가 복슬복슬해요.", "meaning": "나무 위를 잘 오르고 도토리를 좋아하는 작은 동물이에요.", "example": "다람쥐가 두 손으로 도토리를 꼭 잡았어요."},
+  {"id": 4, "ch": 0, "word": "펭귄", "clue": "날지 못하는 새예요.", "hint": "날지는 못하지만 헤엄은 천재! 얼음 위를 뒤뚱뒤뚱 걷는 남극의 새예요.", "meaning": "남극에 사는 새로, 날지 못하지만 헤엄을 아주 잘 쳐요.", "example": "펭귄들이 얼음 위를 뒤뚱뒤뚱 걸어요."},
+  {"id": 5, "ch": 0, "word": "반딧불이", "clue": "여름밤에 만날 수 있어요.", "hint": "어두운 여름밤에 엉덩이에서 반짝반짝 빛을 내는 곤충이에요.", "meaning": "여름밤에 배 끝에서 반짝반짝 빛을 내는 곤충이에요.", "example": "반딧불이가 풀숲 위를 반짝이며 날았어요."},
+  {"id": 6, "ch": 1, "word": "복숭아", "clue": "여름 과일이에요.", "hint": "여름에 먹는 분홍빛 과일이에요. 겉에 솜털이 살짝 나고, 한 입 베어 물면 달콤해요.", "meaning": "솜털이 살짝 난 분홍빛 여름 과일로, 달콤하고 향기가 좋아요.", "example": "복숭아를 한 입 베어 물자 달콤한 물이 흘렀어요."},
+  {"id": 7, "ch": 1, "word": "딸기", "clue": "빨간색이에요.", "hint": "봄에 먹는 빨간 과일이에요. 겉에 작은 점이 콕콕 박혀 있고, 꼭지에 초록 잎이 달려 있어요.", "meaning": "봄에 먹는 빨갛고 새콤달콤한 과일이에요.", "example": "딸기우유를 만들려고 딸기를 깨끗이 씻었어요."},
+  {"id": 8, "ch": 1, "word": "수박", "clue": "아주 크고 무거워요.", "hint": "여름에 가장 달콤한 큰 과일이에요. 초록 줄무늬 껍질 안에 빨간 속과 까만 씨가 있어요.", "meaning": "초록 줄무늬 껍질 속이 빨갛고, 여름에 시원하게 먹는 큰 과일이에요.", "example": "가족이 둘러앉아 수박을 큼직하게 잘라 먹었어요."},
+  {"id": 9, "ch": 1, "word": "유부초밥", "clue": "도시락으로 자주 싸 가요.", "hint": "달콤짭짤한 주머니 안에 밥을 쏙 넣어 만든 음식이에요. 소풍 도시락에 자주 나와요.", "meaning": "달콤짭짤한 주머니 안에 밥을 넣어 만든 음식이에요.", "example": "소풍 날 아침, 엄마와 함께 유부초밥을 만들었어요."},
+  {"id": 10, "ch": 1, "word": "미역국", "clue": "따뜻한 국물 음식이에요.", "hint": "생일 아침상에 빠지지 않고 나오는 뜨끈한 국이에요. 미끌미끌한 바다 식물이 듬뿍 들어 있어요.", "meaning": "생일 아침에 먹는 뜨끈한 국으로, 미끌미끌한 바다 식물이 들어 있어요.", "example": "생일 아침, 따뜻한 미역국을 한 그릇 먹었어요."},
+  {"id": 11, "ch": 2, "word": "도서관", "clue": "조용히 해야 하는 곳이에요.", "hint": "책이 아주 많이 꽂혀 있는 곳이에요. 조용히 책을 읽거나 빌려가요.", "meaning": "많은 책을 모아 두고 읽거나 빌릴 수 있는 곳이에요.", "example": "도서관에서 재미있는 그림책을 빌려왔어요."},
+  {"id": 12, "ch": 2, "word": "지우개", "clue": "연필과 짝꿍이에요.", "hint": "연필로 잘못 쓴 글씨를 쓱싹 지워요. 분홍색이나 하얀색이 많아요.", "meaning": "연필로 잘못 쓴 글씨를 지울 때 쓰는 작은 학용품이에요.", "example": "지우개로 글씨를 살살 지우니 깨끗해졌어요."},
+  {"id": 13, "ch": 2, "word": "필통", "clue": "책가방 속에 있어요.", "hint": "연필, 지우개, 가위를 한데 모아 넣어요. 학교 가방 속 친구예요.", "meaning": "연필이나 지우개 같은 학용품을 넣어 다니는 통이에요.", "example": "새 필통을 열자 알록달록한 연필들이 반겨 주었어요."},
+  {"id": 14, "ch": 2, "word": "냉장고", "clue": "부엌에 있어요.", "hint": "문을 열면 서늘한 바람이 솔솔! 우유와 과일을 차갑게 보관해요.", "meaning": "음식을 차갑게 보관해서 상하지 않게 해 주는 가전제품이에요.", "example": "우유를 냉장고에 넣고 문을 꼭 닫았어요."},
+  {"id": 15, "ch": 2, "word": "우산", "clue": "날씨가 흐리면 챙겨요.", "hint": "비 오는 날 머리 위에 펼쳐 들고 가요. 빗방울이 동글동글 맺혀요.", "meaning": "비 오는 날 머리 위에 펼쳐 들고 다니는 물건이에요.", "example": "우산을 활짝 펴고 빗길을 조심조심 걸었어요."},
+  {"id": 16, "ch": 3, "word": "무지개", "clue": "하늘에서 볼 수 있어요.", "hint": "비가 그친 뒤 맑은 하늘에 일곱 빛깔로 둥글게 걸려요.", "meaning": "비 온 뒤 햇살이 비칠 때 하늘에 일곱 빛깔로 나타나는 둥근 띠예요.", "example": "소나기가 그친 하늘에 무지개가 활처럼 떴어요."},
+  {"id": 17, "ch": 3, "word": "소나기", "clue": "여름에 자주 만나요.", "hint": "맑던 하늘에 갑자기 쏟아지다가 금방 그치는 비예요. 여름 오후에 자주 와요.", "meaning": "갑자기 세차게 쏟아지다가 금방 그치는 여름 비예요.", "example": "소나기가 쏟아져서 공원 정자에 잠깐 숨었어요."},
+  {"id": 18, "ch": 3, "word": "단풍잎", "clue": "가을에 볼 수 있어요.", "hint": "가을이 되면 나뭇잎이 빨갛고 노랗게 물들어요. 손바닥처럼 갈라진 모양이에요.", "meaning": "가을에 빨갛거나 노랗게 물든 나뭇잎이에요.", "example": "바람에 날린 단풍잎을 책갈피에 넣어 두었어요."},
+  {"id": 19, "ch": 3, "word": "민들레", "clue": "들판에 피어요.", "hint": "봄 들판에 노랗게 피어요. 씨앗에 하얀 솜털이 있어 바람을 타고 날아가요.", "meaning": "봄에 노란 꽃이 피고, 하얀 솜털 씨앗이 바람을 타고 날아가는 풀이에요.", "example": "민들레 씨앗을 후 하고 불자 하늘로 두둥실 날아갔어요."},
+  {"id": 20, "ch": 3, "word": "은하수", "clue": "밤하늘에 있어요.", "hint": "깜깜한 여름밤 하늘에 별이 강물처럼 길게 흐르는 띠예요. 견우와 직녀가 만나는 곳이에요.", "meaning": "맑은 밤하늘에 별이 강물처럼 길게 이어져 보이는 띠예요.", "example": "시골 밤하늘에 은하수가 보석처럼 반짝였어요."},
+  {"id": 21, "ch": 4, "word": "용감하다", "clue": "씩씩한 사람에게 하는 말이에요.", "hint": "무섭거나 힘든 일도 씩씩하게 해내는 마음이에요. 겁이 날 때도 앞으로 씩씩하게 나아가요.", "meaning": "무섭거나 어려운 일 앞에서도 씩씩하게 해내는 마음이에요.", "example": "어두운 복도를 걸어가는 내가 정말 용감하다고 느꼈어요."},
+  {"id": 22, "ch": 4, "word": "소중하다", "clue": "아주 아끼고 귀하게 여길 때 쓰는 말이에요.", "hint": "무엇과도 바꿀 수 없을 만큼 귀하고 값진 것이에요. 가족과 친구가 바로 그런 귀한 사람이에요.", "meaning": "아주 귀하고 아껴 주고 싶을 만큼 값진 것이에요.", "example": "내 마음을 알아주는 친구는 정말 소중해요."},
+  {"id": 23, "ch": 4, "word": "감사하다", "clue": "선물을 받았을 때의 마음이에요.", "hint": "고마운 마음을 따뜻하게 전하는 말이에요. 도와준 사람에게 고맙다고 말하며 마음을 표현해요.", "meaning": "고마운 마음을 가지거나 고맙다고 말하는 것이에요.", "example": "맛있는 밥을 해 주신 엄마께 감사하다고 말했어요."},
+  {"id": 24, "ch": 4, "word": "신기하다", "clue": "처음 보는 놀라운 것을 볼 때의 마음이에요.", "hint": "처음 보는 것이거나 정말 놀라운 일이 생길 때 드는 느낌이에요. 마술을 볼 때 드는 마음이지요.", "meaning": "놀랍고 이상하면서도 궁금하고 재미있게 느껴지는 마음이에요.", "example": "손바닥에서 꽃이 피어나자 정말 신기했어요."},
+  {"id": 25, "ch": 4, "word": "따뜻하다", "clue": "추운 날 이불 속에서 느껴요.", "hint": "봄 햇살이나 담요처럼 몸도 마음도 포근하게 데워 주는 느낌이에요.", "meaning": "봄 햇살이나 담요처럼 몸과 마음을 포근하게 데워 주는 느낌이에요.", "example": "아침 햇살이 얼굴에 따뜻하게 비쳤어요."},
+  {"id": 26, "ch": 0, "word": "고슴도치", "clue": "몸집이 작고 밤에 돌아다녀요.", "hint": "등에 뾰족한 가시가 가득해요. 무서우면 몸을 밤송이처럼 동그랗게 말아요.", "meaning": "등에 가시가 빽빽하고, 위험하면 몸을 둥글게 마는 동물이에요.", "example": "고슴도치가 가시를 세우고 몸을 동그랗게 말았어요."},
+  {"id": 27, "ch": 0, "word": "카멜레온", "clue": "나무 위에 사는 도마뱀 비슷한 동물이에요.", "hint": "몸 색깔을 바꾸는 재주꾼이에요. 두 눈을 따로따로 굴리고, 긴 혀로 벌레를 잡아요.", "meaning": "몸 색깔을 바꿀 수 있고 긴 혀로 벌레를 잡는 도마뱀 무리의 동물이에요.", "example": "카멜레온이 긴 혀를 쭉 뻗어 벌레를 잡았어요."},
+  {"id": 28, "ch": 0, "word": "사마귀", "clue": "풀숲의 사냥꾼 곤충이에요.", "hint": "세모난 머리에 낫처럼 생긴 앞다리를 가진 곤충이에요. 풀숲에 가만히 숨어 먹이를 기다려요.", "meaning": "낫처럼 생긴 앞다리로 다른 벌레를 잡아먹는 곤충이에요.", "example": "풀잎 위의 사마귀가 앞다리를 번쩍 들었어요."},
+  {"id": 29, "ch": 0, "word": "해파리", "clue": "바다에 살아요.", "hint": "뼈가 없고 몸이 투명한 우산처럼 생겼어요. 바다를 둥둥 떠다니는데, 만지면 쏘일 수 있어요.", "meaning": "몸이 말랑하고 우산처럼 생긴 바다 동물로, 만지면 쏘이기도 해요.", "example": "수족관에서 해파리가 하늘하늘 춤추듯 헤엄쳤어요."},
+  {"id": 30, "ch": 0, "word": "장수풍뎅이", "clue": "여름 숲에 사는 힘센 곤충이에요.", "hint": "수컷 머리에 멋진 긴 뿔이 있는 힘센 곤충이에요. 참나무에서 나오는 달콤한 즙을 좋아해요.", "meaning": "단단한 갑옷 같은 몸에, 수컷은 긴 뿔이 있는 큰 곤충이에요.", "example": "장수풍뎅이가 뿔로 나뭇조각을 번쩍 들어 올렸어요."},
+  {"id": 31, "ch": 1, "word": "소방관", "clue": "위험한 곳으로 달려가요.", "hint": "불이 나면 빨간 차를 타고 가장 먼저 달려가요. 119에 전화하면 만날 수 있어요.", "meaning": "불을 끄고 위험에 빠진 사람을 구하는 일을 하는 사람이에요.", "example": "소방관 아저씨가 높은 사다리를 타고 올라갔어요."},
+  {"id": 32, "ch": 1, "word": "수의사", "clue": "병원에서 일해요.", "hint": "아픈 강아지와 고양이가 찾아가는 선생님이에요.", "meaning": "아픈 동물을 치료해 주는 의사예요.", "example": "수의사 선생님이 강아지 발에 붕대를 감아 주셨어요."},
+  {"id": 33, "ch": 1, "word": "건축가", "clue": "그림도 그리고 계산도 해요.", "hint": "집과 학교, 높은 빌딩을 어떤 모양으로 지을지 생각하고 설계도를 그려요.", "meaning": "건물을 어떻게 지을지 계획하고 설계하는 사람이에요.", "example": "건축가가 하늘을 닮은 도서관을 설계했어요."},
+  {"id": 34, "ch": 1, "word": "아나운서", "clue": "방송국에서 일해요.", "hint": "텔레비전이나 라디오에서 또박또박 바른 말로 새 소식을 전해요.", "meaning": "방송에서 뉴스를 전하거나 프로그램을 진행하는 사람이에요.", "example": "아나운서가 내일은 눈이 온다고 알려 주었어요."},
+  {"id": 35, "ch": 1, "word": "우주비행사", "clue": "아주 먼 곳으로 떠나요.", "hint": "로켓을 타고 지구 밖으로 나가요. 둥둥 떠다니며 밥을 먹고 잠도 자요.", "meaning": "우주선을 타고 우주에 나가 탐험하고 연구하는 사람이에요.", "example": "우주비행사가 창밖으로 파란 지구를 바라보았어요."},
+  {"id": 36, "ch": 2, "word": "돋보기", "clue": "유리로 만들어요.", "hint": "작은 글씨나 개미를 크게 보여 주는 둥근 유리예요. 탐정이 자주 들고 다녀요.", "meaning": "볼록한 유리로 작은 것을 크게 보여 주는 도구예요.", "example": "돋보기로 나뭇잎을 보니 가느다란 줄이 보였어요."},
+  {"id": 37, "ch": 2, "word": "그림자", "clue": "낮에 밖에 나가면 생겨요.", "hint": "햇빛 아래에서 나를 졸졸 따라다녀요. 내가 손을 흔들면 똑같이 흔들지만 색깔은 늘 까매요.", "meaning": "물체가 빛을 가려서 뒤쪽에 생기는 어두운 모양이에요.", "example": "저녁이 되자 내 그림자가 길쭉해졌어요."},
+  {"id": 38, "ch": 2, "word": "나침반", "clue": "탐험가의 가방에 있어요.", "hint": "길을 잃었을 때 북쪽을 알려 줘요. 속에 든 바늘은 자석이에요.", "meaning": "자석 바늘이 남쪽과 북쪽을 가리켜 방향을 알려 주는 도구예요.", "example": "탐험가는 나침반을 보고 북쪽으로 걸어갔어요."},
+  {"id": 39, "ch": 2, "word": "현미경", "clue": "과학실에 있어요.", "hint": "눈에 안 보이는 아주아주 작은 세균까지 볼 수 있어요. 과학실 책상 위에 놓고 한쪽 눈을 대요.", "meaning": "맨눈으로 볼 수 없는 아주 작은 것을 크게 보여 주는 기구예요.", "example": "현미경으로 양파 껍질을 보니 작은 방이 가득했어요."},
+  {"id": 40, "ch": 2, "word": "지구본", "clue": "동그랗고 빙글빙글 돌아요.", "hint": "우리가 사는 별을 작은 공처럼 만든 모형이에요. 빙글빙글 돌리며 여러 나라를 찾아봐요.", "meaning": "지구의 모양을 본떠 작게 만든 둥근 모형이에요.", "example": "지구본을 돌려 우리나라를 손가락으로 짚었어요."},
+  {"id": 41, "ch": 3, "word": "도깨비", "clue": "무섭기도 하고 웃기기도 해요.", "hint": "옛이야기 속 장난꾸러기예요. 방망이를 뚝딱 두드리면 금도 나오고 은도 나와요.", "meaning": "옛이야기에 나오는, 신기한 재주를 부리는 장난꾸러기예요.", "example": "도깨비가 방망이를 휘두르자 떡이 와르르 쏟아졌어요."},
+  {"id": 42, "ch": 3, "word": "세종대왕", "clue": "조선 시대 임금님이에요.", "hint": "백성이 쉽게 읽고 쓰도록 한글을 만드신 임금님이에요. 만 원짜리 지폐에서도 만날 수 있어요.", "meaning": "한글(훈민정음)을 만든 조선의 네 번째 임금이에요.", "example": "세종대왕 덕분에 우리는 한글로 편지를 써요."},
+  {"id": 43, "ch": 3, "word": "거북선", "clue": "바다 싸움에서 적을 이겼어요.", "hint": "이순신 장군이 이끈 배예요. 등딱지 같은 지붕에 뾰족한 쇠못이 박혀 있었어요.", "meaning": "이순신 장군이 싸움에 쓴, 지붕을 덮은 튼튼한 배예요.", "example": "거북선은 용머리를 앞세우고 바다를 달렸어요."},
+  {"id": 44, "ch": 3, "word": "가마솥", "clue": "옛날 부엌에 있었어요.", "hint": "옛날 부엌 아궁이 위에 걸려 있던 크고 무거운 솥이에요. 밥을 지으면 바닥에 누룽지가 생겨요.", "meaning": "쇠로 만든 크고 무거운 솥이에요.", "example": "할머니가 가마솥에 구수한 밥을 지으셨어요."},
+  {"id": 45, "ch": 3, "word": "윷놀이", "clue": "명절에 여럿이 함께해요.", "hint": "설날에 온 가족이 모여 막대 네 개를 던져요. 도, 개, 걸, 그다음은?", "meaning": "윷가락 네 개를 던져 말을 옮기는 우리나라 전통 놀이예요.", "example": "윷놀이에서 모가 나오자 모두 만세를 불렀어요."},
+  {"id": 46, "ch": 4, "word": "두근두근", "clue": "마음이 떨릴 때 써요.", "hint": "발표하기 직전이나 선물 상자를 열 때 가슴이 뛰는 모양이에요.", "meaning": "놀라거나 설레어서 가슴이 자꾸 뛰는 모양이에요.", "example": "무대에 오르기 전 가슴이 두근두근 뛰었어요."},
+  {"id": 47, "ch": 4, "word": "데굴데굴", "clue": "둥근 것이 움직일 때 써요.", "hint": "앞 문제와 초성이 똑같아요! 이번에는 공이 언덕 아래로 굴러가는 모양이에요.", "meaning": "둥근 물건이 계속 구르는 모양이에요.", "example": "사과가 바구니에서 떨어져 데굴데굴 굴러갔어요.", "ok": ["대굴대굴"]},
+  {"id": 48, "ch": 4, "word": "살금살금", "clue": "몰래 움직일 때 써요.", "hint": "자는 아기가 깨지 않게 발소리를 죽이고 걸어요. 고양이가 잘하는 걸음이에요.", "meaning": "남이 모르게 조심조심 가만히 움직이는 모양이에요.", "example": "동생을 놀라게 하려고 살금살금 다가갔어요.", "ok": ["슬금슬금"]},
+  {"id": 49, "ch": 4, "word": "엉금엉금", "clue": "느리게 움직일 때 써요.", "hint": "거북이가 걷는 모양이에요. 아기가 기어갈 때도 이렇게 말해요.", "meaning": "큰 동작으로 느리게 걷거나 기는 모양이에요.", "example": "거북이가 모래밭을 엉금엉금 기어갔어요.", "ok": ["앙금앙금"]},
+  {"id": 50, "ch": 4, "word": "꼬르륵", "clue": "몸에서 나는 소리예요.", "hint": "배고플 때 배 속에서 들리는 소리예요. 조용한 교실에서 나면 조금 부끄러워요.", "meaning": "배가 고플 때 배 속에서 나는 소리예요.", "example": "점심시간이 되기도 전에 배에서 꼬르륵 소리가 났어요.", "ok": ["꾸르륵"]},
+  {"id": 51, "ch": 0, "word": "원숭이", "clue": "나무를 아주 잘 타는 동물이에요.", "hint": "아무리 잘하는 사람도 가끔은 실수한다는 속담이에요. 빈칸은 나무타기를 아주 잘하는 동물이에요.", "meaning": "아무리 익숙하고 잘하는 일도 실수할 때가 있다는 뜻이에요.", "example": "언니도 맞춤법을 틀리다니, 원숭이도 나무에서 떨어지네요.", "frame": "□도 나무에서 떨어진다"},
+  {"id": 52, "ch": 0, "word": "태산", "clue": "아주 큰 것이에요.", "hint": "아주 작은 것도 꾸준히 모으면 커진다는 속담이에요. 빈칸은 ‘아주 큰 산’이라는 뜻이에요.", "meaning": "작은 것도 모이고 모이면 큰 것이 된다는 뜻이에요.", "example": "티끌 모아 태산이라더니 저금통이 꽉 찼어요.", "frame": "티끌 모아 □"},
+  {"id": 53, "ch": 0, "word": "구멍", "clue": "빠져나갈 수 있는 곳이에요.", "hint": "아무리 어려운 일이 생겨도 해결할 방법은 있다는 속담이에요.", "meaning": "큰 어려움이 닥쳐도 벗어날 길이 있다는 뜻이에요.", "example": "하늘이 무너져도 솟아날 구멍이 있으니 힘을 내요.", "frame": "하늘이 무너져도 솟아날 □이 있다"},
+  {"id": 54, "ch": 0, "word": "여든", "clue": "나이를 나타내는 말이에요.", "hint": "어릴 때 든 버릇은 고치기 어렵다는 속담이에요. 빈칸은 숫자 80을 우리말로 센 것이에요.", "meaning": "어릴 때 몸에 밴 버릇은 늙어서도 고치기 어렵다는 뜻이에요.", "example": "세 살 버릇 여든까지 간다니 바르게 앉아야겠어요.", "frame": "세 살 버릇 □까지 간다"},
+  {"id": 55, "ch": 0, "word": "돌다리", "clue": "냇가에서 볼 수 있어요.", "hint": "잘 아는 일도 한 번 더 조심하라는 속담이에요. 빈칸은 냇물을 건널 때 밟는 것이에요.", "meaning": "잘 아는 일이라도 꼼꼼히 확인하고 조심하라는 뜻이에요.", "example": "돌다리도 두들겨 보고 건너라고, 준비물을 한 번 더 살폈어요.", "frame": "□도 두들겨 보고 건너라"},
+  {"id": 56, "ch": 1, "word": "일석이조", "clue": "하나로 둘을 얻어요.", "hint": "돌멩이 하나를 던졌는데 새 두 마리를 잡았어요! 한 번에 두 가지가 좋아질 때 써요.", "meaning": "한 가지 일로 두 가지 좋은 것을 얻는다는 뜻이에요.", "example": "걸어서 학교에 가면 운동도 되고 꽃도 보니 일석이조예요."},
+  {"id": 57, "ch": 1, "word": "작심삼일", "clue": "새해 계획에 자주 붙는 말이에요.", "hint": "“오늘부터 매일 일기 쓸 거야!” 그런데 사흘 만에 그만두고 말았어요.", "meaning": "마음먹은 일이 사흘(3일)을 못 간다는 뜻이에요.", "example": "줄넘기 연습이 작심삼일이 되지 않게 달력에 표시했어요."},
+  {"id": 58, "ch": 1, "word": "동문서답", "clue": "대화가 이상하게 흘러가요.", "hint": "“몇 살이니?” 하고 물었는데 “떡볶이요!” 하고 대답했어요. 동쪽을 묻는데 서쪽을 답하는 셈이에요.", "meaning": "묻는 말과 전혀 상관없는 엉뚱한 대답을 뜻해요.", "example": "아빠는 졸려서 자꾸 동문서답을 하셨어요."},
+  {"id": 59, "ch": 1, "word": "이심전심", "clue": "말이 필요 없어요.", "hint": "말하지 않았는데 친구와 마음이 딱 통했어요. 마음에서 마음으로 전해졌지요.", "meaning": "말을 하지 않아도 서로 마음이 통한다는 뜻이에요.", "example": "이심전심으로 우리는 똑같은 선물을 골랐어요."},
+  {"id": 60, "ch": 1, "word": "칠전팔기", "clue": "숫자가 두 개 들어 있어요.", "hint": "일곱 번 넘어져도 여덟 번 일어나요. 절대 포기하지 않아요!", "meaning": "여러 번 실패해도 포기하지 않고 다시 도전한다는 뜻이에요.", "example": "칠전팔기 끝에 드디어 두발자전거를 탔어요."},
+  {"id": 61, "ch": 2, "word": "윤슬", "clue": "물 위에서 볼 수 있어요.", "hint": "햇빛이나 달빛을 받은 강물과 바다가 반짝반짝! 그 작은 물결을 부르는 예쁜 이름이에요.", "meaning": "햇빛이나 달빛에 비치어 반짝이는 작은 물결이에요.", "example": "아침 바다에 윤슬이 보석처럼 빛났어요."},
+  {"id": 62, "ch": 2, "word": "여우비", "clue": "날씨와 관계있는 말이에요.", "hint": "해가 떠 있는데 잠깐 내리다 그쳐요. 이름에 꾀 많은 동물이 들어 있어요.", "meaning": "볕이 난 날 잠깐 오다가 그치는 비예요.", "example": "여우비가 지나가자 풀잎이 반짝였어요."},
+  {"id": 63, "ch": 2, "word": "함박눈", "clue": "겨울에 만나요.", "hint": "겨울에 눈송이가 굵고 폭신하게 펑펑 내려요. 이것이 오면 눈사람 만들기 딱 좋아요.", "meaning": "굵고 폭신한 눈송이가 펑펑 쏟아지듯 내리는 눈이에요.", "example": "밤새 함박눈이 내려 온 마을이 하얘졌어요."},
+  {"id": 64, "ch": 2, "word": "해돋이", "clue": "아침에만 볼 수 있어요.", "hint": "새해 첫날 아침, 바닷가나 산꼭대기에 모여 이것을 기다리며 소원을 빌어요.", "meaning": "해가 막 솟아오르는 때, 또는 그 모습이에요.", "example": "가족과 함께 바닷가에서 해돋이를 보았어요."},
+  {"id": 65, "ch": 2, "word": "시나브로", "clue": "‘천천히’와 비슷한 말이에요.", "hint": "모르는 사이에 조금씩 조금씩! 봄이 오는 것도, 내 키가 크는 것도 이렇게 일어나요.", "meaning": "모르는 사이에 조금씩 조금씩이라는 뜻이에요.", "example": "시나브로 날이 따뜻해지더니 꽃이 피었어요."},
+  {"id": 66, "ch": 3, "word": "태양계", "clue": "지구도 여기에 들어 있어요.", "hint": "수성, 금성, 지구, 화성… 가운데 있는 뜨거운 별 둘레를 함께 도는 우주 가족이에요.", "meaning": "태양과 그 둘레의 행성, 위성, 혜성 등을 모두 이르는 말이에요.", "example": "태양계에서 가장 큰 행성은 목성이에요."},
+  {"id": 67, "ch": 3, "word": "중력", "clue": "눈에 안 보이는 힘이에요.", "hint": "사과가 아래로 떨어지고, 우리가 둥둥 떠오르지 않는 까닭이에요. 지구가 우리를 끌어당겨요.", "meaning": "지구가 물체를 끌어당기는 힘이에요.", "example": "달은 중력이 약해서 높이 뛸 수 있어요."},
+  {"id": 68, "ch": 3, "word": "블랙홀", "clue": "우주에 있고 아주 까매요.", "hint": "우주에서 끌어당기는 힘이 가장 센 곳이에요. 빛조차 빠져나오지 못해 까맣게 보여요.", "meaning": "끌어당기는 힘이 너무 강해서 빛도 빠져나오지 못하는 우주의 한 곳이에요.", "example": "과학자들이 블랙홀의 모습을 처음으로 찍었어요."},
+  {"id": 69, "ch": 3, "word": "광합성", "clue": "식물이 하는 일이에요.", "hint": "초록 잎이 햇빛과 물, 이산화 탄소로 스스로 밥을 만들어요. 산소도 나와요.", "meaning": "식물이 햇빛을 이용해 스스로 밥을 만드는 일이에요.", "example": "식물은 햇빛을 받아 광합성을 해요."},
+  {"id": 70, "ch": 3, "word": "인공위성", "clue": "우주에 떠 있지만 별은 아니에요.", "hint": "사람이 만들어 쏘아 올린 기계예요. 지구 둘레를 돌며 날씨를 살피고 길 찾기도 도와줘요.", "meaning": "사람이 만들어 지구 둘레를 돌게 한 기계예요.", "example": "인공위성이 태풍 사진을 보내왔어요."},
+  {"id": 71, "ch": 4, "word": "배려", "clue": "다른 사람을 향한 마음이에요.", "hint": "뒤에 오는 친구를 위해 문을 잡아 주었어요. 다른 사람을 먼저 생각하는 마음이에요.", "meaning": "다른 사람을 도와주거나 보살펴 주려고 마음을 쓰는 것이에요.", "example": "짝꿍의 배려 덕분에 마음이 따뜻해졌어요."},
+  {"id": 72, "ch": 4, "word": "끈기", "clue": "포기하지 않는 사람에게 있어요.", "hint": "어려운 퍼즐도 쉽게 그만두지 않고 끝까지 맞추는 힘이에요.", "meaning": "쉽게 포기하지 않고 끝까지 견디며 해내는 힘이에요.", "example": "끈기 있게 연습해서 피아노 한 곡을 다 쳤어요."},
+  {"id": 73, "ch": 4, "word": "호기심", "clue": "질문이 많은 사람에게 있어요.", "hint": "“왜 그럴까? 저건 뭘까?” 새롭고 신기한 것을 알고 싶은 마음이에요.", "meaning": "새롭고 신기한 것을 좋아하거나 알고 싶어 하는 마음이에요.", "example": "호기심이 많은 동생은 하루 종일 질문을 해요."},
+  {"id": 74, "ch": 4, "word": "자신감", "clue": "나를 믿는 마음이에요.", "hint": "“나는 할 수 있어!” 하고 스스로를 믿는 마음이에요. 발표할 때 있으면 목소리가 커져요.", "meaning": "어떤 일을 해낼 수 있다고 스스로 믿는 마음이에요.", "example": "연습을 많이 했더니 자신감이 생겼어요."},
+  {"id": 75, "ch": 4, "word": "상상력", "clue": "머릿속에서 펼쳐져요.", "hint": "구름을 보고 용을 떠올리고, 아직 없는 세상도 그려 내요. 이야기를 지을 때 꼭 필요한 힘이에요.", "meaning": "보지 못한 것이나 없는 것을 머릿속에 그려 보는 힘이에요.", "example": "상상력을 펼쳐 하늘을 나는 집을 그렸어요."},
+  {"id": 76, "ch": 0, "word": "시치미", "clue": "알면서도 모르는 척해요.", "hint": "동생 과자를 먹고 “난 몰라!” 했어요. 하고도 안 한 척, 알고도 모르는 척한다는 뜻이에요.", "meaning": "자기가 하고도 안 한 척하거나 알면서 모르는 척한다는 뜻이에요.", "example": "입가에 초콜릿을 묻히고 시치미를 뗐어요.", "frame": "□를 떼다"},
+  {"id": 77, "ch": 0, "word": "파김치", "clue": "몹시 지쳤을 때 써요.", "hint": "온종일 뛰어놀아 축 늘어졌어요. 빈칸은 길쭉한 초록 채소로 담근 반찬이에요.", "meaning": "몹시 지쳐서 기운이 하나도 없다는 뜻이에요.", "example": "이사를 마친 아빠는 파김치가 되었어요.", "frame": "□가 되다"},
+  {"id": 78, "ch": 0, "word": "바가지", "clue": "물건을 살 때 조심해요.", "hint": "천 원짜리를 만 원이나 주고 샀어요! 빈칸은 물을 퍼내는 그릇이에요.", "meaning": "제값보다 훨씬 비싸게 샀다는 뜻이에요.", "example": "관광지에서 바가지를 써서 속상했어요.", "frame": "□를 쓰다"},
+  {"id": 79, "ch": 0, "word": "비행기", "clue": "칭찬과 관계있는 말이에요.", "hint": "누가 나를 지나치게 칭찬하며 띄워 줘요. 빈칸은 하늘을 나는 탈것이에요.", "meaning": "지나치게 칭찬해서 우쭐하게 만든다는 뜻이에요.", "example": "모두가 비행기를 태우자 얼굴이 빨개졌어요.", "frame": "□를 태우다"},
+  {"id": 80, "ch": 0, "word": "쥐구멍", "clue": "아주 부끄러울 때 써요.", "hint": "창피해서 어디든 숨고 싶어요. 빈칸은 찍찍 우는 작은 동물이 드나드는 곳이에요.", "meaning": "부끄러워서 숨고 싶어 한다는 뜻이에요.", "example": "바지를 거꾸로 입은 걸 알고 쥐구멍을 찾았어요.", "frame": "□을 찾다"},
+  {"id": 81, "ch": 1, "word": "개구리", "clue": "좁은 곳이 전부인 줄 알아요.", "hint": "넓은 세상을 모르는 사람을 말해요. 빈칸은 올챙이가 자란 동물이에요.", "meaning": "넓은 세상을 모르고 자기가 아는 것이 전부인 줄 아는 사람을 뜻해요.", "example": "우물 안 개구리가 되지 않으려고 책을 많이 읽어요.", "frame": "우물 안 □"},
+  {"id": 82, "ch": 1, "word": "외양간", "clue": "이미 늦었어요.", "hint": "일이 잘못된 다음에야 손을 쓴다는 속담이에요. 빈칸은 소가 사는 집이에요.", "meaning": "일이 이미 잘못된 뒤에는 손을 써도 소용없다는 뜻이에요.", "example": "자전거를 잃고 자물쇠를 샀으니 소 잃고 외양간 고친 셈이에요.", "frame": "소 잃고 □ 고친다"},
+  {"id": 83, "ch": 1, "word": "장날", "clue": "하필이면 오늘!", "hint": "마음먹고 갔는데 뜻밖의 일이 생겼어요. 빈칸은 시골에 시장이 서는 때예요.", "meaning": "어떤 일을 하려고 갔는데 뜻하지 않은 일이 마침 생긴다는 뜻이에요.", "example": "가는 날이 장날이라더니 도서관이 쉬는 날이었어요.", "frame": "가는 날이 □"},
+  {"id": 84, "ch": 1, "word": "가랑비", "clue": "작은 것도 쌓이면 커져요.", "hint": "조금씩 되풀이되면 무시할 수 없게 된다는 속담이에요. 빈칸은 가늘게 내리는 비예요.", "meaning": "아무리 작은 것도 되풀이되면 크게 된다는 뜻이에요.", "example": "가랑비에 옷 젖는 줄 모른다고, 사탕을 매일 사니 용돈이 다 없어졌어요.", "frame": "□에 옷 젖는 줄 모른다"},
+  {"id": 85, "ch": 1, "word": "수레", "clue": "소리만 커요.", "hint": "아는 것이 없는 사람이 더 떠든다는 속담이에요. 빈칸은 바퀴를 달아 짐을 나르는 것이에요.", "meaning": "알맹이가 없는 사람이 겉으로 더 떠들어 댄다는 뜻이에요.", "example": "빈 수레가 요란하다니 말보다 연습을 먼저 해요.", "frame": "빈 □가 요란하다"},
+  {"id": 86, "ch": 2, "word": "첨성대", "clue": "경주에 있어요.", "hint": "신라 때 돌을 쌓아 만들었어요. 옛사람들은 이곳에서 하늘의 별을 살폈다고 해요.", "meaning": "신라 때 하늘의 별을 살펴보려고 세운 것으로 알려진 돌탑 모양 건물이에요.", "example": "경주에 가서 첨성대 앞에서 사진을 찍었어요."},
+  {"id": 87, "ch": 2, "word": "훈민정음", "clue": "세종대왕과 관계있어요.", "hint": "‘백성을 가르치는 바른 소리’라는 뜻이에요. 한글의 처음 이름이지요.", "meaning": "세종대왕이 만든 우리 글자, 한글의 처음 이름이에요.", "example": "한글날에 훈민정음에 대해 배웠어요."},
+  {"id": 88, "ch": 2, "word": "고인돌", "clue": "아주 먼 옛날에 만들었어요.", "hint": "커다란 돌을 받치고 그 위에 넓은 돌을 얹었어요. 오래전 사람들의 무덤이에요.", "meaning": "큰 돌을 받침돌 위에 얹어 만든 옛사람들의 무덤이에요.", "example": "강화도에서 커다란 고인돌을 보았어요."},
+  {"id": 89, "ch": 2, "word": "판소리", "clue": "귀로 즐기는 우리 문화예요.", "hint": "한 사람이 북 장단에 맞춰 긴 이야기를 노래로 들려줘요. 춘향가와 심청가가 유명해요.", "meaning": "소리꾼이 북 장단에 맞춰 이야기를 노래와 말로 들려주는 우리 전통 음악이에요.", "example": "판소리를 듣다가 “얼씨구!” 하고 외쳤어요."},
+  {"id": 90, "ch": 2, "word": "온돌", "clue": "집 안에 있어요.", "hint": "방바닥을 따뜻하게 데우는 우리나라 방식이에요. 옛날에는 아궁이에 불을 때면 바닥이 뜨끈해졌어요.", "meaning": "아궁이에 불을 때서 방바닥을 따뜻하게 데우는 우리나라의 방법이에요.", "example": "할머니 댁 온돌방에 누우니 등이 따뜻했어요."},
+  {"id": 91, "ch": 3, "word": "겨울잠", "clue": "추울 때 하는 일이에요.", "hint": "곰과 개구리, 뱀은 추워지면 봄이 올 때까지 이것을 자요.", "meaning": "동물이 추운 계절 동안 활동을 멈추고 잠자듯 지내는 것이에요.", "example": "곰은 겨울잠을 자기 전에 많이 먹어요."},
+  {"id": 92, "ch": 3, "word": "심장", "clue": "우리 몸속에 있어요.", "hint": "주먹만 한 크기로 쉬지 않고 쿵쿵 뛰며 온몸에 피를 보내요.", "meaning": "온몸에 피를 보내는 일을 하는 몸속 부분이에요.", "example": "달리기를 했더니 심장이 빨리 뛰었어요."},
+  {"id": 93, "ch": 3, "word": "보호색", "clue": "동물이 몸을 숨기는 방법이에요.", "hint": "풀밭의 메뚜기는 초록빛이라 눈에 잘 안 띄어요. 주변과 비슷한 빛깔로 몸을 지켜요.", "meaning": "다른 동물의 눈에 잘 띄지 않도록 주변과 비슷한 빛깔이 된 것이에요.", "example": "메뚜기는 보호색 덕분에 풀숲에서 잘 안 보여요."},
+  {"id": 94, "ch": 3, "word": "탈바꿈", "clue": "곤충이 자라며 하는 일이에요.", "hint": "애벌레가 번데기가 되고, 번데기가 나비가 돼요. 모습이 완전히 달라져요.", "meaning": "곤충 같은 동물이 자라면서 모습이 크게 달라지는 것이에요.", "example": "애벌레가 나비로 탈바꿈했어요."},
+  {"id": 95, "ch": 3, "word": "먹이사슬", "clue": "동물과 식물이 이어져 있어요.", "hint": "풀은 메뚜기가, 메뚜기는 개구리가, 개구리는 뱀이 먹어요. 고리처럼 줄줄이 이어져요.", "meaning": "생물들이 먹고 먹히는 관계가 고리처럼 이어진 것이에요.", "example": "먹이사슬의 맨 처음에는 식물이 있어요."},
+  {"id": 96, "ch": 4, "word": "찌개", "clue": "밥상 위에 있어요.", "hint": "된장이나 김치를 넣고 보글보글 끓여요. 둘째 글자는 ‘ㅔ’일까요, ‘ㅐ’일까요?", "meaning": "고기나 채소를 넣고 국물을 조금만 부어 끓인 반찬이에요.", "example": "보글보글 끓는 김치찌개가 맛있어요.", "typo": ["찌게"]},
+  {"id": 97, "ch": 4, "word": "베개", "clue": "잠잘 때 써요.", "hint": "누울 때 머리 밑에 받쳐요. 첫 글자와 둘째 글자의 모음이 서로 달라요.", "meaning": "잠을 자거나 누울 때 머리를 받치는 물건이에요.", "example": "푹신한 베개를 베고 잠들었어요.", "typo": ["베게", "배게", "배개", "벼개"]},
+  {"id": 98, "ch": 4, "word": "며칠", "clue": "날짜를 물을 때 써요.", "hint": "“오늘이 몇 월 ○○이지?” 소리 나는 대로 적어야 맞아요.", "meaning": "그달의 몇째 되는 날, 또는 몇 날을 뜻해요. ‘몇일’은 틀린 말이에요.", "example": "방학이 며칠 남았는지 세어 보았어요.", "typo": ["몇일", "몇칠"]},
+  {"id": 99, "ch": 4, "word": "눈곱", "clue": "아침에 자주 생겨요.", "hint": "자고 일어나면 눈가에 끼어요. 소리는 세게 나지만 글자는 부드럽게 적어요.", "meaning": "눈에서 나온 것이 말라붙은 것이에요. 아주 작은 것을 말할 때도 써요.", "example": "세수를 하며 눈곱을 떼었어요.", "typo": ["눈꼽"]},
+  {"id": 100, "ch": 4, "word": "설거지", "clue": "부엌에서 하는 일이에요.", "hint": "밥을 다 먹고 그릇을 뽀득뽀득 씻어요. 소리 나는 대로 적으면 맞아요.", "meaning": "먹고 난 뒤 그릇을 씻어 정리하는 일이에요.", "example": "저녁을 먹고 아빠와 함께 설거지를 했어요.", "typo": ["설겆이", "설걷이", "설겆지"]},
+  {"id": 101, "ch": 0, "word": "유비무환", "clue": "미리미리!", "hint": "비가 올까 봐 우산을 챙겼더니 정말 비가 왔어요. 준비가 있으면 걱정이 없어요.", "meaning": "미리 준비해 두면 걱정할 것이 없다는 뜻이에요.", "example": "유비무환이라고, 전날 밤에 가방을 싸 두었어요."},
+  {"id": 102, "ch": 0, "word": "고진감래", "clue": "힘든 다음에 좋은 일이 와요.", "hint": "쓴 것이 다하면 단 것이 온다는 말이에요. 힘들게 산에 오르니 멋진 풍경이 기다렸어요.", "meaning": "고생 끝에 즐거움이 온다는 뜻이에요.", "example": "고진감래라더니 연습 끝에 상을 받았어요."},
+  {"id": 103, "ch": 0, "word": "대기만성", "clue": "천천히 이루어져요.", "hint": "큰 그릇은 만드는 데 오래 걸려요. 크게 될 사람은 늦게라도 이루어 낸다는 말이에요.", "meaning": "크게 될 사람은 오랜 노력 끝에 늦게 이루어진다는 뜻이에요.", "example": "선생님은 대기만성이라며 천천히 해도 된다고 하셨어요."},
+  {"id": 104, "ch": 0, "word": "설상가상", "clue": "나쁜 일이 또 와요.", "hint": "눈 위에 서리까지 덮였어요. 늦잠을 잤는데 버스까지 놓쳤지 뭐예요!", "meaning": "어려운 일이 겹쳐서 일어난다는 뜻이에요.", "example": "길을 잃었는데 설상가상으로 비까지 내렸어요."},
+  {"id": 105, "ch": 0, "word": "다다익선", "clue": "욕심쟁이가 좋아할 말이에요.", "hint": "많으면 많을수록 더 좋다는 말이에요. 친구도, 책도, 웃음도!", "meaning": "많으면 많을수록 더 좋다는 뜻이에요.", "example": "좋은 책은 다다익선이에요."},
+  {"id": 106, "ch": 1, "word": "샛별", "clue": "하늘에서 반짝여요.", "hint": "새벽 동쪽 하늘에서 유난히 밝게 빛나요. 사실은 금성을 부르는 우리말이에요.", "meaning": "새벽 동쪽 하늘에서 밝게 빛나는 금성을 이르는 우리말이에요.", "example": "일찍 일어나 창밖의 샛별을 보았어요."},
+  {"id": 107, "ch": 1, "word": "단비", "clue": "농부가 가장 반가워해요.", "hint": "오래 가물어 땅이 바싹 말랐을 때 꼭 알맞게 내려요. 이름에 ‘달다’는 뜻이 들어 있어요.", "meaning": "꼭 필요한 때에 알맞게 내리는 비예요.", "example": "오랜 가뭄 끝에 단비가 내렸어요."},
+  {"id": 108, "ch": 1, "word": "오솔길", "clue": "산이나 숲에 있어요.", "hint": "폭이 좁고 조용해요. 둘이 나란히 걸으면 꽉 차지요.", "meaning": "폭이 좁고 조용한 길이에요.", "example": "다람쥐를 따라 오솔길을 걸었어요."},
+  {"id": 109, "ch": 1, "word": "해거름", "clue": "하루 가운데 어느 때예요.", "hint": "하늘이 붉어지고 집에 돌아갈 시간이에요. 해가 서쪽으로 넘어가는 무렵이지요.", "meaning": "해가 서쪽으로 넘어가는 때예요.", "example": "해거름에 놀이터에서 집으로 돌아왔어요."},
+  {"id": 110, "ch": 1, "word": "길라잡이", "clue": "앞장서는 사람이에요.", "hint": "처음 가는 곳에서 앞에 서서 안내해 줘요. 책도 나에게 이것이 되어 줄 수 있어요.", "meaning": "앞에서 길을 안내해 주는 사람이나 사물이에요.", "example": "언니가 길라잡이가 되어 우리를 이끌었어요."},
+  {"id": 111, "ch": 2, "word": "적도", "clue": "지구에 그은 줄이에요.", "hint": "지구의 한가운데를 빙 두른 상상의 선이에요. 이 가까이에 있는 나라는 일 년 내내 더워요.", "meaning": "지구를 북쪽과 남쪽으로 똑같이 나누는 상상의 선이에요.", "example": "적도 가까이에 있는 나라는 아주 더워요."},
+  {"id": 112, "ch": 2, "word": "오로라", "clue": "추운 나라에서 볼 수 있어요.", "hint": "북극이나 남극 가까운 곳의 밤하늘에 초록빛 커튼이 너울너울 춤춰요.", "meaning": "북극이나 남극 가까운 하늘에 나타나는 아름다운 빛이에요.", "example": "언젠가 오로라를 보러 가고 싶어요."},
+  {"id": 113, "ch": 2, "word": "아마존", "clue": "남아메리카에 있어요.", "hint": "더운 지방의 숲 가운데 세계에서 가장 넓은 숲이 있는 곳이에요. 커다란 강도 같은 이름이에요.", "meaning": "남아메리카에 있는 큰 강과 그 둘레에 넓게 펼쳐진 더운 지방의 큰 숲이에요.", "example": "아마존에는 신기한 동물이 아주 많이 살아요."},
+  {"id": 114, "ch": 2, "word": "피라미드", "clue": "아주 오래전에 만든 건물이에요.", "hint": "이집트 사막에 있는 세모난 돌 건물이에요. 옛날 왕의 무덤이지요.", "meaning": "옛날 이집트에서 돌을 쌓아 만든 왕의 무덤이에요.", "example": "피라미드를 어떻게 쌓았는지 궁금해요."},
+  {"id": 115, "ch": 2, "word": "만리장성", "clue": "중국에 있어요.", "hint": "산을 따라 끝없이 이어지는 긴 담이에요. 옛날에 적을 막으려고 쌓았어요.", "meaning": "중국에서 적을 막으려고 길게 쌓은 성벽이에요.", "example": "만리장성은 산을 따라 구불구불 이어져요."},
+  {"id": 116, "ch": 3, "word": "화석", "clue": "땅속에서 찾아요.", "hint": "아주 먼 옛날 생물의 몸이나 발자국이 돌에 남은 것이에요. 공룡을 알려 주는 열쇠지요.", "meaning": "옛날 생물의 몸이나 발자국이 돌 속에 남아 있는 것이에요.", "example": "박물관에서 공룡 화석을 보았어요."},
+  {"id": 117, "ch": 3, "word": "증발", "clue": "물이 사라졌어요!", "hint": "젖은 빨래가 마르고 물웅덩이가 없어져요. 물이 수증기가 되어 공기 속으로 날아가요.", "meaning": "물 같은 것이 겉에서 수증기로 변해 공기 속으로 날아가는 것이에요.", "example": "물이 증발해서 빨래가 말랐어요."},
+  {"id": 118, "ch": 3, "word": "관성", "clue": "버스에서 느낄 수 있어요.", "hint": "버스가 갑자기 멈추면 몸이 앞으로 쏠려요. 움직이던 것은 계속 움직이려고 해요.", "meaning": "움직이던 물건은 계속 움직이려고 하고, 가만히 있던 물건은 계속 가만히 있으려고 하는 것이에요.", "example": "관성 때문에 안전띠를 꼭 매야 해요."},
+  {"id": 119, "ch": 3, "word": "마찰력", "clue": "미끄러지지 않게 해 줘요.", "hint": "물건이 서로 닿아 움직일 때, 미끄러지지 못하게 잡아 주는 힘이에요. 얼음판에서는 이 힘이 작아서 쭉 미끄러져요.", "meaning": "맞닿은 두 물건 사이에서 서로 미끄러지지 못하게 잡아 주는 힘이에요.", "example": "운동화 바닥의 무늬는 마찰력을 크게 해 줘요."},
+  {"id": 120, "ch": 3, "word": "미생물", "clue": "너무 작아서 안 보여요.", "hint": "세균처럼 아주 작은 생물이에요. 김치와 요구르트가 익도록 도와주기도 해요.", "meaning": "눈으로 볼 수 없을 만큼 아주 작은 생물이에요.", "example": "김치는 미생물 덕분에 맛있게 익어요."},
+  {"id": 121, "ch": 4, "word": "공감", "clue": "친구의 말을 들을 때 필요해요.", "hint": "친구가 슬플 때 “나라도 슬펐을 거야” 하고 똑같이 느껴 주는 것이에요.", "meaning": "다른 사람의 마음이나 생각을 자기도 똑같이 느끼는 것이에요.", "example": "내 이야기에 공감해 주는 친구가 고마웠어요."},
+  {"id": 122, "ch": 4, "word": "존중", "clue": "나와 다른 사람에게 필요해요.", "hint": "생각이 달라도 “네 생각도 소중해” 하고 귀하게 대하는 것이에요.", "meaning": "다른 사람을 높이고 귀하게 여기는 것이에요.", "example": "우리는 서로의 의견을 존중해요."},
+  {"id": 123, "ch": 4, "word": "겸손", "clue": "잘난 체하지 않아요.", "hint": "일 등을 하고도 “친구들이 도와준 덕분이야” 하고 자랑하지 않아요.", "meaning": "자신을 자랑하지 않고 남을 높이는 태도예요.", "example": "상을 받고도 겸손하게 인사했어요."},
+  {"id": 124, "ch": 4, "word": "책임감", "clue": "맡은 일과 관계있어요.", "hint": "내가 맡은 화분에 하루도 빠짐없이 물을 줘요. 맡은 일을 끝까지 해내려는 마음이에요.", "meaning": "맡은 일을 중요하게 여기고 끝까지 해내려는 마음이에요.", "example": "동생은 책임감 있게 강아지 밥을 챙겨요."},
+  {"id": 125, "ch": 4, "word": "창의력", "clue": "발명가에게 꼭 필요해요.", "hint": "아무도 생각하지 못한 새로운 것을 생각해 내는 힘이에요.", "meaning": "새로운 것을 생각해 내는 힘이에요.", "example": "창의력을 뽐내어 종이 상자로 로봇을 만들었어요."},
+  {"id": 126, "ch": 0, "word": "줄넘기", "clue": "두 발을 모아 콩콩 뛰어요.", "hint": "긴 끈을 두 손으로 돌리면서 발밑으로 지나갈 때 폴짝 뛰어요.", "meaning": "끈을 돌리며 그 위를 뛰어넘는 운동이에요.", "example": "오늘은 줄넘기를 서른 번이나 했어요."},
+  {"id": 127, "ch": 0, "word": "숨바꼭질", "clue": "술래가 있는 놀이예요.", "hint": "술래가 눈을 감고 열을 세는 동안 꼭꼭 숨어요. 머리카락이 보이면 안 돼요!", "meaning": "한 사람이 술래가 되어 숨은 사람을 찾는 놀이예요.", "example": "숨바꼭질할 때 나는 커튼 뒤에 숨었어요.", "typo": ["숨박꼭질"]},
+  {"id": 128, "ch": 0, "word": "미끄럼틀", "clue": "놀이터에 있어요.", "hint": "계단으로 올라가서 앉은 다음 슝! 하고 내려와요.", "meaning": "높은 곳에서 앉아 아래로 미끄러져 내려오는 놀이 기구예요.", "example": "친구와 차례차례 미끄럼틀을 탔어요."},
+  {"id": 129, "ch": 0, "word": "태권도", "clue": "우리나라에서 시작된 운동이에요.", "hint": "도복을 입고 띠를 매요. “얍!” 하고 외치며 발차기와 지르기를 해요.", "meaning": "손과 발로 막고 차고 지르는 우리나라의 무술이에요.", "example": "태권도 학원에서 노란 띠를 받았어요."},
+  {"id": 130, "ch": 0, "word": "자전거", "clue": "바퀴가 있어요.", "hint": "페달을 두 발로 번갈아 밟으면 앞으로 나가요. 탈 때는 안전모를 꼭 써요.", "meaning": "페달을 밟아 바퀴를 굴려서 앞으로 가는 탈것이에요.", "example": "아빠가 뒤를 잡아 주셔서 자전거를 탈 수 있었어요."},
+  {"id": 131, "ch": 1, "word": "칠판", "clue": "교실 앞쪽에 있어요.", "hint": "선생님이 분필로 글씨를 써서 모두에게 보여 주시는 큰 판이에요.", "meaning": "분필 따위로 글씨를 쓰고 지울 수 있게 만든 판이에요.", "example": "선생님이 칠판에 오늘의 날짜를 쓰셨어요."},
+  {"id": 132, "ch": 1, "word": "급식", "clue": "학교에서 만날 수 있어요.", "hint": "점심시간이 되면 줄을 서서 식판에 밥과 반찬을 받아요.", "meaning": "학교에서 학생들에게 끼니를 주는 일이나 그 음식이에요.", "example": "오늘 급식에는 내가 좋아하는 돈가스가 나왔어요."},
+  {"id": 133, "ch": 1, "word": "받아쓰기", "clue": "귀를 쫑긋 세워야 해요.", "hint": "선생님이 불러 주시는 말을 듣고 공책에 맞춤법에 맞게 적어요.", "meaning": "남이 불러 주는 말을 듣고 그대로 쓰는 일이에요.", "example": "받아쓰기를 하기 전에 낱말을 두 번씩 읽었어요."},
+  {"id": 134, "ch": 1, "word": "짝꿍", "clue": "교실에서 아주 가까이 있어요.", "hint": "내 바로 옆자리에 앉는 친구예요. 지우개를 빌려주기도 해요.", "meaning": "자리를 나란히 하고 앉는 친구예요.", "example": "새 짝꿍과 사이좋게 색연필을 나눠 썼어요.", "typo": ["짝궁"]},
+  {"id": 135, "ch": 1, "word": "알림장", "clue": "집에 와서 꼭 펼쳐 봐요.", "hint": "내일 준비물과 숙제를 적어 와서 부모님께 보여 드리는 공책이에요.", "meaning": "학교에서 알리는 내용을 적는 공책이에요.", "example": "알림장을 보고 내일 가져갈 준비물을 챙겼어요."},
+  {"id": 136, "ch": 2, "word": "떡볶이", "clue": "분식집에 있어요.", "hint": "길쭉한 떡을 빨간 고추장 양념에 어묵과 함께 끓여요. 매콤달콤해요!", "meaning": "떡에 양념과 채소, 어묵 등을 넣고 끓이거나 볶은 음식이에요.", "example": "매콤한 떡볶이를 먹고 우유를 마셨어요.", "typo": ["떡뽁이", "떡볶기", "떡복이", "떡뽂이"]},
+  {"id": 137, "ch": 2, "word": "비빔밥", "clue": "여러 가지 색이 모여 있어요.", "hint": "밥 위에 나물과 달걀을 올리고 고추장을 넣어 쓱쓱 섞어 먹어요.", "meaning": "밥에 나물, 고기, 양념 등을 넣고 섞어 먹는 음식이에요.", "example": "온 가족이 커다란 그릇에 비빔밥을 만들었어요."},
+  {"id": 138, "ch": 2, "word": "옥수수", "clue": "여름에 많이 먹어요.", "hint": "초록 껍질을 벗기면 노란 알갱이가 줄지어 있어요. 긴 수염도 달려 있어요.", "meaning": "긴 자루에 알갱이가 촘촘히 박힌 곡식이에요.", "example": "할머니가 옥수수를 따끈따끈하게 쪄 주셨어요."},
+  {"id": 139, "ch": 2, "word": "붕어빵", "clue": "추운 날에 더 맛있어요.", "hint": "물고기 모양 틀에 구워요. 배 속에는 달콤한 팥이나 크림이 들어 있어요.", "meaning": "물고기 모양 틀에 반죽과 팥 등을 넣어 구운 간식이에요.", "example": "나는 붕어빵을 꼬리부터 먹어요."},
+  {"id": 140, "ch": 2, "word": "식혜", "clue": "달콤하고 시원해요.", "hint": "밥알이 동동 떠 있는 우리나라 전통 음료예요.", "meaning": "엿기름물에 밥을 삭혀 달콤하게 만든 우리나라 전통 음료예요.", "example": "명절에 할머니 댁에서 시원한 식혜를 마셨어요."},
+  {"id": 141, "ch": 3, "word": "지하철", "clue": "도시에 있어요.", "hint": "땅 밑의 긴 굴을 달리는 기차예요. 역에 서면 문이 스르륵 열려요.", "meaning": "주로 땅속에 놓인 철길을 달리는 전동차예요.", "example": "지하철에서 할아버지께 자리를 양보했어요."},
+  {"id": 142, "ch": 3, "word": "신호등", "clue": "길에서 볼 수 있어요.", "hint": "빨간불이면 멈추고, 초록불이면 양옆을 살핀 뒤 건너요.", "meaning": "색깔 불빛으로 가고 멈추는 것을 알려 주는 장치예요.", "example": "신호등이 초록불로 바뀔 때까지 기다렸어요."},
+  {"id": 143, "ch": 3, "word": "횡단보도", "clue": "찻길에 그려져 있어요.", "hint": "하얀 줄무늬가 있는 곳이에요. 손을 들고 이곳으로 길을 건너요.", "meaning": "사람이 찻길을 안전하게 건너도록 표시해 둔 길이에요.", "example": "횡단보도에서는 뛰지 않고 걸어가요."},
+  {"id": 144, "ch": 3, "word": "구급차", "clue": "삐뽀삐뽀 소리가 나요.", "hint": "아프거나 다친 사람을 태우고 병원으로 빨리 달려가요.", "meaning": "아프거나 다친 사람을 급히 병원으로 옮기는 차예요.", "example": "구급차가 지나가도록 차들이 길을 비켜 주었어요."},
+  {"id": 145, "ch": 3, "word": "잠수함", "clue": "물과 관계있어요.", "hint": "배처럼 생겼지만 바닷속 깊이 들어가서 다닐 수 있어요.", "meaning": "물속으로 들어가 다닐 수 있는 배예요.", "example": "잠수함을 타고 바닷속 물고기를 보는 상상을 했어요."},
+  {"id": 146, "ch": 4, "word": "반짝반짝", "clue": "빛과 관계있어요.", "hint": "밤하늘의 별이나 보석이 빛나는 모양이에요.", "meaning": "작은 빛이 잇따라 나타났다 사라졌다 하는 모양이에요.", "example": "크리스마스트리에서 전구가 반짝반짝 빛났어요.", "ok": ["번쩍번쩍"]},
+  {"id": 147, "ch": 4, "word": "보글보글", "clue": "부엌에서 들을 수 있어요.", "hint": "냄비 속 찌개가 끓으면서 작은 거품이 올라올 때 나는 소리예요.", "meaning": "적은 양의 물이나 찌개가 끓는 소리나 모양이에요.", "example": "된장찌개가 보글보글 끓고 있어요.", "ok": ["부글부글"]},
+  {"id": 148, "ch": 4, "word": "폴짝폴짝", "clue": "신나게 움직일 때 써요.", "hint": "개구리가 풀밭에서 자꾸 뛰는 모양이에요.", "meaning": "작은 것이 가볍게 자꾸 뛰어오르는 모양이에요.", "example": "동생이 좋아서 폴짝폴짝 뛰었어요.", "ok": ["펄쩍펄쩍", "풀쩍풀쩍"]},
+  {"id": 149, "ch": 4, "word": "소곤소곤", "clue": "조용한 곳에서 써요.", "hint": "도서관에서 친구 귀에 대고 작은 목소리로 말하는 모양이에요.", "meaning": "남이 못 듣게 작은 목소리로 이야기하는 모양이에요.", "example": "친구와 소곤소곤 비밀 이야기를 했어요.", "ok": ["수군수군"]},
+  {"id": 150, "ch": 4, "word": "주렁주렁", "clue": "나무에서 볼 수 있어요.", "hint": "감나무에 감이 아주 많이 매달려 있는 모양이에요.", "meaning": "열매 같은 것이 많이 매달려 있는 모양이에요.", "example": "가지마다 빨간 사과가 주렁주렁 열렸어요."},
+  {"id": 151, "ch": 0, "word": "곱셈", "clue": "2학년이 되면 배워요.", "hint": "사탕이 3개씩 4봉지! 3+3+3+3을 짧게 3×4라고 쓰는 셈이에요.", "meaning": "같은 수를 여러 번 더하는 것을 간단히 하는 셈이에요.", "example": "곱셈을 하니 귤이 모두 몇 개인지 금방 알았어요."},
+  {"id": 152, "ch": 0, "word": "삼각형", "clue": "곧은 선으로 그려요.", "hint": "뾰족한 꼭짓점이 세 개, 곧은 변도 세 개인 도형이에요.", "meaning": "곧은 선 세 개로 둘러싸인 도형이에요.", "example": "색종이를 반으로 접어 자르니 삼각형이 되었어요."},
+  {"id": 153, "ch": 0, "word": "시곗바늘", "clue": "빙글빙글 돌아요.", "hint": "짧은 것은 ‘시’를, 긴 것은 ‘분’을 가리켜요.", "meaning": "시계에서 시, 분, 초를 가리키는 가느다란 막대예요.", "example": "시곗바늘이 어느새 세 시를 가리켰어요.", "typo": ["시계바늘"]},
+  {"id": 154, "ch": 0, "word": "줄자", "clue": "길이를 알고 싶을 때 써요.", "hint": "돌돌 말려 있다가 쭉 늘어나요. 허리둘레처럼 둥근 곳도 잴 수 있어요.", "meaning": "띠처럼 길게 만들어 말아 두었다가 길이를 재는 도구예요.", "example": "줄자로 책상의 길이를 재어 보았어요."},
+  {"id": 155, "ch": 0, "word": "짝수", "clue": "숫자와 관계있어요.", "hint": "2, 4, 6, 8, 10처럼 둘씩 묶었을 때 남는 것이 없는 수예요.", "meaning": "둘씩 묶으면 남는 것이 없는 수예요.", "example": "우리 모둠은 네 명이라 짝수예요."},
+  {"id": 156, "ch": 1, "word": "무릎", "clue": "다리에 있어요.", "hint": "넘어지면 자주 까지는 곳이에요. 앉을 때 구부러져요.", "meaning": "허벅지와 종아리 사이의 구부러지는 부분이에요.", "example": "무릎에 반창고를 붙이고 씩씩하게 일어났어요.", "typo": ["무릅"]},
+  {"id": 157, "ch": 1, "word": "눈썹", "clue": "얼굴에 두 개 있어요.", "hint": "땀이 눈으로 흘러내리지 않게 막아 줘요. 놀라면 위로 쑥 올라가요.", "meaning": "눈 위에 가로로 난 짧은 털이에요.", "example": "거울을 보며 눈썹을 위아래로 움직였어요.", "typo": ["눈섭"]},
+  {"id": 158, "ch": 1, "word": "배꼽", "clue": "누구나 하나씩 있어요.", "hint": "엄마 배 속에 있을 때 탯줄이 이어져 있던 자리예요.", "meaning": "배 한가운데에 있는, 탯줄이 떨어진 자리예요.", "example": "티셔츠가 짧아서 배꼽이 보였어요.", "typo": ["베꼽"]},
+  {"id": 159, "ch": 1, "word": "손톱", "clue": "모두 열 개예요.", "hint": "길어지면 깎아 줘요. 봉숭아 꽃물을 들이기도 해요.", "meaning": "손가락 끝을 덮고 있는 단단한 부분이에요.", "example": "일요일 저녁에 손톱을 깨끗이 깎았어요."},
+  {"id": 160, "ch": 1, "word": "보조개", "clue": "웃을 때 볼 수 있어요.", "hint": "어떤 친구는 활짝 웃으면 볼이 쏙 들어가요.", "meaning": "웃을 때 볼에 오목하게 들어가는 자리예요.", "example": "동생은 웃으면 양쪽 볼에 보조개가 생겨요."},
+  {"id": 161, "ch": 2, "word": "장마", "clue": "여름에 찾아와요.", "hint": "여러 날 동안 비가 이어서 많이 내려요. 우산과 장화가 바빠져요.", "meaning": "여름철에 여러 날 이어서 비가 내리는 날씨예요.", "example": "장마가 끝나자 매미가 울기 시작했어요."},
+  {"id": 162, "ch": 2, "word": "천둥", "clue": "깜짝 놀랄 수 있어요.", "hint": "번개가 번쩍한 다음 하늘에서 우르릉 쾅! 하고 나는 소리예요.", "meaning": "번개가 친 뒤에 하늘에서 크게 울리는 소리예요.", "example": "천둥소리에 강아지가 이불 속으로 숨었어요."},
+  {"id": 163, "ch": 2, "word": "고드름", "clue": "추운 날 볼 수 있어요.", "hint": "처마 끝에서 흘러내리던 물이 얼어 뾰족하게 매달려 있어요.", "meaning": "떨어지던 물이 얼어서 길게 매달린 얼음이에요.", "example": "지붕 끝에 고드름이 길게 달렸어요."},
+  {"id": 164, "ch": 2, "word": "안개", "clue": "앞이 잘 안 보여요.", "hint": "아침에 온 세상이 뿌옇게 보여요. 아주 작은 물방울이 땅 가까이에 떠 있는 거예요.", "meaning": "땅 가까이에 작은 물방울이 뿌옇게 떠 있는 것이에요.", "example": "안개가 걷히자 산이 다시 보였어요."},
+  {"id": 165, "ch": 2, "word": "태풍", "clue": "이름이 붙기도 해요.", "hint": "바다에서 생겨 아주 센 바람과 많은 비를 몰고 와요.", "meaning": "아주 센 바람과 큰비를 함께 몰고 오는 날씨예요.", "example": "태풍이 온다고 해서 창문을 꼭 닫았어요."},
+  {"id": 166, "ch": 3, "word": "피아노", "clue": "손가락이 바빠요.", "hint": "하얀 건반과 검은 건반을 눌러 소리를 내요. 도레미파솔!", "meaning": "건반을 눌러 소리를 내는 큰 악기예요.", "example": "언니가 피아노로 생일 노래를 쳐 주었어요."},
+  {"id": 167, "ch": 3, "word": "실로폰", "clue": "통통 튀는 소리가 나요.", "hint": "길이가 다른 판들을 두 개의 채로 두드리면 맑은 소리가 나요.", "meaning": "길이가 다른 판을 채로 쳐서 소리를 내는 악기예요.", "example": "음악 시간에 실로폰으로 ‘학교 종’을 연주했어요."},
+  {"id": 168, "ch": 3, "word": "물감", "clue": "붓과 친해요.", "hint": "짜서 물에 섞은 다음 붓으로 종이에 칠해요. 여러 색을 섞으면 새 색이 나와요.", "meaning": "그림에 색을 칠할 때 쓰는 재료예요.", "example": "파란 물감과 노란 물감을 섞으니 초록색이 되었어요."},
+  {"id": 169, "ch": 3, "word": "색종이", "clue": "알록달록해요.", "hint": "접으면 학도 되고 배도 돼요. 가위로 오려서 붙이기도 해요.", "meaning": "여러 가지 색으로 물들인 네모난 종이예요.", "example": "색종이로 예쁜 하트를 접었어요."},
+  {"id": 170, "ch": 3, "word": "지휘자", "clue": "무대에 서 있어요.", "hint": "악기는 연주하지 않지만, 가느다란 막대를 흔들며 모두가 박자를 맞추게 해요.", "meaning": "합창이나 합주를 할 때 앞에서 이끄는 사람이에요.", "example": "지휘자가 손을 들자 음악이 시작되었어요."},
+  {"id": 171, "ch": 4, "word": "아장아장", "clue": "걸음걸이예요.", "hint": "아기가 이제 막 걷기 시작했어요. 작은 발로 귀엽게 걷는 모양이에요.", "meaning": "아기가 찬찬히 귀엽게 걷는 모양이에요.", "example": "사촌 동생이 아장아장 걸어왔어요."},
+  {"id": 172, "ch": 4, "word": "훨훨", "clue": "하늘과 어울려요.", "hint": "커다란 새나 나비가 날개를 펴고 시원하게 나는 모양이에요.", "meaning": "날개를 크게 치며 시원스럽게 나는 모양이에요.", "example": "하얀 새가 바다 위를 훨훨 날아갔어요."},
+  {"id": 173, "ch": 4, "word": "살랑살랑", "clue": "봄에 잘 어울려요.", "hint": "바람이 부드럽게 불어요. 강아지가 꼬리를 가볍게 흔드는 모양이기도 해요.", "meaning": "바람이 가볍게 불거나 무엇을 가볍게 흔드는 모양이에요.", "example": "봄바람이 살랑살랑 불어왔어요."},
+  {"id": 174, "ch": 4, "word": "꾸벅꾸벅", "clue": "졸릴 때 나와요.", "hint": "자동차 안에서 깜빡 졸았어요. 고개가 자꾸 앞으로 숙여지는 모양이에요.", "meaning": "졸면서 고개를 자꾸 숙였다 드는 모양이에요.", "example": "할아버지가 의자에서 꾸벅꾸벅 조셨어요.", "ok": ["꼬박꼬박"]},
+  {"id": 175, "ch": 4, "word": "와글와글", "clue": "사람이 많은 곳에 어울려요.", "hint": "쉬는 시간 교실이나 시장처럼 여럿이 모여 떠드는 소리예요.", "meaning": "여럿이 한곳에 모여 시끄럽게 떠드는 소리나 모양이에요.", "example": "놀이공원에는 사람들이 와글와글했어요."},
+  {"id": 176, "ch": 0, "word": "고래", "clue": "큰 동물이 나오는 속담이에요.", "hint": "힘센 이들이 싸우는 바람에 옆에 있던 약한 이가 다친다는 뜻이에요. 빈칸은 바다에서 가장 큰 동물이에요.", "meaning": "힘센 사람들의 싸움에 약한 사람이 끼어 피해를 본다는 뜻이에요.", "example": "고래 싸움에 새우 등 터진다더니, 형과 누나가 다투는데 내가 혼났어요.", "frame": "□ 싸움에 새우 등 터진다"},
+  {"id": 177, "ch": 0, "word": "호랑이", "clue": "무서운 동물이 나오는 속담이에요.", "hint": "친구 이야기를 하는데 마침 그 친구가 나타났어요! 빈칸은 줄무늬가 있는 동물이에요.", "meaning": "어떤 사람 이야기를 하는데 마침 그 사람이 나타난다는 뜻이에요.", "example": "호랑이도 제 말 하면 온다더니, 네 이야기를 하고 있었어!", "frame": "□도 제 말 하면 온다"},
+  {"id": 178, "ch": 0, "word": "백지장", "clue": "서로 도와요!", "hint": "아주 쉬운 일도 힘을 합치면 더 쉬워진다는 속담이에요. 빈칸은 하얀 종이 한 장을 말해요.", "meaning": "쉬운 일이라도 함께하면 훨씬 쉽다는 뜻이에요.", "example": "백지장도 맞들면 낫다고, 둘이 치우니 금방 끝났어요.", "frame": "□도 맞들면 낫다"},
+  {"id": 179, "ch": 0, "word": "발등", "clue": "아야! 하는 속담이에요.", "hint": "믿었던 사람에게 오히려 피해를 입었다는 뜻이에요. 빈칸은 발의 윗부분이에요.", "meaning": "믿고 있던 사람이나 일 때문에 도리어 피해를 본다는 뜻이에요.", "example": "비밀을 지켜 줄 줄 알았는데, 믿는 도끼에 발등 찍혔어요.", "frame": "믿는 도끼에 □ 찍힌다"},
+  {"id": 180, "ch": 0, "word": "가재", "clue": "물가에 사는 동물이 나와요.", "hint": "비슷한 친구끼리 서로 편을 들어 줘요. 빈칸은 집게발이 있고 뒷걸음질을 잘 치는 동물이에요.", "meaning": "모양이나 처지가 비슷한 이들끼리 편을 든다는 뜻이에요.", "example": "가재는 게 편이라더니, 언니들끼리 편을 들었어요.", "frame": "□는 게 편"},
+  {"id": 181, "ch": 1, "word": "켤레", "clue": "발에 신는 것을 세요.", "hint": "신발이나 양말은 두 짝이 있어야 하나! 두 짝을 한 묶음으로 셀 때 써요.", "meaning": "신발, 양말, 장갑처럼 짝이 되는 두 개를 한 벌로 세는 말이에요.", "example": "엄마가 새 양말 세 켤레를 사 주셨어요.", "typo": ["켤래", "컬레", "켤례"]},
+  {"id": 182, "ch": 1, "word": "자루", "clue": "필통 속 물건을 셀 수 있어요.", "hint": "연필처럼 길쭉한 것을 셀 때 ‘한 ○○, 두 ○○’ 하고 말해요.", "meaning": "연필처럼 길쭉한 물건을 세는 말이에요.", "example": "연필 다섯 자루를 뾰족하게 깎았어요."},
+  {"id": 183, "ch": 1, "word": "송이", "clue": "예쁘고 향기로운 것을 세요.", "hint": "꽃이나 포도를 셀 때 ‘한 ○○, 두 ○○’ 하고 말해요.", "meaning": "꽃이나 포도, 눈 등을 세는 말이에요.", "example": "어버이날에 카네이션 한 송이를 드렸어요."},
+  {"id": 184, "ch": 1, "word": "마리", "clue": "살아 움직이는 것을 세요.", "hint": "강아지, 병아리, 물고기를 셀 때 써요.", "meaning": "짐승이나 물고기, 벌레를 세는 말이에요.", "example": "연못에 오리 다섯 마리가 있어요."},
+  {"id": 185, "ch": 1, "word": "그루", "clue": "숲에 가면 많이 셀 수 있어요.", "hint": "나무를 심을 때 ‘한 ○○, 두 ○○’ 하고 세요.", "meaning": "나무를 세는 말이에요.", "example": "식목일에 사과나무 두 그루를 심었어요."},
+  {"id": 186, "ch": 2, "word": "한복", "clue": "명절에 볼 수 있어요.", "hint": "저고리와 치마, 바지로 된 우리나라 전통 옷이에요.", "meaning": "옛날부터 입어 온 우리나라 고유의 옷이에요.", "example": "설날에 한복을 입고 세배를 했어요."},
+  {"id": 187, "ch": 2, "word": "송편", "clue": "가을 명절에 먹어요.", "hint": "반달 모양으로 빚어 솔잎을 깔고 쪄요. 속에는 깨나 콩을 넣어요.", "meaning": "쌀가루 반죽에 깨나 콩 등을 넣고 반달 모양으로 빚어 찐 떡이에요.", "example": "온 가족이 둘러앉아 송편을 빚었어요."},
+  {"id": 188, "ch": 2, "word": "제기차기", "clue": "발로 하는 놀이예요.", "hint": "엽전을 종이나 천으로 싸고 술을 단 것을 떨어뜨리지 않게 발로 톡톡 올려요.", "meaning": "제기를 떨어뜨리지 않고 발로 차올리는 전통 놀이예요.", "example": "삼촌은 제기차기를 스무 번도 넘게 해요."},
+  {"id": 189, "ch": 2, "word": "강강술래", "clue": "여럿이 함께해요.", "hint": "보름달이 뜬 밤에 손을 잡고 둥글게 돌며 노래하고 춤춰요.", "meaning": "여럿이 손을 잡고 둥글게 돌며 노래하고 춤추는 전통 놀이예요.", "example": "운동장에서 다 같이 강강술래를 했어요.", "typo": ["강강술레", "강강수월래"]},
+  {"id": 190, "ch": 2, "word": "장승", "clue": "마을 입구에 서 있었어요.", "hint": "나무나 돌에 부리부리한 얼굴을 새겼어요. 옛사람들은 이것이 마을을 지켜 준다고 믿었어요.", "meaning": "마을을 지켜 달라고 마을 입구에 세운, 얼굴을 새긴 기둥이에요.", "example": "민속촌 입구에 키 큰 장승 두 개가 서 있었어요."},
+  {"id": 191, "ch": 3, "word": "무당벌레", "clue": "작고 동글동글해요.", "hint": "빨간 등에 까만 점이 콕콕! 진딧물을 많이 잡아먹어서 농부가 좋아해요.", "meaning": "둥근 등에 점무늬가 있는 작은 곤충이에요.", "example": "무당벌레가 내 손가락 끝까지 올라갔어요."},
+  {"id": 192, "ch": 3, "word": "잠자리", "clue": "가을 하늘에서 만나요.", "hint": "커다란 두 눈과 얇은 날개 네 장이 있어요. 어릴 때는 물속에서 살아요.", "meaning": "큰 눈과 투명한 날개 네 장을 가진 곤충이에요.", "example": "빨간 잠자리가 장대 끝에 앉았어요."},
+  {"id": 193, "ch": 3, "word": "해바라기", "clue": "키가 아주 커요.", "hint": "여름에 크고 둥근 노란 꽃이 피어요. 꽃이 지면 고소한 씨앗이 가득해요.", "meaning": "크고 둥근 노란 꽃이 피는 키 큰 식물이에요.", "example": "담장 옆 해바라기가 아빠보다 더 커요."},
+  {"id": 194, "ch": 3, "word": "선인장", "clue": "물을 조금만 줘도 돼요.", "hint": "비가 거의 안 오는 사막에서도 살아요. 뾰족한 가시가 있으니 조심해요!", "meaning": "줄기에 물을 모아 두고 가시가 있는, 메마른 곳에서도 사는 식물이에요.", "example": "창가의 선인장에 분홍 꽃이 피었어요."},
+  {"id": 195, "ch": 3, "word": "도토리", "clue": "가을 산에 떨어져 있어요.", "hint": "참나무에 열리는 열매예요. 작은 모자를 쓴 것처럼 생겼고 다람쥐가 좋아해요.", "meaning": "참나무에 열리는 단단하고 둥근 열매예요.", "example": "다람쥐가 먹게 도토리는 산에 두고 왔어요."},
+  {"id": 196, "ch": 4, "word": "웬일", "clue": "뜻밖일 때 하는 말이에요.", "hint": "늦잠꾸러기 동생이 일찍 일어났어요! “네가 ○○이야?” 첫 글자는 ‘왠’일까요, ‘웬’일까요?", "meaning": "‘어찌 된 일’이라는 뜻으로, 뜻밖일 때 쓰는 말이에요.", "example": "웬일로 동생이 먼저 청소를 했어요.", "typo": ["왠일"]},
+  {"id": 197, "ch": 4, "word": "금세", "clue": "시간과 관계있어요.", "hint": "‘지금 바로’라는 뜻이에요. 아이스크림이 ○○ 녹았어요. 둘째 글자는 ‘새’일까요, ‘세’일까요?", "meaning": "‘지금 바로’라는 뜻이에요. ‘금시에’가 줄어든 말이에요.", "example": "재미있는 책이라 금세 다 읽었어요.", "typo": ["금새"]},
+  {"id": 198, "ch": 4, "word": "오랜만", "clue": "반가울 때 해요.", "hint": "방학이 끝나고 친구를 만났어요. “정말 ○○○이야!” 둘째 글자의 받침은 ‘ㄴ’일까요, ‘ㅅ’일까요?", "meaning": "어떤 일이 있은 때부터 긴 시간이 지난 뒤라는 뜻이에요.", "example": "오랜만에 할머니 댁에 갔어요.", "typo": ["오랫만"]},
+  {"id": 199, "ch": 4, "word": "깨끗이", "clue": "청소할 때 써요.", "hint": "손을 비누로 ○○○ 씻어요. 끝 글자는 ‘이’일까요, ‘히’일까요?", "meaning": "더럽지 않게, 말끔하게라는 뜻이에요.", "example": "밥 먹기 전에 손을 깨끗이 씻었어요.", "typo": ["깨끗히", "깨끄시"]},
+  {"id": 200, "ch": 4, "word": "어이없다", "clue": "기가 막힐 때 써요.", "hint": "너무 뜻밖이라 할 말이 없어요. 둘째 글자는 ‘의’가 아니에요!", "meaning": "일이 너무 뜻밖이라 기가 막힌다는 뜻이에요.", "example": "안경을 쓰고 안경을 찾다니 정말 어이없다!", "typo": ["어의없다", "어이업다", "어의업다"]},
+  {"id": 201, "ch": 0, "word": "백발백중", "clue": "활쏘기와 관계있어요.", "hint": "백 번 쏘아 백 번 다 맞혔어요! 무엇이든 꼭꼭 맞힐 때 써요.", "meaning": "쏠 때마다 모두 맞힌다는 뜻으로, 하는 일마다 틀림없이 잘된다는 말이에요.", "example": "언니가 던진 공은 백발백중 바구니에 들어갔어요."},
+  {"id": 202, "ch": 0, "word": "우왕좌왕", "clue": "길을 잃었을 때 이래요.", "hint": "오른쪽으로 갔다가 왼쪽으로 갔다가! 어디로 갈지 몰라 허둥대는 모습이에요.", "meaning": "이리저리 왔다 갔다 하며 어떻게 할지 모르는 모양이에요.", "example": "출구를 못 찾아 우왕좌왕했어요."},
+  {"id": 203, "ch": 0, "word": "죽마고우", "clue": "친구에 대한 말이에요.", "hint": "어릴 때 대나무 막대를 말처럼 타고 함께 놀던 사이라는 뜻이에요.", "meaning": "어릴 때부터 함께 놀며 자란 친구라는 뜻이에요.", "example": "아빠와 삼촌은 유치원 때부터 죽마고우예요."},
+  {"id": 204, "ch": 0, "word": "십중팔구", "clue": "숫자가 들어 있어요.", "hint": "열 가운데 여덟이나 아홉! 거의 틀림없을 때 써요.", "meaning": "열 가운데 여덟이나 아홉은 그렇다는 뜻으로, 거의 대부분이라는 말이에요.", "example": "구름이 저렇게 까마니 십중팔구 비가 올 거예요."},
+  {"id": 205, "ch": 0, "word": "천하장사", "clue": "힘과 관계있어요.", "hint": "씨름 대회에서 모두를 이긴 사람을 이렇게 불러요. 세상에서 힘이 가장 센 사람이에요.", "meaning": "세상에 견줄 사람이 없을 만큼 힘이 센 사람이에요.", "example": "쌀가마니를 번쩍 드는 할아버지는 천하장사 같아요."},
+  {"id": 206, "ch": 1, "word": "발목", "clue": "일이 막힐 때 써요.", "hint": "숙제가 남아서 놀러 못 갔어요! 빈칸은 다리와 발이 이어지는 부분이에요.", "meaning": "어떤 일에서 벗어나거나 앞으로 나아가지 못하게 한다는 뜻이에요.", "example": "밀린 숙제가 내 발목을 잡았어요.", "frame": "□을 잡다"},
+  {"id": 207, "ch": 1, "word": "손발", "clue": "함께 일할 때 써요.", "hint": "친구와 서로 척척 도우며 일이 잘돼요! 빈칸은 팔 끝과 다리 끝에 있는 두 가지를 합친 말이에요.", "meaning": "함께 일할 때 생각이나 행동이 서로 잘 맞는다는 뜻이에요.", "example": "우리 모둠은 손발이 척척 맞아요.", "frame": "□이 맞다"},
+  {"id": 208, "ch": 1, "word": "콧대", "clue": "잘난 체할 때 써요.", "hint": "자기가 최고라고 뽐내요. 빈칸은 얼굴 한가운데 우뚝 솟은 부분이에요.", "meaning": "잘난 체하고 뽐내는 태도가 있다는 뜻이에요.", "example": "콧대 높은 공작새가 꼬리를 활짝 폈어요.", "frame": "□가 높다", "typo": ["코대"]},
+  {"id": 209, "ch": 1, "word": "어깨", "clue": "맡은 일이 클 때 써요.", "hint": "반장이 되어 책임이 크게 느껴져요. 빈칸은 책가방 끈을 메는 곳이에요.", "meaning": "맡은 책임이 커서 마음에 부담이 된다는 뜻이에요.", "example": "반장이 되니 어깨가 무거워요.", "frame": "□가 무겁다", "typo": ["어께"]},
+  {"id": 210, "ch": 1, "word": "허리띠", "clue": "돈을 아낄 때 써요.", "hint": "가고 싶은 곳이 있어서 용돈을 아껴 써요. 빈칸은 바지가 흘러내리지 않게 매는 띠예요.", "meaning": "돈을 아껴 쓰며 검소하게 지낸다는 뜻이에요.", "example": "여행을 가려고 온 가족이 허리띠를 졸라맸어요.", "frame": "□를 졸라매다"},
+  {"id": 211, "ch": 2, "word": "에펠탑", "clue": "프랑스에 있어요.", "hint": "파리에 있는, 쇠로 만든 아주 높은 탑이에요. 밤이면 불빛이 반짝여요.", "meaning": "프랑스 파리에 있는 높은 철탑이에요.", "example": "언젠가 파리에 가서 에펠탑을 보고 싶어요."},
+  {"id": 212, "ch": 2, "word": "캥거루", "clue": "오스트레일리아에 살아요.", "hint": "튼튼한 뒷다리로 껑충껑충 뛰어요. 엄마는 배에 있는 주머니에 아기를 넣고 다녀요.", "meaning": "배에 새끼를 키우는 주머니가 있고 뒷다리로 뛰어다니는 동물이에요.", "example": "아기 캥거루가 엄마 주머니에서 고개를 내밀었어요.", "typo": ["캥커루", "캉거루"]},
+  {"id": 213, "ch": 2, "word": "올림픽", "clue": "세계 여러 나라가 모여요.", "hint": "나라를 대표하는 선수들이 겨루는 큰 운동 대회예요. 깃발에 동그란 고리 다섯 개가 있어요.", "meaning": "세계 여러 나라 선수들이 모여 겨루는 큰 운동 대회예요.", "example": "올림픽에서 우리나라 선수가 금메달을 땄어요."},
+  {"id": 214, "ch": 2, "word": "태평양", "clue": "아주아주 넓어요.", "hint": "세계에서 가장 넓은 바다예요. 우리나라와 미국 사이에 있어요.", "meaning": "아시아와 아메리카 사이에 있는, 세계에서 가장 넓은 바다예요.", "example": "비행기를 타고 태평양을 건넜어요."},
+  {"id": 215, "ch": 2, "word": "에베레스트", "clue": "탐험가들이 도전해요.", "hint": "네팔과 중국 사이에 있어요. 세계에서 가장 높은 산이에요.", "meaning": "히말라야산맥에 있는, 세계에서 가장 높은 산이에요.", "example": "탐험가가 에베레스트 꼭대기에 깃발을 꽂았어요."},
+  {"id": 216, "ch": 3, "word": "자석", "clue": "냉장고 문에 붙어 있기도 해요.", "hint": "쇠로 된 클립을 가까이 대면 찰싹! 엔극과 에스극이 있어요.", "meaning": "쇠를 끌어당기는 성질이 있는 물건이에요.", "example": "자석을 가까이 대니 클립이 달라붙었어요."},
+  {"id": 217, "ch": 3, "word": "화산", "clue": "아주 뜨거워요.", "hint": "땅속의 뜨거운 마그마가 쾅! 하고 밖으로 솟아 나와요. 한라산도 이렇게 생겼어요.", "meaning": "땅속 깊은 곳의 마그마가 땅 위로 나와서 생긴 산이에요.", "example": "제주도는 화산 때문에 생긴 섬이에요."},
+  {"id": 218, "ch": 3, "word": "망원경", "clue": "멀리 있는 것과 관계있어요.", "hint": "달의 울퉁불퉁한 곳이나 멀리 있는 새를 크게 볼 수 있어요.", "meaning": "멀리 있는 것을 크고 또렷하게 보여 주는 기구예요.", "example": "망원경으로 달을 보니 동그란 구덩이가 보였어요."},
+  {"id": 219, "ch": 3, "word": "지진", "clue": "땅과 관계있어요.", "hint": "땅이 흔들흔들! 이럴 때는 책상 아래로 들어가 머리를 보호해요.", "meaning": "땅속의 큰 힘 때문에 땅이 흔들리는 일이에요.", "example": "학교에서 지진 대피 훈련을 했어요."},
+  {"id": 220, "ch": 3, "word": "소화", "clue": "밥 먹은 다음에 일어나요.", "hint": "먹은 음식을 배 속에서 잘게 부수어 몸이 쓸 수 있게 만드는 일이에요. 꼭꼭 씹으면 더 잘돼요.", "meaning": "먹은 음식을 몸이 받아들일 수 있게 잘게 부수는 일이에요.", "example": "밥을 먹고 천천히 걸었더니 소화가 잘되었어요."},
+  {"id": 221, "ch": 4, "word": "양보", "clue": "버스에서 볼 수 있어요.", "hint": "나도 하고 싶지만 “너 먼저 해” 하고 차례나 자리를 내주는 것이에요.", "meaning": "자리나 물건, 차례를 남에게 먼저 내주는 것이에요.", "example": "그네를 오래 기다린 동생에게 양보했어요."},
+  {"id": 222, "ch": 4, "word": "약속", "clue": "새끼손가락을 걸기도 해요.", "hint": "“내일 세 시에 놀이터에서 만나!” 하고 서로 정해 놓은 것이에요. 꼭 지켜야 해요.", "meaning": "앞으로 할 일을 다른 사람과 미리 정해 두는 것이에요.", "example": "친구와 한 약속을 지키려고 일찍 나왔어요."},
+  {"id": 223, "ch": 4, "word": "용서", "clue": "사과를 받은 뒤에 해요.", "hint": "친구가 “미안해” 하고 말했어요. 화난 마음을 풀고 “괜찮아” 하고 받아 줘요.", "meaning": "잘못한 사람을 꾸짖거나 벌하지 않고 너그럽게 받아 주는 것이에요.", "example": "동생이 사과해서 바로 용서해 주었어요."},
+  {"id": 224, "ch": 4, "word": "정직", "clue": "거짓말의 반대편에 있어요.", "hint": "실수로 컵을 깨고 “제가 그랬어요” 하고 사실대로 말하는 마음이에요.", "meaning": "거짓이나 꾸밈이 없이 바르고 곧은 것이에요.", "example": "주운 지갑을 돌려준 친구는 참 정직해요."},
+  {"id": 225, "ch": 4, "word": "협동", "clue": "혼자서는 할 수 없어요.", "hint": "줄다리기에서 이기려면 모두 한마음으로 힘을 모아야 해요.", "meaning": "여럿이 마음과 힘을 하나로 모으는 것이에요.", "example": "모둠 친구들과 협동해서 큰 그림을 완성했어요."}
+];
+const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+ITEMS.forEach(it => {
+  it.chosung = [...it.word].map(c => CHO[Math.floor((c.charCodeAt(0) - 0xAC00) / 588)]);
+  it.len = it.word.length;
+  it.lv = Math.floor((it.id - 1) / PER);
+  it.no = it.id - it.lv * PER; // 단계 안에서의 번호
+});
+const lvItems = (lv) => ITEMS.filter(it => it.lv === lv);
+
+let currentLv = 0;       // 0..2
+let currentCh = 0;       // 0..4 or 5 = cert
+let currentIdx = 0;      // index in ITEMS
+
+const $ = (id) => document.getElementById(id);
+
+// 저장이 막힌 창(미리보기 등)에서는 창이 열려 있는 동안만 기억
+let store;
+try {
+  store = window.localStorage;
+  store.getItem('quiz_player_name');
+} catch (e) {
+  const m = new Map();
+  store = {
+    getItem: (k) => m.has(k) ? m.get(k) : null,
+    setItem: (k, v) => { m.set(k, String(v)); },
+    removeItem: (k) => { m.delete(k); }
+  };
+}
+
+const get = (k, id) => store.getItem('quiz_' + k + '_' + id) || '';
+const put = (k, id, v) => store.setItem('quiz_' + k + '_' + id, v);
+
+const isSolved = (id) => get('solved', id) === '1';
+// 정답을 보고 푼 문제는 ⭐ 대신 도움별 🌙
+const isHelped = (id) => isSolved(id) && get('peek', id) === '1';
+// 힌트를 하나도 안 열고 맞히면 왕별 👑 (힌트가 늘 보이던 때의 옛 기록은 ⭐ 그대로)
+const isCrown = (id) => isSolved(id) && get('crown', id) === '1';
+const crownIn = (lv) => lvItems(lv).filter(it => isCrown(it.id)).length;
+const myName = () => (store.getItem('quiz_player_name') || '').trim();
+const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 틀린 횟수 (횟수를 세기 전의 옛 기록은 1번으로)
+const tryCount = (id) => Number(get('tries', id)) || (get('last_try', id) ? 1 : 0);
+const solvedIn = (lv, ch) => lvItems(lv).filter(it => (ch === undefined || it.ch === ch) && isSolved(it.id)).length;
+const helpedIn = (lv) => lvItems(lv).filter(it => isHelped(it.id)).length;
+
+function goLevel(lv) {
+  currentLv = lv;
+  const open = lvItems(lv).find(it => !isSolved(it.id));
+  currentIdx = (open || lvItems(lv)[0]).id - 1;
+  currentCh = open ? open.ch : 5;
+  show('play');
+  renderAll();
+  window.scrollTo(0, 0);
+}
+
+// ── 홈: 단계 고르기. 태블릿의 뒤로 가기로도 홈에 돌아옴 ──
+function showHome() {
+  const name = myName(), crowns = ITEMS.filter(it => isCrown(it.id)).length;
+  $('home-hello').textContent = `${name ? name + ', 안녕! ' : ''}${crowns ? `지금까지 왕별 👑 ${crowns}개를 모았어요` : '어떤 단계에 도전할까요?'}`;
+  $('home-stars').textContent = `${ITEMS.filter(it => isSolved(it.id)).length} / ${ITEMS.length}`;
+  const box = $('lv-list');
+  box.innerHTML = '';
+  LEVELS.forEach((l, i) => {
+    const n = solvedIn(i);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lv-card';
+    b.innerHTML = `
+      <span class="lv-num" aria-hidden="true">${n === PER ? '🏆' : i + 1}</span>
+      <span class="lv-info"><strong>${l.name} · ${l.title}</strong><span>${l.about}</span></span>
+      <span class="lv-foot"><span>⭐ ${n}/${PER}${crownIn(i) ? ` · 👑 ${crownIn(i)}` : ''}</span><i><b style="width:${n / PER * 100}%"></b></i><span class="lv-go">${n === PER ? '상장 보기' : n ? '이어서 풀기' : '시작하기'}</span></span>`;
+    b.onclick = () => { Fx.play('door'); history.pushState({ quiz: 1 }, ''); goLevel(i); };
+    box.appendChild(b);
+  });
+  const left = mine.filter(q => !q.s).length;
+  const m = document.createElement('button');
+  m.type = 'button';
+  m.className = 'lv-card mine-card';
+  m.innerHTML = `
+    <span class="lv-num" aria-hidden="true">💌</span>
+    <span class="lv-info"><strong>아빠가 내는 문제</strong><span>${left ? `안 푼 문제가 ${left}개 있어요!` : mine.length ? '모두 풀었어요. 다음 문제를 기다려요' : '가족이 직접 문제를 만들어 보내요'}</span></span>`;
+  m.onclick = () => go('mine');
+  box.appendChild(m);
+  show('home');
+}
+function show(v) {
+  ['home', 'play', 'mine', 'make'].forEach(x => $(x + '-view').classList.toggle('hidden', x !== v));
+  window.scrollTo(0, 0);
+}
+function go(v) {
+  history.pushState({ quiz: v }, '');
+  route();
+}
+function route() {
+  const v = history.state && history.state.quiz;
+  if (v === 'mine') showMine(); else if (v === 'make') showMake(); else showHome();
+}
+$('home-btn').addEventListener('click', () => {
+  if (history.state && history.state.quiz) history.back(); else showHome();
+});
+window.addEventListener('popstate', route);
+
+function renderHeader() {
+  const sc = solvedIn(currentLv);
+  $('lv-name').textContent = LEVELS[currentLv].name;
+  $('lv-sub').textContent = LEVELS[currentLv].title;
+  $('star-count').textContent = `${sc} / ${PER}`;
+  $('progress-fill').style.width = `${Math.round((sc / PER) * 100)}%`;
+}
+
+function renderTabs() {
+  const nav = $('ch-tabs');
+  nav.innerHTML = '';
+  LEVELS[currentLv].chapters.forEach(([emoji], c) => {
+    const btn = document.createElement('button');
+    btn.className = 'ch-btn' + (currentCh === c ? ' active' : '');
+    btn.textContent = `${emoji} ${c + 1}장 (${solvedIn(currentLv, c)}/5)`;
+    btn.onclick = () => {
+      currentCh = c;
+      const list = lvItems(currentLv).filter(it => it.ch === c);
+      currentIdx = (list.find(it => !isSolved(it.id)) || list[0]).id - 1;
+      renderAll();
+    };
+    nav.appendChild(btn);
+  });
+  const certBtn = document.createElement('button');
+  certBtn.className = 'ch-btn' + (currentCh === 5 ? ' active' : '');
+  certBtn.textContent = '🏆 상장';
+  certBtn.onclick = () => {
+    currentCh = 5;
+    renderAll();
+    if (solvedIn(currentLv) === PER) cheer('tada', true); else Fx.play('tap');
+  };
+  nav.appendChild(certBtn);
+  // 고른 장이 화면 밖에 있으면 보이는 곳으로
+  const on = nav.querySelector('.active');
+  nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+}
+
+function renderNumStrip() {
+  const strip = $('num-strip');
+  strip.innerHTML = '';
+  lvItems(currentLv).filter(it => it.ch === currentCh).forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'num-dot' + (it.id - 1 === currentIdx ? ' active' : '') + (isHelped(it.id) ? ' helped' : isSolved(it.id) ? ' solved' : '');
+    b.textContent = isCrown(it.id) ? `👑 ${it.no}` : isHelped(it.id) ? `🌙 ${it.no}` : isSolved(it.id) ? `★ ${it.no}` : `${it.no}`;
+    b.onclick = () => {
+      currentIdx = it.id - 1;
+      renderQuiz();
+      renderNumStrip();
+    };
+    strip.appendChild(b);
+  });
+}
+
+const CHO_OF = (w) => [...w].map(c => CHO[Math.floor((c.charCodeAt(0) - 0xAC00) / 588)] || c).join('');
+const hintCount = (id) => Number(get('hint', id)) || 0;
+
+function renderHints() {
+  const it = ITEMS[currentIdx];
+  const solved = isSolved(it.id), n = hintCount(it.id);
+  const row = $('tile-row');
+  row.className = 'tile-row' + (it.len > 3 ? ' long' : '');
+  row.innerHTML = '';
+  it.chosung.forEach((c, i) => {
+    const t = document.createElement('div');
+    t.className = 'tile c' + (i % 5);
+    t.textContent = (i === 0 && n >= 3 && !solved) ? it.word[0] : c;
+    row.appendChild(t);
+  });
+  const area = $('hint-area');
+  area.innerHTML = '';
+  const add = (label, text) => {
+    const d = document.createElement('div');
+    d.className = 'hint-box';
+    d.innerHTML = `<span class="hint-label">${label}</span><span>${text}</span>`;
+    area.appendChild(d);
+  };
+  if (solved) { add('힌트', it.hint); return; }
+  if (n >= 1) add('작은 힌트', it.clue);
+  if (n >= 2) add('큰 힌트', it.hint);
+  if (n >= 3) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'hint-btn';
+  b.textContent = ['💡 작은 힌트 열기', '💡 큰 힌트 열기', '💡 첫 글자 보기'][n];
+  if (n === 0) b.innerHTML += '<small>힌트 없이 맞히면 👑 왕별!</small>';
+  b.onclick = () => { put('hint', it.id, n + 1); renderHints(); Fx.play('sparkle'); };
+  area.appendChild(b);
+}
+
+function renderQuiz() {
+  const it = ITEMS[currentIdx];
+  $('q-badge').textContent = `${it.ch + 1}장 ${LEVELS[it.lv].chapters[it.ch][1]} · ${it.no}번`;
+  $('q-len').textContent = `${it.len}글자`;
+  $('q-frame').classList.toggle('hidden', !it.frame);
+  $('q-frame').innerHTML = it.frame ? it.frame.replace('□', `<b>${'○'.repeat(it.len)}</b>`) : '';
+
+  renderHints();
+
+  const inp = $('answer-input');
+  const fb = $('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  if (isSolved(it.id)) {
+    inp.value = get('ans', it.id) || it.word;
+    showSuccess(it, false);
+  } else {
+    inp.value = '';
+  }
+
+  $('prev-btn').disabled = (it.no === 1);
+  $('next-btn').textContent = (it.no === PER) ? '상장 보기' : '다음 문제';
+}
+
+const fullAnswer = (it) => it.frame ? it.frame.replace('□', it.word) : it.word;
+
+// 맞혔을 때 소리와 별 (소리는 lib/sound.js, 끄기는 놀이터의 소리 단추)
+function cheer(sound, big) {
+  Fx.play(sound);
+  const r = $('answer-input').getBoundingClientRect();
+  if (big) Fx.confetti(); else Fx.burst(r.width ? r.left + r.width / 2 : innerWidth / 2, r.width ? r.top : innerHeight / 2, { n: 14, r: 110, size: 22 });
+}
+
+function showSuccess(it, animate) {
+  const fb = $('feedback');
+  const helped = isHelped(it.id);
+  if (animate) cheer(isCrown(it.id) ? 'crown' : 'right');
+  fb.className = 'feedback ok show' + (animate ? ' pop' : '');
+  fb.innerHTML = `
+    <div class="fb-title">${isCrown(it.id) ? '👑 왕별! 힌트 없이 맞혔어요!' : helped ? '🌙 도움별을 모았어요!' : '⭐ 딩동댕! 정답이에요!'} (${fullAnswer(it)})</div>
+    ${animate && !helped && myName() ? `<div>${esc(myName())}, 대단해요! 👏</div>` : ''}
+    <div class="fb-meta">
+      <div><strong>뜻:</strong> ${it.meaning}</div>
+      <div style="margin-top:4px;"><strong>예문:</strong> ${it.example}</div>
+    </div>
+  `;
+}
+
+function showClose(it, tried, typo) {
+  Fx.play('almost');
+  const fb = $('feedback');
+  fb.className = 'feedback nope show pop';
+  fb.innerHTML = `
+    <div class="fb-title">${typo ? '와, 거의 다 왔어요!' : `우아, ‘${tried}’도 초성이 딱 맞아요!`}</div>
+    <div style="font-size:14px;">${typo ? `낱말은 알아냈어요! ‘${tried}’의 맞춤법을 한 번 더 살펴봐요.` : `그런데 숨은 낱말은 따로 있어요.${hintCount(it.id) < 3 && !isSolved(it.id) ? ' 힌트를 열어 볼까요?' : ' 다시 생각해 봐요!'}`}</div>
+  `;
+}
+
+function showNope(it, tried) {
+  Fx.play('nope');
+  const fb = $('feedback');
+  fb.className = 'feedback nope show pop';
+  fb.innerHTML = `
+    <div class="fb-title">조금 아쉬워요! 다시 해 볼까요?</div>
+    <div style="font-size:14px;">적어 준 답: <strong>${tried.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</strong> · <strong>${it.len}글자</strong>이고 초성은 <strong>${it.chosung.join(' ')}</strong>예요.</div>
+  `;
+}
+
+function renderCert() {
+  const sc = solvedIn(currentLv), hp = helpedIn(currentLv), lv = LEVELS[currentLv];
+  $('cert-title').textContent = sc === PER
+    ? `🎉 ${lv.name} 완료 상장!`
+    : `지금까지 별 ${sc}개 모았어요!`;
+  $('cert-desc').textContent = sc === PER
+    ? `〈${lv.title}〉 ${PER}문제를 모두 풀었어요. 정말 멋진 우리말 탐험가예요!`
+    : `${PER}문제를 모두 맞히면 ${lv.name} 완료 상장이 완성돼요!`;
+  const cr = crownIn(currentLv);
+  $('cert-stars').textContent = `👑 왕별 ${cr}개 · ⭐ 별 ${sc - hp - cr}개 · 🌙 도움별 ${hp}개`;
+
+  const savedName = store.getItem('quiz_player_name') || '';
+  if ($('player-name').value !== savedName) {
+    $('player-name').value = savedName;
+  }
+
+  const grid = $('stamp-grid');
+  grid.innerHTML = '';
+  lv.chapters.forEach(([emoji], c) => {
+    const d = solvedIn(currentLv, c);
+    const box = document.createElement('div');
+    box.className = 'stamp-box' + (d === 5 ? ' done' : '');
+    box.innerHTML = `<div style="font-size:20px;">${d === 5 ? '⭐' : emoji}</div><div>${c + 1}장</div><div>${d}/5</div>`;
+    grid.appendChild(box);
+  });
+
+  const next = LEVELS[currentLv + 1];
+  $('next-lv-btn').classList.toggle('hidden', !(next && sc === PER));
+  if (next) $('next-lv-btn').textContent = `🚀 ${next.name} 도전하기`;
+  $('reset-btn').classList.toggle('hidden', !lvItems(currentLv).some(it => isSolved(it.id) || tryCount(it.id) || get('peek', it.id) || hintCount(it.id)));
+  calmReset();
+}
+
+function renderAll() {
+  renderHeader();
+  renderTabs();
+  if (currentCh === 5) {
+    $('quiz-view').classList.add('hidden');
+    $('cert-view').classList.remove('hidden');
+    renderCert();
+  } else {
+    $('quiz-view').classList.remove('hidden');
+    $('cert-view').classList.add('hidden');
+    renderNumStrip();
+    renderQuiz();
+  }
+}
+
+$('answer-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const it = ITEMS[currentIdx];
+  const raw = ($('answer-input').value || '').normalize('NFC').replace(/\s+/g, '');
+  if (!raw) return;
+  if (raw === it.word || (it.ok || []).includes(raw)) {
+    if (!isSolved(it.id) && !hintCount(it.id) && get('peek', it.id) !== '1') put('crown', it.id, '1');
+    put('solved', it.id, '1');
+    put('ans', it.id, raw);
+    renderHints();
+    showSuccess(it, true);
+    renderHeader();
+    renderTabs();
+    renderNumStrip();
+  } else if ((it.typo || []).includes(raw)) {
+    showClose(it, raw, true); // 낱말은 맞고 맞춤법만 틀림
+  } else if (CHO_OF(raw) === it.chosung.join('')) {
+    showClose(it, raw); // 초성이 맞는 다른 낱말은 틀린 것으로 세지 않음
+  } else {
+    if (!isSolved(it.id)) {
+      put('tries', it.id, tryCount(it.id) + 1);
+      put('last_try', it.id, raw);
+    }
+    showNope(it, raw);
+  }
+});
+
+$('peek-btn').addEventListener('click', () => {
+  const it = ITEMS[currentIdx];
+  if (isSolved(it.id)) { showSuccess(it, true); return; }
+  put('peek', it.id, '1');
+  Fx.play('page');
+  const fb = $('feedback');
+  fb.className = 'feedback nope show pop';
+  fb.innerHTML = `
+    <div class="fb-title">정답은 ‘${it.word}’예요!</div>
+    <div class="fb-meta">
+      <div><strong>뜻:</strong> ${it.meaning}</div>
+      <div style="margin-top:4px;"><strong>예문:</strong> ${it.example}</div>
+      <div style="margin-top:6px; color:var(--muted);">직접 적어서 <strong>제출</strong>하면 도움별 🌙이 켜져요!</div>
+    </div>
+  `;
+});
+
+$('prev-btn').addEventListener('click', () => {
+  Fx.play('page');
+  if (ITEMS[currentIdx].no > 1) {
+    currentIdx--;
+    currentCh = ITEMS[currentIdx].ch;
+    renderAll();
+  }
+});
+
+$('next-btn').addEventListener('click', () => {
+  Fx.play('page');
+  if (ITEMS[currentIdx].no < PER) {
+    currentIdx++;
+    currentCh = ITEMS[currentIdx].ch;
+  } else {
+    currentCh = 5;
+    if (solvedIn(currentLv) === PER) cheer('tada', true);
+  }
+  renderAll();
+});
+
+$('next-lv-btn').addEventListener('click', () => goLevel(currentLv + 1));
+
+// ── 다시 풀기: 두 번 눌러야 지워짐 (지금 단계만, 이름은 그대로) ──
+let resetTimer = null;
+function calmReset() {
+  clearTimeout(resetTimer);
+  $('reset-btn').classList.remove('sure');
+  $('reset-btn').textContent = `🔄 ${LEVELS[currentLv].name} 처음부터 다시 풀기`;
+}
+$('reset-btn').addEventListener('click', () => {
+  const b = $('reset-btn');
+  if (!b.classList.contains('sure')) {
+    b.classList.add('sure');
+    b.textContent = `${LEVELS[currentLv].name} 별이 모두 지워져요. 한 번 더 누르면 시작!`;
+    resetTimer = setTimeout(calmReset, 4000);
+    return;
+  }
+  lvItems(currentLv).forEach(it => ['solved', 'ans', 'peek', 'tries', 'last_try', 'hint', 'crown'].forEach(k => store.removeItem(`quiz_${k}_${it.id}`)));
+  goLevel(currentLv);
+  showToast('처음부터 다시 출발! 🚀');
+});
+
+$('player-name').addEventListener('input', (e) => {
+  store.setItem('quiz_player_name', e.target.value.trim());
+});
+
+// ── 결과 복사하기 (standalone web) ─────────────────────────────
+function buildResultText() {
+  const name = (store.getItem('quiz_player_name') || '').trim() || '이름 없는 탐험가';
+  const lv = LEVELS[currentLv], items = lvItems(currentLv);
+  const sc = solvedIn(currentLv), hp = helpedIn(currentLv);
+  const label = (it) => `${it.no}번 ${it.chosung.join(' ')}`;
+  const lines = [
+    `🔤 초성 퀴즈 놀이방 · ${lv.name} ${lv.title}`,
+    `플레이어: ${name}`,
+    `모은 별: ${sc} / ${PER} (👑 왕별 ${crownIn(currentLv)}개, ⭐ 별 ${sc - hp - crownIn(currentLv)}개, 🌙 도움별 ${hp}개)`
+  ];
+  if (sc === PER) lines.push(`🎉 ${PER}문제를 모두 풀어서 ${lv.name} 완료 상장을 받았어요!`);
+  lines.push('', '〈장별 점수〉');
+  lv.chapters.forEach(([emoji, title], c) => {
+    const d = solvedIn(currentLv, c);
+    lines.push(`${emoji} ${c + 1}장 ${title}: ${d}/5${d === 5 ? ' ⭐' : ''}`);
+  });
+
+  const tried = items.filter(it => tryCount(it.id));
+  const fixed = tried.filter(it => isSolved(it.id));
+  const wrong = tried.filter(it => !isSolved(it.id));
+  const helped = items.filter(it => isHelped(it.id));
+  const fresh = items.filter(it => !isSolved(it.id) && !tryCount(it.id));
+  if (fixed.length) {
+    lines.push('', '〈틀렸다가 맞힌 문제〉');
+    fixed.forEach(it => lines.push(`${label(it)} → ${it.word} · ${tryCount(it.id)}번 틀림 · 적어 본 답: ${get('last_try', it.id)}`));
+  }
+  if (wrong.length) {
+    lines.push('', '〈아직 못 맞힌 문제〉');
+    wrong.forEach(it => lines.push(`${label(it)} (${it.len}글자) · ${tryCount(it.id)}번 틀림 · 적어 본 답: ${get('last_try', it.id)}`));
+  }
+  if (helped.length) {
+    lines.push('', '〈정답을 보고 푼 문제〉');
+    lines.push(helped.map(it => `${it.no}번 ${it.word}`).join(', '));
+  }
+  if (fresh.length) {
+    lines.push('', '〈아직 안 푼 문제〉');
+    lines.push(fresh.map(label).join(', '));
+  }
+  if (sc === PER && !fixed.length && !helped.length) {
+    lines.push('', '한 번도 안 틀리고 모두 스스로 풀었어요. 완벽해요! 🌟');
+  }
+  lines.push('', '지은이 소미 아빠 · 소미네 책방');
+  return lines.join('\n');
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+async function copyText(text) {
+  let copied = false;
+
+  // 1) Clipboard API (https)
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (e) {
+      copied = false;
+    }
+  }
+
+  // 2) Legacy execCommand fallback
+  if (!copied) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    try {
+      copied = document.execCommand('copy');
+    } catch (e) {
+      copied = false;
+    }
+    document.body.removeChild(ta);
+  }
+  return copied;
+}
+
+async function copyResult() {
+  const text = buildResultText();
+  const copied = await copyText(text);
+
+  if (copied) {
+    showToast('결과를 복사했어요! 아빠에게 붙여넣어 보내 보세요 💌');
+    return;
+  }
+
+  // 3) navigator.share fallback (mobile)
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: '초성 퀴즈 놀이방 풀이 결과', text });
+      showToast('결과를 나눴어요! 💌');
+      return;
+    } catch (e) {
+      // user canceled share
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+
+  showToast('복사가 잘 안 됐어요. 다시 한 번 눌러 주세요!');
+}
+
+$('copy-btn-quiz').addEventListener('click', copyResult);
+$('copy-btn-cert').addEventListener('click', copyResult);
+
+// ── 아빠가 내는 문제 ───────────────────────────────────────────
+// 서버 없이 주소의 # 뒤에 문제를 담아 보냄(# 뒤는 인터넷 서버로 전송되지 않음). 받은 문제는 이 기기에만 저장.
+// 문제 하나: { w 낱말, h 힌트, p 한마디, s 맞힘, n 연 힌트 수 }
+const MAX_MINE = 100;
+const load = (k) => { try { const v = JSON.parse(store.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+let mine = load('quiz_mine'), draft = load('quiz_draft'), mineAt = -1;
+const saveMine = () => store.setItem('quiz_mine', JSON.stringify(mine));
+const saveDraft = () => store.setItem('quiz_draft', JSON.stringify(draft));
+const bare = (t) => String(t || '').normalize('NFC').replace(/\s+/g, '');
+const tidyText = (t, n) => String(t || '').normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, n);
+
+function cleanQ(w, h, p) {
+  w = tidyText(w, 16);
+  return /^[가-힣]{1,8}$/.test(bare(w)) ? { w, h: tidyText(h, 80), p: tidyText(p, 80) } : null;
+}
+function encodeQs(list) {
+  const bytes = new TextEncoder().encode(JSON.stringify(list.map(q => [q.w, q.h, q.p])));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeQs(link) {
+  const m = /#q=([\w-]+)/.exec(link);
+  if (!m) return [];
+  try {
+    const bytes = Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes)).slice(0, 20).map(q => cleanQ(q[0], q[1], q[2])).filter(Boolean);
+  } catch (e) { return []; }
+}
+function addMine(list) {
+  const fresh = list.filter(q => !mine.some(o => bare(o.w) === bare(q.w) && o.h === q.h));
+  mine = mine.concat(fresh.map(q => ({ ...q, s: 0, n: 0 }))).slice(-MAX_MINE);
+  saveMine();
+  mineAt = mine.findIndex(q => !q.s);
+  return fresh.length;
+}
+
+function drawTiles(row, word, open) {
+  row.innerHTML = '';
+  row.classList.toggle('many', bare(word).length > 3);
+  let i = 0;
+  [...word].forEach(c => {
+    const t = document.createElement('div');
+    if (c === ' ') t.className = 'tile-gap';
+    else {
+      t.className = 'tile c' + (i % 5);
+      t.textContent = i < open ? c : CHO_OF(c);
+      i++;
+    }
+    row.appendChild(t);
+  });
+}
+
+function showMine() {
+  if (!mine[mineAt]) mineAt = mine.findIndex(q => !q.s);
+  if (mineAt < 0 && mine.length) mineAt = mine.length - 1;
+  const left = mine.filter(q => !q.s).length;
+  $('mine-sub').textContent = !mine.length ? '아직 도착한 문제가 없어요. 아빠에게 문제를 내 달라고 해 볼까요?'
+    : left ? `${myName() ? myName() + ', ' : ''}안 푼 문제가 ${left}개 있어요!` : '모두 맞혔어요! 정말 대단해요 🎉';
+  const box = $('mine-list');
+  box.innerHTML = '';
+  mine.forEach((q, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mine-item' + (q.s ? ' solved' : '') + (i === mineAt ? ' active' : '');
+    b.textContent = q.s ? `⭐ ${q.w}` : [...q.w].map(CHO_OF).join('');
+    b.onclick = () => { mineAt = i; showMine(); };
+    box.appendChild(b);
+  });
+  $('mine-card').classList.toggle('hidden', !mine.length);
+  $('tidy-btn').classList.toggle('hidden', !mine.some(q => q.s));
+  if (mine.length) renderMineQ();
+  show('mine');
+}
+function renderMineQ() {
+  const q = mine[mineAt];
+  drawTiles($('mine-tiles'), q.w, q.s ? 99 : q.n >= 2 ? 1 : 0);
+  const area = $('mine-hints');
+  area.innerHTML = '';
+  if (q.h && (q.s || q.n >= 1)) {
+    const d = document.createElement('div');
+    d.className = 'hint-box';
+    d.innerHTML = `<span class="hint-label">힌트</span>${esc(q.h)}`;
+    area.appendChild(d);
+  }
+  if (!q.s && q.n < 2) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hint-btn';
+    const first = q.n === 0 && q.h;
+    b.textContent = first ? '💡 힌트 열기' : '💡 첫 글자 보기';
+    b.onclick = () => { q.n = first ? 1 : 2; saveMine(); renderMineQ(); };
+    area.appendChild(b);
+  }
+  $('mine-form').classList.toggle('hidden', !!q.s);
+  $('mine-input').value = '';
+  mineFeedback(q.s ? 'ok' : '', '⭐ 딩동댕! 정답이에요!', q.p ? `💌 ${q.p}` : '');
+}
+function mineFeedback(kind, title, text) {
+  if (kind === 'nope') Fx.play('almost');
+  const fb = $('mine-fb');
+  fb.className = 'feedback' + (kind ? ` ${kind} show` : '');
+  fb.innerHTML = kind ? `<div class="fb-title">${esc(title)}</div><div style="font-size:16px;">${esc(text)}</div>` : '';
+}
+$('mine-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = mine[mineAt], raw = bare($('mine-input').value);
+  if (!raw) return;
+  if (raw === bare(q.w)) {
+    q.s = 1;
+    saveMine();
+    showMine();
+    $('mine-fb').classList.add('pop');
+    cheer('right');
+    $('mine-input').blur();
+  } else if (CHO_OF(raw) === CHO_OF(bare(q.w))) {
+    mineFeedback('nope', `우아, ‘${raw}’도 초성이 딱 맞아요!`, '그런데 숨은 낱말은 따로 있어요. 다시 생각해 봐요!');
+  } else {
+    mineFeedback('nope', '조금 아쉬워요! 다시 해 볼까요?', `적어 준 답: ${raw}`);
+  }
+});
+$('tidy-btn').addEventListener('click', () => {
+  mine = mine.filter(q => !q.s);
+  mineAt = -1;
+  saveMine();
+  showMine();
+});
+$('make-btn').addEventListener('click', () => go('make'));
+$('paste-link').addEventListener('input', (e) => {
+  if (receive(e.target.value)) e.target.value = '';
+});
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => {
+  if (history.state && history.state.quiz) history.back(); else b.dataset.back === 'mine' ? showMine() : showHome();
+}));
+
+function showMake() {
+  $('draft-box').classList.toggle('hidden', !draft.length);
+  $('draft-title').textContent = `담은 문제 ${draft.length}개`;
+  const box = $('draft-list');
+  box.innerHTML = '';
+  draft.forEach((q, i) => {
+    const d = document.createElement('div');
+    d.className = 'draft';
+    d.innerHTML = `<span><strong>${esc(q.w)}</strong>${q.h ? ` · ${esc(q.h)}` : ''}</span><button type="button" aria-label="${esc(q.w)} 빼기">✕</button>`;
+    d.querySelector('button').onclick = () => { draft.splice(i, 1); saveDraft(); showMake(); };
+    box.appendChild(d);
+  });
+  show('make');
+}
+$('mk-w').addEventListener('input', (e) => {
+  drawTiles($('make-tiles'), tidyText(e.target.value, 16).replace(/[^가-힣 ]/g, ''), 0);
+});
+$('make-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = cleanQ($('mk-w').value, $('mk-h').value, $('mk-p').value);
+  if (!q) { showToast('낱말을 한글 1~8글자로 적어 주세요'); return; }
+  if (q.h && bare(q.h).includes(bare(q.w))) { showToast('힌트에 정답이 들어 있어요!'); return; }
+  if (draft.length >= 20) { showToast('한 번에 20개까지 담을 수 있어요'); return; }
+  draft.push(q);
+  saveDraft();
+  $('make-form').reset();
+  $('make-tiles').innerHTML = '';
+  showMake();
+  showToast('문제를 담았어요!');
+});
+$('send-btn').addEventListener('click', async () => {
+  const url = location.href.split('#')[0] + '#q=' + encodeQs(draft);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: '초성 퀴즈', text: `💌 초성 문제 ${draft.length}개가 도착했어요!`, url });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  showToast(await copyText(url) ? '링크를 복사했어요! 메시지에 붙여 넣어 보내세요 💌' : '링크를 복사하지 못했어요. 다시 눌러 주세요');
+});
+$('keep-btn').addEventListener('click', () => {
+  addMine(draft);
+  draft = [];
+  saveDraft();
+  if (history.state && history.state.quiz) history.back(); else showMine();
+  showToast('문제를 넣었어요! 이제 풀 수 있어요 💌');
+});
+$('clear-btn').addEventListener('click', () => { draft = []; saveDraft(); showMake(); });
+
+// 링크로 온 문제 받기
+function receive(link) {
+  const list = decodeQs(link);
+  if (!list.length) return false;
+  const n = addMine(list);
+  showMine();
+  showToast(n ? `💌 새 문제 ${n}개가 도착했어요!` : '이미 받은 문제예요');
+  return true;
+}
+function receiveFromUrl() {
+  if (!location.hash.startsWith('#q=')) return false;
+  const link = location.href;
+  // 카카오톡 안에서 열리면 앱과 저장 공간이 달라서 태블릿 브라우저로 넘김
+  if (/KAKAOTALK/i.test(navigator.userAgent)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(link);
+  history.replaceState({ quiz: 'home' }, '', location.pathname + location.search);
+  history.pushState({ quiz: 'mine' }, '');
+  if (!receive(link)) { showMine(); showToast('링크가 잘렸어요. 다시 받아 주세요'); }
+  return true;
+}
+window.addEventListener('hashchange', receiveFromUrl);
+
+// 처음 열면 인트로가 지나가고 홈이 나옴 (누르면 바로 넘어감)
+const arrived = receiveFromUrl();
+if (!arrived) {
+  history.replaceState(null, '');
+  showHome();
+}
+const intro = $('intro');
+const endIntro = () => {
+  if (intro.classList.contains('bye')) return;
+  intro.classList.add('bye');
+  setTimeout(() => intro.remove(), 400);
+};
+intro.addEventListener('click', endIntro);
+if (arrived) intro.remove(); // 문제 링크로 열면 바로 문제로
+else setTimeout(endIntro, 3600);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>
+</body>
+</html>

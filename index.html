@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f9ebcf">
+  <title>소미의 놀이터</title>
+  <meta name="application-name" content="소미의 놀이터">
+  <meta name="apple-mobile-web-app-title" content="소미의 놀이터">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="./icons/play-192.png">
+  <script>
+    // 앱 범위(manifest scope)가 index.html뿐이라 주소를 맞춰 둠. 옷장(closet/)·퀴즈가 이 앱에 묶이지 않게 하려는 것
+    if (location.pathname.endsWith('/')) history.replaceState(history.state, '', 'index.html' + location.search + location.hash);
+  </script>
+  <script>
+    // 소미의 놀이터(play/): 열리는 시각이 지나면 이 앱을 켤 때 놀이터가 먼저 나옴. 앱 범위를 벗어나면 주소창이 보이므로 놀이터·옷장·퀴즈·색칠은 모두 이 화면 안의 틀(iframe)에서 열림
+    // ?play=1 은 미리 보기, ?book=1 은 책장 먼저
+    const PLAY_OPEN = Date.parse('2026-12-25T06:00:00+09:00');
+    const playOn = top === self && (Date.now() >= PLAY_OPEN || /[?&]play=1/.test(location.search));
+    if (playOn && !/[?&]book=1/.test(location.search)) document.documentElement.classList.add('in-play');
+  </script>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/play-192.png">
+  <!-- 라이브러리는 저장소 안 lib/ 폴더에서 불러옵니다 (오프라인에서도 동작) -->
+  <script src="./lib/pdf.min.js"></script>
+  <script src="./lib/page-flip.browser.js"></script>
+  <script src="./lib/sound.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior: none; }
+    @font-face { font-family: Jua; src: url(./lib/shelf/jua.woff2); font-display: swap; }
+    body {
+      font-family: Jua, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: #f3e2c4 radial-gradient(circle at 50% 0, #fff6df, #f3e2c4 62%, #e8d0a8) fixed;
+      color: #4d3423;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    img { -webkit-user-drag: none; }
+
+    /* ── 책장 화면: 시리즈마다 나무 책장 한 칸 ── */
+    #shelf-view { padding: 0 0 36px; max-width: 1360px; margin: 0 auto; }
+    .header { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 16px; background: linear-gradient(#f9ebcf 72%, #f9ebcf00); }
+    .header h1 { font-weight: 400; font-size: clamp(1.4rem, 3.2vw, 2rem); color: #7a4a28; letter-spacing: 0; grid-column: 2; }
+    .play-btn, .find-btn { display: inline-flex; align-items: center; gap: 7px; height: 50px; padding: 0 18px; border: 0; border-radius: 25px; background: #fffaf0; box-shadow: 0 3px 0 #dcbf90; font-size: 1.1rem; cursor: pointer; white-space: nowrap; }
+    .play-btn { grid-column: 1; justify-self: start; } .play-btn[hidden] { display: none; }
+    .find-btn { grid-column: 3; justify-self: end; } .find-btn svg, .play-btn svg { width: 25px; height: 25px; flex: none; }
+    .play-btn:active, .find-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #dcbf90; }
+    button:focus-visible, .book-card:focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }
+
+    .shelf { position: relative; margin: 26px 14px 0; border-radius: 12px; background: #a87446; padding: 0 12px; box-shadow: 0 8px 18px #6b431f55, inset 0 0 0 2px #8a5a32; }
+    .plate { position: absolute; z-index: 3; left: 26px; top: -19px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px 0 14px; border-radius: 12px; background: linear-gradient(#fffdf4, #ffeccb); border: 2.5px solid #b98048; box-shadow: 0 3px 0 #8a5a3266; font-size: 1.2rem; font-weight: 400; }
+    .plate small { font-size: .92rem; color: #a5703f; }
+    /* 책이 많으면 옆으로 밀어서 봄. 뒤판과 받침대는 움직이지 않음 */
+    .row { position: relative; display: flex; gap: var(--gap); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 34px 20px 0; --w: clamp(118px, 13.4vw, 176px); --gap: clamp(14px, 1.9vw, 26px); --b: 58px;
+      background: linear-gradient(#5e3a1c99, #5e3a1c00) 0 0 / 100% 46px no-repeat, linear-gradient(#5e3a1c00, #5e3a1c66) 0 calc(100% - var(--b)) / 100% 26px no-repeat, linear-gradient(#fff5, #fff0) 0 100% / 100% var(--b) no-repeat, url(./lib/shelf/board.webp) 0 100% / 720px var(--b) repeat-x, #c49262 url(./lib/shelf/back.webp) 0 0 / 720px 340px; }
+    .row::-webkit-scrollbar { display: none; }
+    .row::after { content: ""; flex: 0 0 6px; }
+    .more { position: absolute; z-index: 4; right: 2px; top: calc(50% - 22px); width: 50px; height: 50px; border: 0; border-radius: 50%; background: #fffaf0; box-shadow: 0 3px 8px #4a2c1277; font-size: 1.9rem; line-height: 1; color: #a5562f; padding-bottom: 4px; cursor: pointer; }
+    .more[hidden] { display: none; }
+    .deco { align-self: flex-end; margin: 0 0 var(--b) auto; height: calc(var(--w) * .92); width: auto; max-width: 150px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 6px 4px #4a2c1255); pointer-events: none; }
+
+    /* 책 */
+    .book-card { flex: none; width: var(--w); cursor: pointer; display: flex; flex-direction: column; }
+    .cover-wrap { position: relative; transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+    .book-card:active .cover-wrap { transform: translateY(-7px) scale(1.03); }
+    .cover-box { width: 100%; aspect-ratio: 3 / 4; border-radius: 4px 9px 9px 4px; overflow: hidden; background: #fff3da; display: flex; align-items: center; justify-content: center; font-size: .9rem; box-shadow: 0 7px 9px #3b210c80, 2px 0 0 #fff7e4, 4px 1px 0 #d8c19a; position: relative; }
+    .cover-box::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0003, #fff6 4%, #0002 7%, #0000 10%); pointer-events: none; }
+    .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .heart-btn { position: absolute; top: 0; right: 0; width: 46px; height: 46px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+    .heart-btn svg { width: 27px; height: 27px; fill: #0002; stroke: #fff; stroke-width: 2.2; filter: drop-shadow(0 1px 2px #0008); }
+    .heart-btn.on svg { fill: #ff5f7d; } .heart-btn:active { transform: scale(1.25); }
+    .badge { position: absolute; top: -9px; left: -8px; z-index: 1; background: #ee5f7e; color: #fff; font-size: .95rem; padding: 3px 11px; border-radius: 99px; box-shadow: 0 2px 4px #0005; }
+    .badge.done { background: #ffd04a; color: #6b4310; } .badge.reading { background: #4b8fd8; }
+    .progress { position: absolute; left: 9px; right: 9px; bottom: 8px; height: 9px; background: #fffc; border-radius: 99px; overflow: hidden; box-shadow: 0 1px 3px #0006; }
+    .progress > i { display: block; height: 100%; background: #4b8fd8; border-radius: 99px; }
+    .book-title { height: var(--b, auto); display: flex; align-items: center; justify-content: center; gap: 6px; text-align: left; font-size: clamp(.92rem, 1.32vw, 1.1rem); line-height: 1.16; word-break: keep-all; color: #4d3015; }
+    .book-title span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .book-title b { flex: none; min-width: 27px; height: 27px; padding: 0 5px; border-radius: 14px; background: #fff6df; color: #a5562f; display: grid; place-items: center; font-weight: 400; font-size: 1rem; box-shadow: 0 1px 2px #6b431f77; }
+
+    /* 돋보기: 찾기와 정렬, 좋아하는 책 */
+    #find { margin: 4px 16px 0; padding: 14px; border-radius: 20px; background: #fffaf0; box-shadow: 0 3px 0 #dcbf90; display: grid; gap: 12px; } #find[hidden] { display: none; }
+    .search-box { position: relative; display: block; }
+    .search-box input { width: 100%; height: 52px; padding: 0 50px 0 20px; border-radius: 26px; border: 2.5px solid #e2c594; background: #fff; font-size: 1.1rem; outline: none; user-select: text; -webkit-user-select: text; }
+    .search-box input::-webkit-search-cancel-button { display: none; } .search-box input::placeholder { color: #8d7357; } .search-box input:focus { border-color: #c98343; }
+    .search-box .clear-btn { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #f6e4c3; display: none; cursor: pointer; } .search-box.has-text .clear-btn { display: block; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { height: 46px; padding: 0 17px; border-radius: 23px; border: 2px solid #e2c594; background: #fff; font-size: 1.02rem; cursor: pointer; } .chip.on { background: #a5562f; border-color: #a5562f; color: #fff; }
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px 22px; padding: 22px 18px 0; } .book-grid .book-card { --w: 100%; }
+    .book-grid .book-title { padding-top: 9px; align-items: flex-start; }
+    .shelf-msg { grid-column: 1 / -1; text-align: center; padding: 40px 0; line-height: 1.6; font-size: 1.1rem; }
+    @media (max-width: 560px) { .play-btn, .find-btn { padding: 0 13px; } .find-btn span { display: none; } .shelf { margin-left: 8px; margin-right: 8px; padding: 0 7px; } .row { padding-left: 14px; padding-right: 14px; } }
+    @media (prefers-reduced-motion: reduce) { .cover-wrap { transition: none; } }
+
+    /* 안내 토스트 */
+    #toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+      background: rgba(255, 246, 220, 0.96); color: #232946; font-weight: 700; font-size: 0.95rem;
+      padding: 11px 20px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 300; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── 뷰어 화면 ── */
+    #reader-view {
+      display: none; position: fixed; inset: 0; background: #141724; z-index: 100;
+    }
+    /* 버튼들은 페이지 위에 떠 있다가, 3초간 손대지 않으면 흐려져요 */
+    .reader-ui { transition: opacity 0.4s ease; }
+    #reader-view.ui-idle .reader-ui { opacity: 0.12; }
+    .back-btn { font-family: inherit;
+      position: fixed; top: 10px; left: 10px; z-index: 120;
+      background: rgba(255, 246, 220, 0.9); border: none; border-radius: 999px;
+      padding: 8px 16px; font-size: 0.9rem; font-weight: 700; color: #232946;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); cursor: pointer;
+    }
+    .page-counter {
+      position: fixed; top: 10px; right: 10px; z-index: 120;
+      font-size: 0.85rem; font-weight: 700; color: #fff;
+      background: rgba(20, 23, 36, 0.6); border-radius: 999px; padding: 6px 12px;
+      pointer-events: none;
+    }
+    #flipbook-wrap {
+      position: absolute; inset: 0;
+      padding: 4px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .page-item { background: #fff; overflow: hidden; }
+    .page-item img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .page-item .page-wait {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      color: #b8bdd6; font-size: 1.4rem;
+    }
+    .nav-btn {
+      position: fixed; top: 50%; transform: translateY(-50%); z-index: 110;
+      width: 48px; height: 48px; border-radius: 50%; border: none;
+      background: rgba(20, 23, 36, 0.55); color: #ffe8a3;
+      font-size: 1.6rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-btn:active { background: rgba(255, 246, 220, 0.35); }
+    #prev-btn { left: 8px; }
+    #next-btn { right: 8px; }
+
+    /* 세로 화면: 위아래 스크롤 보기 */
+    #reader-view.mode-scroll .nav-btn { display: none; }
+    #reader-view.mode-scroll #flipbook-wrap { padding: 0; display: block; }
+    .scroll-view {
+      width: 100%; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain; padding: 0 0 24px;
+    }
+    .scroll-page {
+      width: 100%; max-width: 900px; margin: 0 auto 8px; background: #fff; overflow: hidden;
+    }
+    .scroll-page img { width: 100%; height: 100%; display: block; pointer-events: none; }
+    .scroll-page .page-wait {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      color: #b8bdd6; font-size: 1.4rem;
+    }
+
+    /* ── 로딩 / 안내 ── */
+    #loading {
+      display: none; position: fixed; inset: 0; background: rgba(20, 23, 36, 0.92); z-index: 200;
+      align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+      font-size: 1.15rem; font-weight: 700; color: #ffe8a3; text-align: center; padding: 24px;
+    }
+    #play-shell { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 9999; background: #bfe0f5; display: none; }
+    .in-play #play-shell { display: block; }
+    .in-play body { overflow: hidden; }
+    .in-play #shelf-view { visibility: hidden; }
+    #loading small { font-size: 0.85rem; color: #c5cbe3; font-weight: 400; }
+  </style>
+</head>
+<body>
+  <iframe id="play-shell" title="소미의 놀이터" allow="autoplay; fullscreen; web-share"></iframe>
+  <script>
+    // 여는 시각을 넘겨 다시 켜면(앱을 켜 둔 채였다면) 놀이터로. 책을 읽는 중이면 그대로 둠
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !playOn && top === self && Date.now() >= PLAY_OPEN && document.getElementById('reader-view').style.display !== 'block') location.reload(); });
+    (() => {
+      if (!playOn) return;
+      const f = document.getElementById('play-shell'), root = document.documentElement;
+      window.somiShell = {
+        open(url) { root.classList.add('in-play'); if (url || !f.src) f.src = url || './play/'; else { try { f.contentWindow.onBack && f.contentWindow.onBack(); } catch (e) {} } },
+        close() { try { f.contentWindow.onLeave && f.contentWindow.onLeave(); } catch (e) {} root.classList.remove('in-play'); history.pushState({ lib: true }, ''); }
+      };
+      if (root.classList.contains('in-play')) window.somiShell.open();
+      // 책장에서 뒤로 가기를 누르면 놀이터로 (책을 읽는 중이면 책만 닫힘)
+      addEventListener('popstate', () => { const s = history.state; if (!(s && (s.lib || s.reader))) window.somiShell.open(); });
+    })();
+  </script>
+  <div id="shelf-view">
+    <div class="header">
+      <button class="play-btn" id="play-btn" hidden><svg viewBox="0 0 48 48" fill="none" stroke="#7d5866" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M10 22v20h28V22" fill="#fff1d0"/><path d="M5 25 24 7l19 18" fill="#f58fa3"/><path d="M20 42V30h8v12" fill="#a8d6f3"/></svg>놀이터</button>
+      <h1>소미의 도서관</h1>
+      <button class="find-btn" id="find-btn" aria-expanded="false" aria-controls="find"><svg viewBox="0 0 48 48" fill="none" stroke="#7d5866" stroke-width="4" stroke-linecap="round" aria-hidden="true"><circle cx="21" cy="21" r="13" fill="#cfeafb"/><path d="M31 31 42 42"/></svg><span>찾기</span></button>
+    </div>
+    <div id="find" hidden>
+      <label class="search-box">
+        <input id="search-input" type="search" placeholder="책 이름이나 초성으로 찾아요 (예: ㄱㄹ)" autocomplete="off" enterkeyhint="search" aria-label="책 찾기">
+        <button class="clear-btn" type="button" aria-label="지우기">✕</button>
+      </label>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="shelves"></div>
+  </div>
+
+  <div id="reader-view">
+    <button class="back-btn reader-ui" id="back-btn">← 책장으로</button>
+    <div class="page-counter reader-ui" id="page-counter"></div>
+    <button class="nav-btn reader-ui" id="prev-btn" aria-label="이전 장">‹</button>
+    <button class="nav-btn reader-ui" id="next-btn" aria-label="다음 장">›</button>
+    <div id="flipbook-wrap"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="loading"><span id="loading-text">✨ 책을 펼치는 중이에요...</span><small id="loading-sub"></small></div>
+
+  <script>
+    if (window.somiShell) {
+      const b = document.getElementById('play-btn'); b.hidden = false;
+      b.onclick = () => (history.state && history.state.lib ? history.back() : window.somiShell.open());
+    }
+  </script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = './lib/pdf.worker.min.js';
+
+    const $ = (id) => document.getElementById(id);
+    const readerView = $('reader-view');
+    const wrap = $('flipbook-wrap');
+
+    let pageFlip = null;      // 현재 열린 플립북
+    let currentPdf = null;    // 현재 열린 PDF
+    let openToken = 0;        // 책을 닫거나 다른 책을 열면 이전 작업을 멈추기 위한 번호
+    let wakeLock = null;      // 읽는 동안 화면 꺼짐 방지
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // PDF 열기: 통째로 받아야 서비스 워커가 저장해서 오프라인에서도 열 수 있어요
+    function loadPdf(url) {
+      return pdfjsLib.getDocument({ url, disableRange: true, disableStream: true }).promise;
+    }
+
+    function showLoading(show, text, sub) {
+      $('loading').style.display = show ? 'flex' : 'none';
+      if (text) $('loading-text').textContent = text;
+      $('loading-sub').textContent = sub || '';
+    }
+
+    // PDF 한 페이지를 화면 크기에 맞는 해상도의 JPEG 이미지로 변환
+    // (캔버스를 그대로 쌓는 것보다 태블릿 메모리를 훨씬 적게 씁니다)
+    async function renderPageToBlob(pdf, pageNo, targetHeight) {
+      const page = await pdf.getPage(pageNo);
+      const base = page.getViewport({ scale: 1 });
+      const dpr = Math.min(window.devicePixelRatio || 1, 3); // 고해상도 태블릿에서 글자가 선명하게
+      const scale = Math.min((targetHeight * dpr) / base.height, 4);
+      const vp = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      page.cleanup();
+      const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.92));
+      canvas.width = canvas.height = 0; // 캔버스 메모리 즉시 해제
+      return blob;
+    }
+    async function renderPageToUrl(pdf, pageNo, targetHeight) {
+      return URL.createObjectURL(await renderPageToBlob(pdf, pageNo, targetHeight));
+    }
+
+    // ── 책장 ──
+    // 기기 안에 저장해 두는 것들 (읽던 쪽, 좋아요, 보기 설정)
+    const store = {
+      get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+    let pick = 'new';                                // 찾기 창에서 고른 단추
+    let progress = store.get('somi-progress', {});   // 책 → { page, total, at, done }
+    let favs = new Set(store.get('somi-favs', []));
+    let allBooks = [];
+    let query = '';
+    const coverUrls = new Map();
+    const bookKey = (b) => b.id || b.pdf;
+
+    // 초성 검색: "ㄱㅇ" → "겨울"
+    const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+    const chosung = (s) => [...s].map((c) => {
+      const code = c.charCodeAt(0) - 0xac00;
+      return code >= 0 && code < 11172 ? CHO[Math.floor(code / 588)] : c;
+    }).join('');
+    const norm = (s) => (s || '').toLowerCase().replace(/\s+/g, '');
+    function matches(book, q) {
+      if (!q) return true;
+      const hay = [book.title, book.author, book.series, book.category, ...(book.tags || [])].join(' ');
+      const nq = norm(q);
+      if (norm(hay).includes(nq)) return true;
+      if (/^[ㄱ-ㅎ]+$/.test(nq)) return norm(chosung(hay)).includes(nq);
+      return false;
+    }
+
+    const isDone = (b) => !!(progress[bookKey(b)] && progress[bookKey(b)].done);
+    const isReading = (b) => { const p = progress[bookKey(b)]; return !!(p && !p.done && p.page > 0); };
+    // 새로 온 책: 아직 안 펼친 책 가운데 가장 늦게 들어온 날의 책만 (2주까지)
+    let newest = '';
+    const isNew = (b) => b.added === newest && !progress[bookKey(b)] && (Date.now() - new Date(b.added).getTime()) < 14 * 86400000;
+
+    // 책장 칸: 솜솜미온느는 한 칸에 모으고, 나머지는 시리즈마다 한 칸. 새 시리즈는 저절로 새 칸이 생김
+    // [칸 이름, 그림 글자, 빈자리에 놓을 장식(lib/shelf)]. 여기 적은 순서대로 위에서부터
+    const SHELVES = {
+      '솜솜미온느 시리즈': ['솜솜미온느', '✨', 'cat'],
+      '꼬마 탐정 논리 놀이책': ['꼬마 탐정', '🔍', 'teddy'],
+      '호기심 쑥쑥 과학 탐험대': ['과학 탐험대', '🔬', 'globe']
+    };
+    const shelfOf = (b) => (b.category === '솜솜미온느 시리즈' ? b.category : b.series || b.category || '여러 가지 책');
+
+    // 받침대에 붙일 짧은 제목: '꼬마 탐정 논리 놀이책 5권: 눈꽃 놀이공원과 20가지 수수께끼!' → '눈꽃 놀이공원'
+    // books.json에 short가 있으면 그걸 씀(제목이 긴 과학책 등)
+    function shortTitle(b) {
+      if (b.short) return b.short;
+      let t = b.title;
+      if (b.series && t.startsWith(b.series)) t = t.replace(/^.*?:\s*/, '');
+      t = t.replace(/[과와] \d+가지.*$/, '').split(' - ')[0].replace(/^솜솜미온느[와과의] /, '');
+      return t || b.title;
+    }
+
+    function toggleFav(book) {
+      const k = bookKey(book);
+      if (favs.has(k)) favs.delete(k); else favs.add(k);
+      store.set('somi-favs', [...favs]);
+      renderShelf();
+    }
+
+    function makeCard(book) {
+      const key = bookKey(book);
+      const p = progress[key];
+      const card = document.createElement('div');
+      card.className = 'book-card';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', book.title);
+      card.addEventListener('click', () => openBook(book));
+      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === card) openBook(book); });
+
+      const coverWrap = document.createElement('div');
+      coverWrap.className = 'cover-wrap';
+      const box = document.createElement('div');
+      box.className = 'cover-box';
+      coverWrap.appendChild(box);
+      queueCover(book, box);
+
+      const badge = isNew(book) ? ['새 책', ''] : isReading(book) ? ['읽는 중', 'reading'] : isDone(book) ? ['★ 다 읽음', 'done'] : null;
+      if (badge) {
+        const el = document.createElement('span');
+        el.className = 'badge ' + badge[1];
+        el.textContent = badge[0];
+        coverWrap.appendChild(el);
+      }
+      if (p && p.total && isReading(book)) {
+        const bar = document.createElement('div');
+        bar.className = 'progress';
+        const fill = document.createElement('i');
+        fill.style.width = Math.round(((p.page + 1) / p.total) * 100) + '%';
+        bar.appendChild(fill);
+        coverWrap.appendChild(bar);
+      }
+
+      const fav = favs.has(key);
+      const heart = document.createElement('button');
+      heart.className = 'heart-btn' + (fav ? ' on' : '');
+      heart.setAttribute('aria-label', '좋아요');
+      heart.setAttribute('aria-pressed', fav);
+      heart.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20.500C4 14.500 2.500 11 2.500 8.200 2.500 5.400 4.600 3.500 7.100 3.500c2 0 3.700 1.100 4.900 3 1.200-1.900 2.900-3 4.900-3 2.500 0 4.600 1.900 4.600 4.700 0 2.800-1.500 6.300-9.500 12.300Z"/></svg>';
+      heart.addEventListener('click', (e) => { e.stopPropagation(); toggleFav(book); });
+      coverWrap.appendChild(heart);
+
+      const title = document.createElement('div');
+      title.className = 'book-title';
+      if (book.volume && shelfOf(book) === book.series) {
+        const n = document.createElement('b');
+        n.textContent = book.volume;
+        title.appendChild(n);
+      }
+      const text = document.createElement('span');
+      text.textContent = shortTitle(book); // 제목은 글자로만 넣어서 안전하게
+      title.appendChild(text);
+      card.append(coverWrap, title);
+      return card;
+    }
+
+    const scrolls = {}; // 칸마다 옆으로 민 자리 (책을 읽고 돌아와도 그대로)
+    function makeShelf(name, icon, books, deco) {
+      const el = document.createElement('section');
+      el.className = 'shelf';
+      const plate = document.createElement('h2');
+      plate.className = 'plate';
+      plate.textContent = icon + ' ' + name;
+      const n = document.createElement('small');
+      n.textContent = books.length + '권';
+      plate.appendChild(n);
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.append(...books.map(makeCard));
+      const img = new Image();
+      img.className = 'deco';
+      img.alt = '';
+      img.src = './lib/shelf/' + deco + '.webp';
+      row.appendChild(img);
+      const more = document.createElement('button');
+      more.className = 'more';
+      more.textContent = '›';
+      more.setAttribute('aria-label', name + ' 더 보기');
+      more.addEventListener('click', () => row.scrollBy({ left: row.clientWidth * 0.75, behavior: 'smooth' }));
+      const check = () => { more.hidden = row.scrollLeft + row.clientWidth > row.scrollWidth - 30; };
+      row.addEventListener('scroll', () => { scrolls[name] = row.scrollLeft; check(); }, { passive: true });
+      el.append(plate, row, more);
+      // 자리가 남을 때만 장식을 놓음
+      el.fit = () => {
+        img.style.display = 'none';
+        const gap = row.clientWidth - books.length * (row.firstChild.offsetWidth + 26) - 40;
+        img.style.display = gap > 110 ? '' : 'none';
+        if (scrolls[name]) row.scrollLeft = scrolls[name];
+        check();
+      };
+      return el;
+    }
+
+    const at = (b) => (progress[bookKey(b)] || {}).at || 0;
+    function renderShelf() {
+      newest = allBooks.filter((b) => !progress[bookKey(b)]).reduce((m, b) => (b.added > m ? b.added : m), '');
+      const box = $('shelves');
+      if (!$('find').hidden) { renderFound(box); return; }
+      const list = [];
+      const reading = allBooks.filter(isReading).sort((a, b) => at(b) - at(a)).slice(0, 5);
+      const fresh = allBooks.filter(isNew).reverse().slice(0, 8);
+      const both = reading.length && fresh.length;
+      if (reading.length || fresh.length) list.push(makeShelf(both ? '이어 읽기와 새 책' : fresh.length ? '새로 온 책' : '이어서 읽기', fresh.length ? '🎁' : '📖', [...reading, ...fresh], 'plant'));
+      const groups = new Map(Object.keys(SHELVES).map((k) => [k, []]));
+      allBooks.forEach((b) => { const k = shelfOf(b); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); });
+      groups.forEach((books, k) => {
+        if (!books.length) return;
+        const [name, icon, deco] = SHELVES[k] || [k, '📚', 'plant'];
+        if (k === books[0].series) books.sort((a, b) => (a.volume || 0) - (b.volume || 0));
+        list.push(makeShelf(name, icon, books, deco));
+      });
+      box.replaceChildren(...list);
+      list.forEach((el) => el.fit());
+    }
+
+    // 찾기 창: 이름·초성으로 찾거나, 단추로 골라 보기
+    const PICKS = [
+      ['new', '새로 온 순서', (l) => [...l].reverse().sort((a, b) => (b.added || '').localeCompare(a.added || ''))],
+      ['title', '가나다 순서', (l) => [...l].sort((a, b) => shortTitle(a).localeCompare(shortTitle(b), 'ko'))],
+      ['fav', '좋아하는 책', (l) => l.filter((b) => favs.has(bookKey(b)))],
+      ['unread', '아직 안 읽은 책', (l) => l.filter((b) => !isDone(b))],
+      ['done', '다 읽은 책', (l) => l.filter(isDone)]
+    ];
+    function renderFound(box) {
+      $('chips').replaceChildren(...PICKS.map(([id, label]) => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (id === pick ? ' on' : '');
+        btn.textContent = label;
+        btn.addEventListener('click', () => { pick = id; renderShelf(); });
+        return btn;
+      }));
+      const list = PICKS.find((x) => x[0] === pick)[2](allBooks.filter((b) => matches(b, query)));
+      const grid = document.createElement('div');
+      grid.className = 'book-grid';
+      if (list.length) grid.append(...list.map(makeCard));
+      else {
+        const m = document.createElement('p');
+        m.className = 'shelf-msg';
+        m.textContent = query ? '그런 책은 못 찾았어요. 다른 말로 찾아볼까요?' : pick === 'fav' ? '책에 있는 하트를 누르면 여기에 모여요.' : pick === 'done' ? '책을 끝까지 읽으면 여기에 모여요.' : '여기에는 아직 책이 없어요.';
+        grid.appendChild(m);
+      }
+      box.replaceChildren(grid);
+    }
+
+    // 표지: 화면에 보일 때만 불러와요
+    // books.json에 cover 이미지가 있으면 그걸 쓰고,
+    // 없으면 PDF 첫 쪽을 그려서 기기에 저장해 둬요 (다음부터는 PDF를 다시 받지 않아요)
+    const coverJobs = [];
+    let coverBusy = false;
+    const coverObserver = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        coverObserver.unobserve(e.target);
+        const job = e.target._coverJob;
+        if (job) { coverJobs.push(job); pumpCovers(); }
+      });
+    }, { rootMargin: '300px' });
+
+    function queueCover(book, box) {
+      const key = bookKey(book);
+      if (coverUrls.has(key)) { setCoverImg(box, coverUrls.get(key), book.title); return; }
+      if (book.cover) { setCoverImg(box, book.cover, book.title); return; }
+      box._coverJob = () => loadPdfCover(book, box);
+      coverObserver.observe(box);
+    }
+
+    function setCoverImg(box, src, alt) {
+      const img = new Image();
+      img.alt = alt;
+      img.src = src;
+      img.onerror = () => { box.textContent = '표지 없음'; };
+      box.replaceChildren(img);
+    }
+
+    async function pumpCovers() {
+      if (coverBusy) return;
+      coverBusy = true;
+      while (coverJobs.length) await coverJobs.shift()();
+      coverBusy = false;
+    }
+
+    async function loadPdfCover(book, box) {
+      const key = bookKey(book);
+      const cacheKey = new URL(book.pdf, location.href).href + '#cover';
+      try {
+        if (coverUrls.has(key)) { setCoverImg(box, coverUrls.get(key), book.title); return; }
+        let blob = null;
+        if ('caches' in window) {
+          const hit = await (await caches.open('somi-covers')).match(cacheKey);
+          if (hit) blob = await hit.blob();
+        }
+        if (!blob) {
+          const pdf = await loadPdf(book.pdf);
+          try { blob = await renderPageToBlob(pdf, 1, 360); } finally { pdf.destroy(); }
+          if ('caches' in window) {
+            (await caches.open('somi-covers')).put(cacheKey, new Response(blob, { headers: { 'Content-Type': 'image/jpeg' } }));
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        coverUrls.set(key, url);
+        if (box.isConnected) setCoverImg(box, url, book.title);
+      } catch (e) {
+        box.textContent = '표지 없음';
+      }
+    }
+
+    async function loadShelf() {
+      const grid = $('shelves');
+      try {
+        const res = await fetch('./books.json', { cache: 'no-store' });
+        allBooks = await res.json();
+        if (!Array.isArray(allBooks)) throw new Error('bad list');
+        allBooks = allBooks.filter((b) => !b.hidden); // 관리 페이지에서 숨긴 책은 빼요
+      } catch (e) {
+        grid.innerHTML = '<p class="shelf-msg">책 목록을 불러오지 못했어요.</p>';
+        return;
+      }
+      if (!allBooks.length) {
+        grid.innerHTML = '<p class="shelf-msg">아직 올라온 동화책이 없어요.</p>';
+        return;
+      }
+      renderShelf();
+    }
+
+    // 읽던 쪽 저장
+    let currentBook = null;
+    function saveProgress(pageIndex, total, reachedEnd) {
+      if (!currentBook) return;
+      const k = bookKey(currentBook);
+      const prev = progress[k] || {};
+      if (reachedEnd && total > 1 && !prev.done) setTimeout(() => { Fx.play('tada'); Fx.confetti(); toast('끝까지 다 읽었어요! 참 잘했어요!'); }, 350);
+      progress[k] = { page: pageIndex, total, at: Date.now(), done: !!(prev.done || reachedEnd) };
+      if (reachedEnd) progress[k].page = 0; // 다 읽으면 다음엔 처음부터
+      store.set('somi-progress', progress);
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // 돋보기(찾기 창) 연결
+    (() => {
+      const input = $('search-input');
+      const sbox = input.parentElement;
+      let t = null;
+      input.addEventListener('input', () => {
+        sbox.classList.toggle('has-text', !!input.value);
+        clearTimeout(t);
+        t = setTimeout(() => { query = input.value.trim(); renderShelf(); }, 150);
+      });
+      sbox.querySelector('.clear-btn').addEventListener('click', () => {
+        input.value = ''; query = ''; sbox.classList.remove('has-text'); renderShelf();
+      });
+      $('find-btn').addEventListener('click', () => {
+        const open = $('find').hidden;
+        $('find').hidden = !open;
+        $('find-btn').setAttribute('aria-expanded', open);
+        $('find-btn').querySelector('span').textContent = open ? '닫기' : '찾기';
+        if (!open) { input.value = ''; query = ''; sbox.classList.remove('has-text'); }
+        renderShelf();
+        window.scrollTo(0, 0);
+      });
+      let w = window.innerWidth;
+      window.addEventListener('resize', () => { if (w !== window.innerWidth) { w = window.innerWidth; document.querySelectorAll('.shelf').forEach((el) => el.fit()); } });
+    })();
+
+    // ── 뷰어 ──
+    // 가로 화면: 책 넘김(flip) / 세로 화면·휴대폰: 위아래 스크롤(scroll)
+    let viewMode = null;      // 'flip' | 'scroll'
+    let viewToken = 0;        // 보기 방식을 바꾸면 이전 그리기 작업을 멈추기 위한 번호
+    let pageRatio = 0.75;     // 페이지 가로/세로 비율
+    let pageCache = new Map(); // 쪽 번호 → { h, url }  (이미 그린 페이지 재사용)
+    let scrollObserver = null;
+    let scrollPages = [];
+
+    function getMode() {
+      return window.innerWidth < window.innerHeight ? 'scroll' : 'flip';
+    }
+
+    function computePageSize(ratio) {
+      const cs = getComputedStyle(wrap);
+      const availW = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const availH = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const landscape = availW > availH;
+      let h = availH;
+      let w = h * ratio;
+      const maxW = landscape ? availW / 2 : availW; // 가로면 두 쪽 펼침, 세로면 한 쪽
+      if (w > maxW) { w = maxW; h = w / ratio; }
+      return { width: Math.floor(w), height: Math.floor(h) };
+    }
+
+    // 필요한 크기 이상으로 이미 그려 둔 페이지가 있으면 그대로 쓰고, 없으면 새로 그려요
+    async function getPageUrl(pageNo, targetHeight) {
+      const hit = pageCache.get(pageNo);
+      if (hit && hit.h >= targetHeight * 0.95) return hit.url;
+      const url = await renderPageToUrl(currentPdf, pageNo, targetHeight);
+      if (hit) URL.revokeObjectURL(hit.url);
+      pageCache.set(pageNo, { h: targetHeight, url });
+      return url;
+    }
+
+    async function fillPage(pageNo, div, targetHeight, token) {
+      if (!currentPdf) return;
+      const url = await getPageUrl(pageNo, targetHeight);
+      if (token !== viewToken) return;
+      const img = new Image();
+      img.src = url;
+      img.alt = '';
+      div.replaceChildren(img);
+      div.dataset.filled = '1';
+    }
+
+    function currentPageIndex() {
+      if (viewMode === 'flip' && pageFlip) return pageFlip.getCurrentPageIndex();
+      if (viewMode === 'scroll') {
+        const sv = wrap.querySelector('.scroll-view');
+        if (!sv) return 0;
+        const mark = sv.scrollTop + sv.clientHeight / 3;
+        for (let i = 0; i < scrollPages.length; i++) {
+          const el = scrollPages[i];
+          if (el.offsetTop + el.offsetHeight > mark) return i;
+        }
+        return scrollPages.length - 1;
+      }
+      return 0;
+    }
+
+    function updateCounter() {
+      if (!currentPdf) return;
+      const total = currentPdf.numPages;
+      const cur = currentPageIndex() + 1;
+      const spread = viewMode === 'flip' && pageFlip &&
+        pageFlip.getOrientation() === 'landscape' && cur > 1 && cur < total;
+      $('page-counter').textContent = (spread ? cur + '–' + (cur + 1) : cur) + ' / ' + total;
+      saveProgress(cur - 1, total, (spread ? cur + 1 : cur) >= total);
+    }
+
+    function teardownView() {
+      viewToken++;
+      if (pageFlip) { try { pageFlip.destroy(); } catch (e) {} pageFlip = null; }
+      if (scrollObserver) { scrollObserver.disconnect(); scrollObserver = null; }
+      scrollPages = [];
+      wrap.innerHTML = '';
+    }
+
+    function buildView(startIndex) {
+      teardownView();
+      viewMode = getMode();
+      readerView.classList.toggle('mode-scroll', viewMode === 'scroll');
+      return viewMode === 'scroll' ? buildScroll(startIndex, viewToken) : buildFlip(startIndex, viewToken);
+    }
+
+    // 책 넘김 보기
+    async function buildFlip(startIndex, token) {
+      const size = computePageSize(pageRatio);
+      const n = currentPdf.numPages;
+      const bookEl = document.createElement('div');
+      wrap.appendChild(bookEl);
+      const pageDivs = [];
+      for (let i = 1; i <= n; i++) {
+        const div = document.createElement('div');
+        div.className = 'page-item';
+        if (i === 1 || i === n) div.dataset.density = 'hard'; // 겉표지는 딱딱하게
+        div.innerHTML = '<div class="page-wait">✨</div>';
+        bookEl.appendChild(div);
+        pageDivs.push(div);
+      }
+
+      // 지금 볼 쪽 주변을 먼저 그리고 바로 책을 펼쳐요
+      const first = [startIndex - 1, startIndex, startIndex + 1, startIndex + 2]
+        .filter((i) => i >= 0 && i < n);
+      for (const i of first) {
+        await fillPage(i + 1, pageDivs[i], size.height, token);
+        if (token !== viewToken) return;
+      }
+
+      pageFlip = new St.PageFlip(bookEl, {
+        width: size.width,
+        height: size.height,
+        size: 'fixed',
+        autoCenter: true,
+        showCover: true,
+        usePortrait: true,
+        mobileScrollSupport: false,
+        useMouseEvents: true,
+        maxShadowOpacity: 0.5,
+        flippingTime: 700,
+        startPage: startIndex
+      });
+      pageFlip.loadFromHTML(pageDivs);
+      pageFlip.on('flip', () => { Fx.play('page'); updateCounter(); });
+      updateCounter();
+
+      // 나머지 페이지는 읽는 동안 뒤에서 그려요
+      for (let i = 0; i < n; i++) {
+        if (pageDivs[i].dataset.filled) continue;
+        await fillPage(i + 1, pageDivs[i], size.height, token);
+        if (token !== viewToken) return;
+      }
+    }
+
+    // 위아래 스크롤 보기 (보이는 근처 페이지만 그려서 가볍게)
+    async function buildScroll(startIndex, token) {
+      const n = currentPdf.numPages;
+      const sv = document.createElement('div');
+      sv.className = 'scroll-view';
+      wrap.appendChild(sv);
+
+      for (let i = 1; i <= n; i++) {
+        const div = document.createElement('div');
+        div.className = 'scroll-page';
+        div.style.aspectRatio = String(pageRatio);
+        div.dataset.page = String(i);
+        div.innerHTML = '<div class="page-wait">✨</div>';
+        sv.appendChild(div);
+        scrollPages.push(div);
+      }
+
+      const pageWidth = () => scrollPages[0].clientWidth || sv.clientWidth;
+      const targetH = () => Math.ceil(pageWidth() / pageRatio);
+
+      // 그릴 순서 대기열 (한 번에 한 장씩)
+      const queue = [];
+      let busy = false;
+      async function pump() {
+        if (busy) return;
+        busy = true;
+        while (queue.length && token === viewToken) {
+          const div = queue.shift();
+          if (div.dataset.filled) continue;
+          await fillPage(Number(div.dataset.page), div, targetH(), token);
+        }
+        busy = false;
+      }
+
+      scrollObserver = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting && !e.target.dataset.filled) queue.push(e.target);
+        });
+        // 화면에 가까운 순서대로
+        queue.sort((a, b) => Math.abs(a.offsetTop - sv.scrollTop) - Math.abs(b.offsetTop - sv.scrollTop));
+        pump();
+      }, { root: sv, rootMargin: '150% 0px' });
+      scrollPages.forEach((d) => scrollObserver.observe(d));
+
+      let ticking = false;
+      sv.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { updateCounter(); ticking = false; });
+      }, { passive: true });
+
+      // 보던 쪽으로 이동
+      if (startIndex > 0) sv.scrollTop = scrollPages[startIndex].offsetTop - 8;
+
+      // 첫 화면은 그릴 때까지 기다렸다가 보여줘요
+      const visible = scrollPages[startIndex];
+      if (!visible.dataset.filled) await fillPage(startIndex + 1, visible, targetH(), token);
+      updateCounter();
+    }
+
+    async function openBook(book) {
+      const token = ++openToken;
+      currentBook = book;
+      Fx.play('page');
+      readerView.style.display = 'block';
+      showLoading(true, '✨ 책을 펼치는 중이에요...');
+      history.pushState({ reader: true }, '');
+      requestWakeLock();
+
+      try {
+        const pdf = await loadPdf(book.pdf);
+        if (token !== openToken) { pdf.destroy(); return; }
+        currentPdf = pdf;
+
+        const first = await pdf.getPage(1);
+        const vp1 = first.getViewport({ scale: 1 });
+        pageRatio = vp1.width / vp1.height;
+
+        // 지난번에 읽던 쪽부터 이어서
+        const saved = progress[bookKey(book)];
+        const start = saved && !saved.done && saved.page > 0 && saved.page < pdf.numPages - 1 ? saved.page : 0;
+
+        await buildView(start);
+        if (token !== openToken) return;
+        showLoading(false);
+        wakeUi();
+        if (start > 0) toast('📖 지난번 읽던 ' + (start + 1) + '쪽부터 이어서 볼게요');
+      } catch (e) {
+        if (token !== openToken) return;
+        console.error(e);
+        showLoading(true, '😢 책을 여는 데 실패했어요', '인터넷 연결을 확인하고 다시 눌러 주세요');
+        setTimeout(() => { showLoading(false); closeBook(); }, 2500);
+      }
+    }
+
+    function closeBook(fromPopState) {
+      openToken++;
+      teardownView();
+      viewMode = null;
+      readerView.classList.remove('mode-scroll');
+      if (currentPdf) { currentPdf.destroy(); currentPdf = null; }
+      pageCache.forEach((v) => URL.revokeObjectURL(v.url));
+      pageCache = new Map();
+      $('page-counter').textContent = '';
+      readerView.style.display = 'none';
+      showLoading(false);
+      releaseWakeLock();
+      currentBook = null;
+      renderShelf(); // 읽은 쪽·배지 새로 고침
+      // 화면의 [책장으로] 버튼으로 닫은 경우, 뒤로가기 기록도 하나 지워요
+      if (!fromPopState && history.state && history.state.reader) history.back();
+    }
+
+    // 안드로이드 뒤로가기 → 앱이 꺼지지 않고 책장으로 돌아가요
+    window.addEventListener('popstate', () => {
+      if (readerView.style.display !== 'none') closeBook(true);
+    });
+
+    $('back-btn').addEventListener('click', () => closeBook(false));
+    $('prev-btn').addEventListener('click', () => pageFlip && pageFlip.flipPrev());
+    $('next-btn').addEventListener('click', () => pageFlip && pageFlip.flipNext());
+
+    // 손대지 않으면 버튼이 흐려지고, 화면을 만지면 다시 또렷해져요
+    let idleTimer = null;
+    function wakeUi() {
+      readerView.classList.remove('ui-idle');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => readerView.classList.add('ui-idle'), 3000);
+    }
+    ['pointerdown', 'pointermove', 'touchstart'].forEach((ev) =>
+      readerView.addEventListener(ev, wakeUi, { passive: true }));
+
+    // 화면을 돌리면 보던 쪽 그대로 보기 방식을 바꿔요
+    let resizeTimer = null;
+    let lastSize = window.innerWidth + 'x' + window.innerHeight;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!currentPdf || !viewMode) return;
+        const size = window.innerWidth + 'x' + window.innerHeight;
+        if (size === lastSize) return;
+        const widthChanged = lastSize.split('x')[0] !== String(window.innerWidth);
+        lastSize = size;
+        // 스크롤 보기에서 주소창이 숨겨지며 높이만 바뀐 경우는 그대로 둬요
+        if (getMode() === viewMode && viewMode === 'scroll' && !widthChanged) return;
+        buildView(currentPageIndex());
+      }, 300);
+    });
+
+    // ── 읽는 동안 화면이 꺼지지 않게 ──
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+      } catch (e) { wakeLock = null; }
+    }
+    function releaseWakeLock() {
+      if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && readerView.style.display !== 'none') requestWakeLock();
+    });
+
+    // 길게 눌러서 나오는 메뉴 막기 (아이가 실수로 저장 메뉴 띄우지 않게)
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    loadShelf();
+  </script>
+</body>
+</html>

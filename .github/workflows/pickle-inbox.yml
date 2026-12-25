@@ -1,0 +1,58 @@
+# 피클이 pickle-inbox 브랜치의 inbox/에 책(PDF + JSON)을 올리면
+# 압축·표지·books.json 등록(숨김)을 해서 main에 반영하고, pickle-inbox를 main과 같게 되돌린다.
+name: 피클 inbox 처리
+
+on:
+  push:
+    branches: [pickle-inbox]
+    paths: ["inbox/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: pickle-inbox
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: main 가져오기
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: pickle-inbox 가져오기
+        uses: actions/checkout@v4
+        with:
+          ref: pickle-inbox
+          path: incoming
+
+      - name: 도구 설치
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          pip install -q pikepdf pillow
+
+      - name: 책 처리
+        run: python3 site/tools/process_inbox.py incoming/inbox site
+
+      - name: main에 반영
+        working-directory: site
+        run: |
+          git config user.name "pickle-inbox bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A books books.json
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없습니다."
+          else
+            git commit -q -m "피클 inbox: 책 등록 (${GITHUB_SHA::7})"
+            git push -q origin HEAD:main
+          fi
+
+      - name: pickle-inbox 비우기 (main과 같게)
+        working-directory: site
+        run: git push -q --force origin HEAD:refs/heads/pickle-inbox

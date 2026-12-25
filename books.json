@@ -1,0 +1,447 @@
+[
+  {
+    "id": "somi-magic-school",
+    "title": "솜솜미온느의 마법사 기숙학교 - 별빛이 처음 내린 날",
+    "author": "소미 아빠",
+    "pdf": "./books/somi-magic-school-v4.pdf",
+    "cover": "./books/covers/somi-magic-school-v3.jpg",
+    "category": "솜솜미온느 시리즈",
+    "series": "마법사 기숙학교",
+    "volume": 1,
+    "tags": [
+      "마법·판타지",
+      "잠자리 동화",
+      "별빛",
+      "학교",
+      "용기"
+    ],
+    "added": "2026-12-18"
+  },
+  {
+    "id": "somi-winter-star-festival",
+    "title": "솜솜미온느의 겨울 별빛 축제 - 마법사 기숙학교 두 번째 이야기",
+    "author": "소미 아빠",
+    "pdf": "./books/somi-winter-star-festival-v4.pdf",
+    "cover": "./books/covers/somi-winter-star-festival-v3.jpg",
+    "category": "솜솜미온느 시리즈",
+    "series": "마법사 기숙학교",
+    "volume": 2,
+    "tags": [
+      "마법·판타지",
+      "잠자리 동화",
+      "겨울",
+      "크리스마스",
+      "우정"
+    ],
+    "added": "2026-12-18"
+  },
+  {
+    "id": "somi-tokyo-magic-cat",
+    "title": "솜솜미온느와 도쿄의 작은 마법 고양이 - 반짝이는 겨울밤의 비밀 산책",
+    "author": "소미 아빠",
+    "pdf": "./books/somi-tokyo-magic-cat-v3.pdf",
+    "cover": "./books/covers/somi-tokyo-magic-cat-v2.jpg",
+    "category": "솜솜미온느 시리즈",
+    "tags": [
+      "여행·모험",
+      "잠자리 동화",
+      "도쿄",
+      "고양이",
+      "겨울",
+      "여행",
+      "가족"
+    ],
+    "added": "2026-12-19"
+  },
+  {
+    "id": "somi-santa-village-lost-gift",
+    "title": "솜솜미온느와 산타 마을의 잃어버린 선물 - 반짝이는 크리스마스 밤의 모험",
+    "author": "소미 아빠",
+    "pdf": "./books/somi-santa-village-lost-gift-v2.pdf",
+    "cover": "./books/covers/somi-santa-village-lost-gift.jpg",
+    "category": "솜솜미온느 시리즈",
+    "tags": [
+      "여행·모험",
+      "잠자리 동화",
+      "크리스마스",
+      "산타",
+      "순록",
+      "겨울",
+      "우정"
+    ],
+    "added": "2026-12-19"
+  },
+  {
+    "id": "science-why-rain-falls",
+    "title": "왜 비가 하늘에서 내릴까?",
+    "short": "비는 왜 내릴까?",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "호기심 쑥쑥 과학 탐험대",
+    "volume": 1,
+    "volumeUnit": "화",
+    "tags": [
+      "자연·과학",
+      "비",
+      "구름",
+      "물의 순환",
+      "증발",
+      "응결",
+      "무지개",
+      "날씨"
+    ],
+    "pdf": "./books/science-why-rain-falls-v2.pdf",
+    "cover": "./books/covers/science-why-rain-falls-v2.jpg",
+    "added": "2026-12-20"
+  },
+  {
+    "id": "science-where-wind-comes-from",
+    "title": "눈에 보이지 않는 바람은 어디서 올까?",
+    "short": "바람은 어디서 올까?",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "호기심 쑥쑥 과학 탐험대",
+    "volume": 2,
+    "volumeUnit": "화",
+    "tags": [
+      "자연·과학",
+      "바람",
+      "공기",
+      "연날리기",
+      "해풍",
+      "육풍",
+      "바닷가",
+      "풍력 발전",
+      "날씨"
+    ],
+    "pdf": "./books/science-where-wind-comes-from-v3.pdf",
+    "cover": "./books/covers/science-where-wind-comes-from-v3.jpg",
+    "added": "2026-12-20"
+  },
+  {
+    "id": "science-why-moon-changes-shape",
+    "title": "밤하늘의 달은 왜 자꾸 모양이 바뀔까?",
+    "short": "달은 왜 변할까?",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "호기심 쑥쑥 과학 탐험대",
+    "volume": 3,
+    "volumeUnit": "화",
+    "tags": [
+      "자연·과학",
+      "달",
+      "달의 모양",
+      "초승달",
+      "보름달",
+      "공전",
+      "햇빛 반사",
+      "밤하늘",
+      "천체"
+    ],
+    "pdf": "./books/science-why-moon-changes-shape-v2.pdf",
+    "cover": "./books/covers/science-why-moon-changes-shape-v2.jpg",
+    "added": "2026-12-20"
+  },
+  {
+    "id": "somi-magic-puppy-pong",
+    "title": "솜솜미온느와 마법 반려견 퐁이 - 별빛 정원에서 시작된 보송보송한 약속",
+    "author": "소미 아빠",
+    "pdf": "./books/somi-magic-puppy-pong-v2.pdf",
+    "cover": "./books/covers/somi-magic-puppy-pong.jpg",
+    "category": "솜솜미온느 시리즈",
+    "tags": [
+      "마법·판타지",
+      "잠자리 동화",
+      "강아지",
+      "반려동물",
+      "퐁이",
+      "루나",
+      "약속",
+      "존중",
+      "돌봄"
+    ],
+    "added": "2026-12-20"
+  },
+  {
+    "id": "somi-magic-broom",
+    "title": "솜솜미온느와 나만의 마법 빗자루 - 화려함보다 나에게 꼭 맞는 단 하나의 빗자루",
+    "author": "소미 아빠",
+    "pdf": "./books/somi-magic-broom-v2.pdf",
+    "cover": "./books/covers/somi-magic-broom.jpg",
+    "category": "솜솜미온느 시리즈",
+    "tags": [
+      "마법·판타지",
+      "잠자리 동화",
+      "빗자루",
+      "비행",
+      "퐁이",
+      "루나",
+      "콩이",
+      "나다움",
+      "소중함"
+    ],
+    "added": "2026-12-20"
+  },
+  {
+    "id": "somi-white-ribbon-promise",
+    "title": "솜솜미온느와 하얀 리본의 약속 - 오래 간직한 핑크 리본과 새로 만난 하얀 리본의 이야기",
+    "author": "소미 아빠",
+    "pdf": "./books/somi-white-ribbon-promise-v2.pdf",
+    "cover": "./books/covers/somi-white-ribbon-promise-v2.jpg",
+    "category": "솜솜미온느 시리즈",
+    "tags": [
+      "마법·판타지",
+      "잠자리 동화",
+      "리본",
+      "이별",
+      "추억",
+      "용기",
+      "성장",
+      "퐁이",
+      "루나",
+      "콩이",
+      "엄마"
+    ],
+    "added": "2026-12-20"
+  },
+  {
+    "id": "science-why-sky-blue-rainbow",
+    "title": "하늘은 왜 파랗고 무지개는 왜 생길까?",
+    "short": "무지개는 왜 생길까?",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "호기심 쑥쑥 과학 탐험대",
+    "volume": 4,
+    "volumeUnit": "화",
+    "tags": [
+      "자연·과학",
+      "빛의 산란",
+      "무지개",
+      "프리즘",
+      "파란 하늘",
+      "노을",
+      "초등 과학",
+      "잠자리 동화"
+    ],
+    "pdf": "./books/science-why-sky-blue-rainbow-v2.pdf",
+    "cover": "./books/covers/science-why-sky-blue-rainbow-v2.jpg",
+    "added": "2026-12-20"
+  },
+  {
+    "id": "somi-first-wizard-exam",
+    "title": "솜솜미온느와 첫 마법사 시험의 작은 실수",
+    "author": "소미 아빠",
+    "category": "솜솜미온느 시리즈",
+    "series": "솜솜미온느의 마법 학교",
+    "volume": 8,
+    "volumeUnit": "권",
+    "tags": [
+      "동화·판타지",
+      "마법학교",
+      "첫 시험",
+      "용기",
+      "실수와 성장",
+      "별빛",
+      "우정",
+      "잠자리 동화"
+    ],
+    "pdf": "./books/somi-first-wizard-exam-v2.pdf",
+    "cover": "./books/covers/somi-first-wizard-exam-v2.jpg",
+    "added": "2026-12-20"
+  },
+  {
+    "id": "science-why-four-seasons",
+    "title": "봄·여름·가을·겨울 계절은 왜 바뀔까?",
+    "short": "계절은 왜 바뀔까?",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "호기심 쑥쑥 과학 탐험대",
+    "volume": 5,
+    "volumeUnit": "화",
+    "tags": [
+      "자연·과학",
+      "사계절",
+      "지구 자전축",
+      "공전",
+      "햇빛의 각도",
+      "낮의 길이",
+      "초등 과학",
+      "잠자리 동화"
+    ],
+    "pdf": "./books/science-why-four-seasons.pdf",
+    "cover": "./books/covers/science-why-four-seasons.jpg",
+    "added": "2026-12-20"
+  },
+  {
+    "id": "logic-detective-1",
+    "title": "꼬마 탐정 논리 놀이책 1권: 사라진 케이크와 20가지 수수께끼!",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "꼬마 탐정 논리 놀이책",
+    "volume": 1,
+    "volumeUnit": "권",
+    "tags": [
+      "논리력",
+      "추리퀴즈",
+      "초등1학년",
+      "퍼즐"
+    ],
+    "pdf": "./books/logic-detective-1.pdf",
+    "cover": "./books/covers/logic-detective-1.jpg",
+    "added": "2026-12-23"
+  },
+  {
+    "id": "logic-detective-2",
+    "title": "꼬마 탐정 논리 놀이책 2권: 신비한 보물 지도와 20가지 추리!",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "꼬마 탐정 논리 놀이책",
+    "volume": 2,
+    "volumeUnit": "권",
+    "tags": [
+      "논리력",
+      "추리퀴즈",
+      "초등1학년",
+      "퍼즐",
+      "보물지도"
+    ],
+    "pdf": "./books/logic-detective-2-v2.pdf",
+    "cover": "./books/covers/logic-detective-2-v2.jpg",
+    "added": "2026-12-24"
+  },
+  {
+    "id": "logic-detective-3",
+    "title": "꼬마 탐정 논리 놀이책 3권: 마법학교 시간표와 20가지 암호!",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "꼬마 탐정 논리 놀이책",
+    "volume": 3,
+    "volumeUnit": "권",
+    "tags": [
+      "논리력",
+      "추리퀴즈",
+      "초등1학년",
+      "마법학교",
+      "암호"
+    ],
+    "pdf": "./books/logic-detective-3-v2.pdf",
+    "cover": "./books/covers/logic-detective-3-v2.jpg",
+    "added": "2026-12-24"
+  },
+  {
+    "id": "somi-secret-library-book",
+    "title": "솜솜미온느와 비밀 도서관의 말하는 마법 책",
+    "author": "소미 아빠",
+    "category": "솜솜미온느 시리즈",
+    "series": "솜솜미온느의 마법 학교",
+    "volume": 9,
+    "volumeUnit": "권",
+    "tags": [
+      "마법학교",
+      "동화",
+      "도서관",
+      "모험",
+      "우정"
+    ],
+    "pdf": "./books/somi-secret-library-book-v2.pdf",
+    "cover": "./books/covers/somi-secret-library-book-v2.jpg",
+    "added": "2026-12-24",
+    "short": "말하는 마법 책"
+  },
+  {
+    "id": "science-how-dinosaurs-lived",
+    "title": "공룡은 어떻게 살다가 사라졌을까?",
+    "short": "공룡은 왜 사라졌을까?",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "호기심 쑥쑥 과학 탐험대",
+    "volume": 6,
+    "volumeUnit": "화",
+    "tags": [
+      "과학",
+      "공룡",
+      "화석",
+      "초등1학년",
+      "운석"
+    ],
+    "pdf": "./books/science-how-dinosaurs-lived-v2.pdf",
+    "cover": "./books/covers/science-how-dinosaurs-lived-v2.jpg",
+    "added": "2026-12-24"
+  },
+  {
+    "id": "logic-detective-4",
+    "title": "꼬마 탐정 논리 놀이책 4권: 도쿄 겨울 여행과 20가지 미스터리!",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "꼬마 탐정 논리 놀이책",
+    "volume": 4,
+    "volumeUnit": "권",
+    "tags": [
+      "논리력",
+      "추리퀴즈",
+      "초등1학년",
+      "도쿄여행",
+      "겨울여행"
+    ],
+    "pdf": "./books/logic-detective-4-v3.pdf",
+    "cover": "./books/covers/logic-detective-4-v3.jpg",
+    "added": "2026-12-24"
+  },
+  {
+    "id": "logic-detective-5",
+    "title": "꼬마 탐정 논리 놀이책 5권: 눈꽃 놀이공원과 20가지 수수께끼!",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "꼬마 탐정 논리 놀이책",
+    "volume": 5,
+    "volumeUnit": "권",
+    "tags": [
+      "논리력",
+      "추리퀴즈",
+      "초등1학년",
+      "놀이공원",
+      "겨울놀이공원"
+    ],
+    "pdf": "./books/logic-detective-5.pdf",
+    "cover": "./books/covers/logic-detective-5.jpg",
+    "added": "2026-12-24"
+  },
+  {
+    "id": "science-why-bees-dance",
+    "title": "꿀벌은 왜 꽃을 찾아다니고 춤을 출까?",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "호기심 쑥쑥 과학 탐험대",
+    "volume": 8,
+    "volumeUnit": "화",
+    "tags": [
+      "과학",
+      "꿀벌",
+      "꽃가루받이",
+      "자연"
+    ],
+    "pdf": "./books/science-why-bees-dance.pdf",
+    "cover": "./books/covers/science-why-bees-dance.jpg",
+    "added": "2026-12-25",
+    "short": "꿀벌은 왜 춤출까?"
+  },
+  {
+    "id": "science-why-lightning-thunder",
+    "title": "번쩍번쩍 번개와 우르르 천둥은 왜 칠까?",
+    "author": "소미 아빠",
+    "category": "과학책 시리즈",
+    "series": "호기심 쑥쑥 과학 탐험대",
+    "volume": 7,
+    "volumeUnit": "화",
+    "tags": [
+      "과학",
+      "번개",
+      "천둥",
+      "날씨"
+    ],
+    "pdf": "./books/science-why-lightning-thunder-v2.pdf",
+    "cover": "./books/covers/science-why-lightning-thunder-v2.jpg",
+    "added": "2026-12-25",
+    "short": "번개는 왜 칠까?"
+  }
+]
