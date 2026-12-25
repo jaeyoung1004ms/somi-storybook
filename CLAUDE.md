@@ -56,8 +56,13 @@ GitHub Pages로 배포되는 아이용 전자 동화책 PWA. 빌드 과정 없�
 - 건물은 `tools/village.py`의 `LOT`(빈터를 땅으로 메우고 그림을 얹음)이 네 계절에 세움. 실행할 폴더에 네 계절 배경과 `build01.png`(`originals` 브랜치의 `building/`)를 함께 둘 것. 남은 빈터 하나는 기차역 자리.
 - 이겨서 받는 옷은 `index.html`의 `BGIFT`(3승 오로라 원피스, 6승 하늘 보석 왕관, 10승 눈의 여왕 드레스). 받기 전에는 옷장에 안 보임.
 - 주제 `TH`는 옷 이름 속 낱말로 맞는지 판단하므로 새 옷은 이름만 잘 지으면 저절로 점수에 들어감. 상대 `RV` 열 명은 뒤로 갈수록 겨냥 점수가 높음. 소미와 상대를 같은 `judge()`로 채점하고 이유를 보여 줌(운으로 정하지 말 것).
-- 꾸미는 동안 원래 옷은 `somi-battle`의 `back`에 두었다가 돌려놓음. 다음 할 일: 메이크업 방(배틀 앞 단계). 피클에게 그림 8장을 부탁함(2026-12-25, `makeup01`·`02` 큰 얼굴, `item35`~`39`, `room09`). 립·볼터치·아이섀도 색은 앱이 칠하고 스티커만 그림으로 붙임.
+- 꾸미는 동안 원래 옷은 `somi-battle`의 `back`에 두었다가 돌려놓음. 배틀에서 한 화장은 끝난 뒤에도 남음.
 - **네일 놀이는 옷장과 따로 된 앱**으로 만들기로 함(사용자 결정). 
+
+## 메이크업 방 (`closet/makeup.js`, `closet/face.js`, 2026-12-25 만듦)
+- 들어가는 곳: 배틀에서 꾸미는 중의 '메이크업' 단추, 옷장 표정 칸 맨 위 단추(배틀이 열리는 날부터 보임), 미리 보기 `closet/?go=makeup`. 세안(거품·물·수건·팩) → 립·볼·눈 → 반짝이와 스티커. 배틀 점수에는 넣지 않음(소미가 좋아하면 '메이크업 점수'를 더하기로 함).
+- 화장은 옷차림에 `mk`로 저장되고 인형 얼굴에도 그대로 보임. 색은 `face.js`의 `COL`에 더하면 늘어남(그림 필요 없음). 새 스티커는 `tools/closet_makeup.py`에 그림을 더하고 `ST`에 이름을 적음. 원본은 `originals`의 `makeup/`.
+- 새 표정을 넣으면 눈두덩 자리를 `face.js`의 `EYE`에 적을 것(감은 눈, 가늘게 뜬 눈). 입술 자리는 표정 그림에서 저절로 찾음. `face.js`는 `clean()`이 쓰므로 먼저 불러와야 함.
 
 ## 초성 퀴즈 놀이방 (`quiz/`)
 - **문제 고치기**: 원본은 `quiz/index.html`의 `LEVELS`·`ITEMS`(한 줄에 한 문제). 많이 고칠 때는 `python3 tools/quiz_share.py export 파일.json` → 고치기 → `check` → `apply`. 피클과는 공유하지 않기로 함(2026-12-24, 사용자 결정).
@@ -68,7 +73,7 @@ GitHub Pages로 배포되는 아이용 전자 동화책 PWA. 빌드 과정 없�
 
 ## 소미의 옷장 (`closet/`)
 종이인형 옷 입히기 PWA, 주소 `/somi-storybook/closet/`. **자세한 설명은 `closet/NOTES.md`에서 필요한 말만 `grep`** (통째로 읽지 말 것: 토큰 절약은 사용자 요청).
-- 파일: `index.html` 옷장, `room.js` 방 꾸미기, `rig.js` 팔, `mission.js` 도장판, `icons.js` 아이콘, `studio.js` 디자인 공방, `news.js` 선물·신상 알림, `made.js` 만든 옷과 소식 목록, `sw.js` 캐시, `img/`.
+- 파일: `index.html` 옷장, `room.js` 방 꾸미기, `rig.js` 팔, `mission.js` 도장판, `icons.js` 아이콘, `studio.js` 디자인 공방, `news.js` 선물·신상 알림, `battle.js` 배틀, `makeup.js`·`face.js` 메이크업, `made.js` 만든 옷과 소식 목록, `sw.js` 캐시, `img/`.
 - 이름 앞글자: d 한 벌 t 상의 s 하의 o 겉옷 f 신발 h 머리 r 앞머리 x 표정 g 안경 a 모자 p 머리 장식 e 귀걸이 n 목걸이 m 목도리 b 가방 j 날개 l 양말 y 드는 소품 w 시계·팔찌 q 스티커 u 가구. 이름과 localStorage 키는 바꾸지 말 것.
 - **그림 넣는 순서** ("옷장 그림 넣어 줘"): `python3 tools/closet_go.py inbox`(채팅으로 받은 그림은 `prep 파일 이름`) → 옷·신발은 `tools/closet_auto.py 그림 "d_이름:한글" ...`(저절로 재서 맞추고 `/tmp/auto.jpg` 한 장만 확인, 어긋난 것만 `;waist=` 등으로 고침) → 모자·소품 `closet_fit.py add`, 새 머리는 넣은 뒤 `closet_hairfit.py`, 표정 `closet_face.py`, 시계·팔찌 `closet_wrist.py`, 가구 `closet_intake.py`, 방 `closet_room.py`, 양말은 `closet_warp4.py`의 `sock` → `closet_go.py ship "설명"` → 보관함 그림이면 `closet_go.py done`.
 - **소미 부탁 확인**("소미 옷 부탁 확인해 줘"): `tools/closet_request.py` 맨 위 순서대로. 새 부탁이 있으면 그림을 보여 주고 '그대로'인지 '피클이 새로 그리기'인지 물은 뒤 만들어 `ship`.

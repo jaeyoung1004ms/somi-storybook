@@ -4,6 +4,10 @@
 const MADE={
 };
 const NEWS=[
+['x_focus','new','2026-12-25'],
+['x_joy','new','2026-12-25'],
+['x_okay','new','2026-12-25'],
+['x_proud','new','2026-12-25'],
 ['d_checkidol','new','2026-12-25'],
 ['d_cherryhan','new','2026-12-25'],
 ['d_choco','new','2026-12-25'],

@@ -48,7 +48,7 @@ function rival(r,T){const all=open1().filter(k=>!'hrx'.includes(k[0])),fit=g=>al
     if(Math.random()<skill){const D=fit('d');if(D.length&&(Math.random()<.7||T[0]==='ball')){o.d=pick(D);o.t=o.s='';o.o=o.m=''}}
     for(const g of'fnebjgylw'){if(g==='n'&&o.m||g==='e'&&COVER.includes(o.a)||g==='g'&&o.g)continue;if(Math.random()<skill*(g==='f'?1:g==='y'||g==='g'?.3:.55)){const L=fit(g);if(L.length)o[g]=pick(L)}}
     if(!o.a&&!o.p&&Math.random()<skill||Math.random()<skill*.5){const g=pick('ap'),L=fit(g);if(L.length){o.a=o.p='';o[g]=pick(L)}}
-    if(o.b&&o.y)o.y='';o.h=r[1];o.r=r[2];o.c=r[3];o.x=r[4];o.q=[];o.k={};const c=clean(o),j=judge(c,T),v=Math.abs(j.sum-r[5])+Math.max(0,(r[5]>17?7:5)-j.s[0])*.5+Math.random()*.4;if(v<b){b=v;best=c}}
+    if(o.b&&o.y)o.y='';o.h=r[1];o.r=r[2];o.c=r[3];o.x=r[4];o.q=[];o.k={};if(r[5]>18)o.mk=MAKE.rnd();const c=clean(o),j=judge(c,T),v=Math.abs(j.sum-r[5])+Math.max(0,(r[5]>17?7:5)-j.s[0])*.5+Math.random()*.4;if(v<b){b=v;best=c}}
   return best}
 
 // ---- 화면 ----
@@ -77,9 +77,9 @@ function lobby(){off();loop++;B.className='';B.hidden=false;R=RV[rec.win<RV.leng
   const c=B.querySelector('canvas'),x=c.getContext('2d'),e=dress(clean({t:'t_blouse',s:'s_pink',f:'f_pink',h:R[1],r:R[2],c:R[3],x:R[4]}));x.imageSmoothingQuality='high';x.drawImage(e,512-250,UP+60,500,500,0,0,224,224)}
 function flip(b){if(T)return;T=TH.find(t=>t[0]===b.dataset.c);b.classList.add('open');b.innerHTML=ic(T[2])+`<span>${T[1]}</span>`;b.setAttribute('aria-label',T[1]);for(const o of B.querySelectorAll('.bcards button'))o.disabled=true;SND.surprise();b.animate?.([{transform:'rotateY(90deg)'},{transform:'none'}],{duration:quiet?0:260});$('bmsg').textContent=T[3];const g=B.querySelector('.hot');g.hidden=false;g.style.display='';g.scrollIntoView({block:'nearest'})}
 // 꾸미기: 기본 인형에서 시작
-function start(){rec.last=[...rec.last,T[0]].slice(-5);foe=rival(R,T);if(!rec.back)rec.back=JSON.parse(JSON.stringify(st));put();leaveDoll=()=>{};window.missionCheck=null;const m=clean(rec.back);st=clean({h:m.h,r:m.r,c:m.c,x:m.x,bg:'rrunway'});hist=[];dressing();MISSION.show('d')}
-function dressing(){loop++;B.hidden=true;document.body.classList.add('battling');bar.hidden=false;bar.innerHTML=`<button data-b="tip">${ic(T[2])}<span>${T[1]}<small>${T[5]}</small></span></button><button class="hot" data-b="walk">${ic('walk')}무대로 가기</button><button data-b="quit">${ic('shut')}그만하기</button>`;keep();draw('jump');items();say(innerWidth<700?T[5]+'!':T[3])}
-function off(){if(!document.body.classList.contains('battling')&&!rec.back)return;document.body.classList.remove('battling');bar.hidden=true;leaveDoll=ld;window.missionCheck=mc;if(rec.back){st=clean(rec.back);rec.back=null;put()}hist=[];keep();draw('jump');items()}
+function start(){rec.last=[...rec.last,T[0]].slice(-5);foe=rival(R,T);if(!rec.back)rec.back=JSON.parse(JSON.stringify(st));put();leaveDoll=()=>{};window.missionCheck=null;const m=clean(rec.back);st=clean({h:m.h,r:m.r,c:m.c,x:m.x,mk:m.mk,bg:'rrunway'});hist=[];dressing();MISSION.show('d')}
+function dressing(){loop++;B.hidden=true;document.body.classList.add('battling');bar.hidden=false;bar.innerHTML=`<button data-b="tip">${ic(T[2])}<span>${T[1]}<small>${T[5]}</small></span></button><button data-b="mk"><img src="${url('mk_t_lip')}" alt="" style="width:28px;height:28px;object-fit:contain">메이크업</button><button class="hot" data-b="walk">${ic('walk')}무대로 가기</button><button data-b="quit">${ic('shut')}그만하기</button>`;keep();draw('jump');items();say(innerWidth<700?T[5]+'!':T[3])}
+function off(){if(!document.body.classList.contains('battling')&&!rec.back)return;document.body.classList.remove('battling');bar.hidden=true;leaveDoll=ld;window.missionCheck=mc;if(rec.back){st=clean({...rec.back,mk:st.mk});rec.back=null;put()}hist=[];keep();draw('jump');items()}
 function out(){off();loop++;B.hidden=true;if(direct)location.href='../play/'}
 // ---- 무대 ----
 function cheer(){const a=audio();if(!a)return;const n=a.sampleRate*1.8|0,b=a.createBuffer(1,n,a.sampleRate),D=b.getChannelData(0);for(let k=0;k<130;k++){const s=Math.random()**1.4*n*.9|0,L=a.sampleRate*.012|0;for(let i=0;i<L&&s+i<n;i++)D[s+i]+=(Math.random()*2-1)*(1-i/L)**2*.5}const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.6;g.gain.value=.3;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
@@ -109,7 +109,7 @@ function stage(){if(!(st.d||st.t&&st.s)){SND.off();say('옷을 먼저 입혀 주
   shotOf=mine;requestAnimationFrame(go)}
 let shotOf=null;
 const act=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.c)return flip(b);const k=b.dataset.b;if(!k)return;if(k!=='walk')SND.tab();
-  if(k==='go')start();else if(k==='walk')stage();else if(k==='tip')say(`${T[5]} 같은 걸 찾아봐요!`);else if(k==='quit'||k==='next')lobby();else if(k==='fix')dressing();else if(k==='cam'){SND.photo();openCard(shotOf,true,'멋진 배틀이었어요!')}else if(k==='out')out()};
+  if(k==='go')start();else if(k==='mk')MAKE.open('battle');else if(k==='walk')stage();else if(k==='tip')say(`${T[5]} 같은 걸 찾아봐요!`);else if(k==='quit'||k==='next')lobby();else if(k==='fix')dressing();else if(k==='cam'){SND.photo();openCard(shotOf,true,'멋진 배틀이었어요!')}else if(k==='out')out()};
 B.addEventListener('click',act);bar.addEventListener('click',act);
 if(direct){B.hidden=false;B.innerHTML='<p style="font-size:22px">무대를 준비하는 중이에요</p>';/* 저장본으로 열면 그림이 먼저 준비될 수 있음 */if(window.picsReady)lobby();else window.onPics=lobby}
 const open=()=>!!BATTLE_OPEN&&Date.now()>=Date.parse(BATTLE_OPEN+'T06:00:00+09:00');
