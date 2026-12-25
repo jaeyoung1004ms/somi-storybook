@@ -1,4 +1,4 @@
-"""소미네 동네는 python3 tools/village.py home 폴더 (somi-home-계절.png와 build02.png → home_*, th_*, play/home.js)
+"""반짝이 거리는 python3 tools/village.py home 폴더 (somi-home-계절.png와 build02.png → home_*, th_*, play/home.js)
 배움 골목은 맨 아래 두 줄: python3 tools/village.py alley 폴더  (폴더에 네 계절 somi-alley-계절.png를 모두 넣을 것, 결과는 alley_*, ta_*, play/alley.js)
 피클이 그린 마을 배경(2400x1500, 네 계절 구도 같음)을 놀이터 그림으로 바꿈.
 python3 tools/village.py 폴더     폴더 안 somi-village-{spring,summer,autumn,winter}.png
@@ -30,7 +30,7 @@ puzzle=[(314,1100),(320,1085),(365,1030),(395,980),(427,945),(428,905),(440,895)
 A(376,1196,410,1246),A(468,1224,506,1280),A(586,1230,621,1286),A(664,1082,699,1126),A(744,1188,779,1240),A(673,1218,701,1248),(1685,365,5,6),(1704,362,5,6),(1644,347,5,7),(2120,280,5,6)]
     # 눈이 없는 계절의 지붕 윤곽(네모 자리는 겨울과 같게 둠)
     DRY=dict(write=[(1638,640),(1630,633),(1629,620),(1636,611),(1697,550),(1697,466),(1690,458),(1690,444),(1728,435),(1765,441),(1765,460),(1761,464),(1761,478),(1772,475),(1930,447),(1941,440),(1960,410),(2000,375),(2041,368),(2042,380),(2030,415),(2011,450),(1999,465),(2003,470),(2100,596),(2105,606),(2101,621)]+P['write'][P['write'].index((2082,636)):-1],puzzle=[(316,1117),(315,1107),(333,1081),(400,990),(427,951),(428,905),(440,895),(480,886),(520,898),(525,905),(525,934),(689,975),(699,981),(717,1001),(825,1115),(825,1119),(818,1130)]+P['puzzle'][P['puzzle'].index((819,1134)):-1])
-elif HM: # 소미네 동네: 건물은 모두 LOT으로 세움. WIN은 멀리 있는 집과 풍차, 세운 건물의 창문
+elif HM: # 반짝이 거리: 건물은 모두 LOT으로 세움. WIN은 멀리 있는 집과 풍차, 세운 건물의 창문
     P={};DRY={};WIN=[[(1392,316),(1408,316),(1408,336),(1392,336)],[(1432,360),(1446,360),(1446,380),(1432,380)],[(528,352),(538,352),(538,366),(528,366)],[(546,348),(556,348),(556,364),(546,364)],(1939,335,7,8),(1984,352,6,8)]
 else:DRY={}
 W,H=2400,1500;OW,OH=1920,1200
@@ -65,9 +65,9 @@ def night(a,snow):
     p=cv2.resize(cv2.GaussianBlur(p,(0,0),17),(W,H));n+=(g[...,None]*np.float32([.80,.50,.18])+p[...,None]*f*np.float32([.62,.40,.16]))
     return (np.clip(n,0,1)*255).astype(np.uint8)
 # 빈터에 새 건물 세우기(배움 골목): LOT = 이름:(그림, 빈터 울타리 [1920 기준], 건물 가운데 x, 바닥 y, 너비 [2400 기준]). 그림의 왼쪽 위는 눈 없음, 오른쪽 위는 눈 쌓임
-LOT=dict(battle=('build01',[(1052,900),(1398,900),(1508,1178),(984,1178)],1555,1412,560)) if AL else dict(nail=('build02',None,470,1262,560)) if HM else {}
+LOT=dict(battle=('build01',None,1790,775,520),nail=('build02',None,470,1262,560)) if HM else {} # 배움 골목처럼 울타리가 있는 빈터는 None 자리에 울타리 네 귀퉁이를 적음. 왼쪽 빈터 [(1052,900),(1398,900),(1508,1178),(984,1178)], 가운데 1555, 바닥 1412, 너비 560
 # 건물 그림 안의 둥근 창문 (눈 쌓인 그림에서 [가로, 세로, 반지름] 비율). 밤에 불이 켜짐
-LWIN=dict(nail=[(.292,.517,.037),(.784,.512,.034),(.140,.753,.036),(.475,.767,.041),(.695,.755,.038),(.850,.717,.034)])
+LWIN=dict(battle=[(.753,.684,.040),(.885,.628,.040)],nail=[(.292,.517,.037),(.784,.512,.034),(.140,.753,.036),(.475,.767,.041),(.695,.755,.038),(.850,.717,.034)])
 def cutout(f,snow):
     i=np.array(Image.open(f'{D}/{f}.png').convert('RGB'))[:768,512*snow:512*snow+512];bg=(i.min(2)>240).astype(np.uint8);l=cv2.connectedComponents(bg,connectivity=4)[1];m=(l!=l[0,0]).astype(np.uint8)
     n,l,st,_=cv2.connectedComponentsWithStats(m);m=(l==1+st[1:,4].argmax()).astype(np.uint8);al=cv2.GaussianBlur(cv2.erode(m,np.ones((3,3),np.uint8))*255,(0,0),.8);y,x=np.where(m);return i[y.min():y.max()+1,x.min():x.max()+1],al[y.min():y.max()+1,x.min():x.max()+1]
@@ -94,5 +94,5 @@ for s in sorted(SS,key=lambda s:s!='winter'): # 겨울 먼저(건물 자리의 �
         m=fill([DRY.get(n,p) if s!='winter' else p],2.5);p=np.int32(p);x0,y0=p.min(0)-8;x1,y1=p.max(0)+8;c=a[y0:y1,x0:x1].astype(np.float32);g=c.mean(2,keepdims=True);c=np.clip((g+(c-g)*1.35)*1.05,0,255).astype(np.uint8)
         k=np.dstack([c,m[y0:y1,x0:x1]]);sv(cv2.resize(k,None,fx=.8,fy=.8,interpolation=cv2.INTER_AREA),f'{TT}_{s}_{n}.webp');B[n]=[round(float(v),2) for v in(x0/W*100,y0/H*100,(x1-x0)/W*100,(y1-y0)/H*100)]
 if AL:open('play/alley.js','w').write('// tools/village.py alley가 만듦: 배움 골목 건물의 자리(%)와 그림이 있는 계절\nconst BOX2='+json.dumps(B,separators=(',',':'))+',ALLEY='+json.dumps(SS)+';\n')
-elif HM:open('play/home.js','w').write('// tools/village.py home이 만듦: 소미네 동네 건물의 자리(%)와 그림이 있는 계절\nconst BOX3='+json.dumps(B,separators=(',',':'))+',HOMES='+json.dumps(SS)+';\n')
+elif HM:open('play/home.js','w').write('// tools/village.py home이 만듦: 반짝이 거리 건물의 자리(%)와 그림이 있는 계절\nconst BOX3='+json.dumps(B,separators=(',',':'))+',HOMES='+json.dumps(SS)+';\n')
 else:open('play/town.js','w').write('// tools/village.py가 만듦: 고르면 환해질 건물의 자리 [왼쪽, 위, 너비, 높이] (%), 네 계절 공통\nconst BOX='+json.dumps(B,separators=(',',':'))+';\n')
