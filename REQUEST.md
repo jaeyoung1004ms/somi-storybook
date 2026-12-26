@@ -372,30 +372,30 @@
 - 화면을 가득 채우고 배경도 칸으로 나누기 (하늘, 땅, 길 등). 글자와 테두리 액자는 넣지 않기
 - 영화나 만화에 나오는 캐릭터를 닮지 않게, 새로 지어낸 그림으로
 
-- [ ] `paint-unicorn.png` 구름 위의 유니콘과 무지개
-- [ ] `paint-cinderella.png` 호박 마차와 성, 계단 위의 유리 구두
-- [ ] `paint-ballet.png` 발레 하는 여자아이와 커튼이 있는 무대
-- [ ] `paint-treehouse.png` 나무 위의 집과 그네, 다람쥐
-- [ ] `paint-circus.png` 서커스 천막과 공 위의 코끼리
-- [ ] `paint-train.png` 산과 다리를 지나는 증기 기관차, 창밖을 보는 동물들
-- [ ] `paint-farm.png` 농장: 젖소, 양, 닭과 빨간 헛간
-- [ ] `paint-zoo.png` 기린, 사자, 원숭이가 있는 동물원
-- [ ] `paint-owl.png` 달밤의 부엉이 가족과 큰 나무
-- [ ] `paint-dragon.png` 꽃밭에서 자는 아기 용
-- [ ] `paint-mushroom.png` 버섯 마을과 달팽이
-- [ ] `paint-cupcake.png` 컵케이크를 만드는 여자아이
+- [x] `paint-unicorn.png` 구름 위의 유니콘과 무지개
+- [x] `paint-cinderella.png` 호박 마차와 성, 계단 위의 유리 구두
+- [x] `paint-ballet.png` 발레 하는 여자아이와 커튼이 있는 무대
+- [x] `paint-treehouse.png` 나무 위의 집과 그네, 다람쥐
+- [x] `paint-circus.png` 서커스 천막과 공 위의 코끼리
+- [x] `paint-train.png` 산과 다리를 지나는 증기 기관차, 창밖을 보는 동물들
+- [x] `paint-farm.png` 농장: 젖소, 양, 닭과 빨간 헛간
+- [x] `paint-zoo.png` 기린, 사자, 원숭이가 있는 동물원
+- [x] `paint-owl.png` 달밤의 부엉이 가족과 큰 나무
+- [x] `paint-dragon.png` 꽃밭에서 자는 아기 용
+- [x] `paint-mushroom.png` 버섯 마을과 달팽이
+- [x] `paint-cupcake.png` 컵케이크를 만드는 여자아이
 - [ ] `paint-picnic.png` 벚나무 아래 도시락 소풍
 - [ ] `paint-aquarium.png` 수족관의 돌고래와 아이들
 - [ ] `paint-skating.png` 얼음판에서 스케이트 타는 아이들
 - [ ] `paint-hanok.png` 한옥 마당과 제기, 윷놀이, 복주머니
 - [ ] `paint-songpyeon.png` 보름달과 토끼, 송편과 감나무
 - [ ] `paint-library.png` 책이 가득한 도서관과 책 읽는 고양이
-- [ ] `paint-robot.png` 장난감 방의 로봇과 블록 성
-- [ ] `paint-peacock.png` 꼬리를 활짝 편 공작새와 꽃
-- [ ] `paint-horse2.png` 초원을 달리는 조랑말 두 마리
-- [ ] `paint-market.png` 과일 가게: 수박, 포도, 바나나 상자
-- [ ] `paint-hotspring.png` 온천에 들어간 원숭이와 카피바라, 눈
-- [ ] `paint-fireworks.png` 강가의 불꽃놀이와 유카타를 입은 아이들
+- [x] `paint-robot.png` 장난감 방의 로봇과 블록 성
+- [x] `paint-peacock.png` 꼬리를 활짝 편 공작새와 꽃
+- [x] `paint-horse2.png` 초원을 달리는 조랑말 두 마리
+- [x] `paint-market.png` 과일 가게: 수박, 포도, 바나나 상자
+- [x] `paint-hotspring.png` 온천에 들어간 원숭이와 카피바라, 눈
+- [x] `paint-fireworks.png` 강가의 불꽃놀이와 유카타를 입은 아이들
 
 **더 그릴 것 12: 소미가 부탁한 똥머리** (2026-12-26 부탁. **이것부터 먼저** 그려 줘. `hair06`과 `hair07`은 뒷머리 규칙대로. 이미 있는 정수리 똥머리 하나, 양쪽 위 똥머리, 옆머리가 긴 양쪽 똥머리, 낮은 양쪽 똥머리, 귀 옆에 하나만 낮게 묶은 매끈한 똥머리와는 다르게)
 
