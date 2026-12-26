@@ -459,7 +459,7 @@ function outfit(kind,cold){const all=open1(),no=new Set([...(cold?SEASON.summer:
   return o}
 const calm=o=>{const L=[o.d||o.t,o.s,o.o,o.m,o.a||o.p,o.f,o.b,o.l].filter(Boolean);let v=0,n=0;L.forEach((a,i)=>L.slice(i+1).forEach(b=>{v+=clash(a,b)*(i<3?1.5:1);n++}));return n?v/n+Math.max(0,L.length-6)*.05:0};
 $('rand').onclick=()=>{let best=null,b=1e9;const kind=Math.random(),cold=Math.random()<.5;for(let i=0;i<16;i++){const o=outfit(kind,cold);if(!o||!(o.d||o.t&&o.s))continue;const v=calm(o)+Math.random()*.12;if(v<b){b=v;best=o}}if(!best)return;if(st.mk)best.mk=st.mk;for(const k in best)if(!best[k]&&k!=='c')delete best[k];set(best,'깜짝 코디!');SND.surprise();const o=best;twinkle([o.d||o.t,o.s,o.o,o.f].filter(Boolean),12)};
-$('save').onclick=()=>{sel=-1;shot();album.unshift({...clean(st),day:today()});album=album.slice(0,40);keep();say(pick(PRAISE)+' 앨범에 넣었어요.');if(tab==='al')items();SND.photo();openCard(st);$('stage').animate?.([{opacity:.3},{opacity:1}],{duration:300})};
+$('save').onclick=()=>{sel=-1;shot();album.unshift({...clean(st),day:today()});album=album.slice(0,80);keep();say(pick(PRAISE)+' 앨범에 넣었어요.');if(tab==='al')items();SND.photo();openCard(st);$('stage').animate?.([{opacity:.3},{opacity:1}],{duration:300})};
 // 디자인 놀이방에서 만든 옷은 바탕 옷의 규칙(자리, 소매 범위, 계절, 넣어 입기 등)을 그대로 물려받음
 const LISTS=[UNDER,COVER,BARE,OPEN,PUFF,OUT,BIB,PANTS,WIDE,THICK,ODD,WARM,COATS,SEASON.summer,SEASON.winter,RIG.CAPE,RIG.LONG];
 function adopt(k,b){for(const e of['','_b'])if(META.pos[b+e])META.pos[k+e]=META.pos[b+e];for(const T of[META.clip,META.arm,HOOD,LIP])if(T[b])T[k]=T[b];for(const L of LISTS)if(L.includes(b)&&!L.includes(k))L.push(k)}

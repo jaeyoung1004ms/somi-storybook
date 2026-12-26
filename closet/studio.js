@@ -190,7 +190,7 @@ $('sopts').addEventListener('input',e=>{const q=d&&d.q[pick1],t=e.target.value;i
 $('sopts').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.target.id!=='stxt')return;e.preventDefault();const q=d&&d.q[pick1];q&&isT(q)?e.target.blur():putText();panel()});
 // ---- 되돌리기와 저장 ----
 const snap2=()=>JSON.stringify({z:d.z,s:d.s,q:d.q});function mark(){past.push(snap2());if(past.length>40)past.shift()}
-function done(first){if(!first){const i=saved.indexOf(d);if(i<0){saved.unshift(d);while(saved.length>40){const j=saved.findLastIndex?saved.findLastIndex(x=>x.sent!==1):saved.length-1;saved.splice(j<0?saved.length-1:j,1)}}store()}$('sundo').disabled=!past.length;show();mini()}
+function done(first){if(!first){const i=saved.indexOf(d);if(i<0){saved.unshift(d);while(saved.length>80){const j=saved.findLastIndex?saved.findLastIndex(x=>x.sent!==1):saved.length-1;saved.splice(j<0?saved.length-1:j,1)}}store()}$('sundo').disabled=!past.length;show();mini()}
 $('sundo').onclick=()=>{if(!past.length)return;Object.assign(d,JSON.parse(past.pop()));pick1=-1;SND.off();done();panel()};
 // ---- 보여 주기 ----
 function view(){const r=devicePixelRatio>1?Math.min(devicePixelRatio,2):1,w=$('sview').clientWidth,h=$('sview').clientHeight;if(cv.width!==(w*r|0)||cv.height!==(h*r|0)){cv.width=w*r;cv.height=h*r;cv.style.width=w+'px';cv.style.height=h+'px'}

@@ -54,13 +54,15 @@ let kt=0,busy=Promise.resolve();function keep(now){clearTimeout(kt);const p=page
 addEventListener('pagehide',()=>{if(page)keep(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&page)keep(true)});
 // ---- 도안 고르기 ----
 const img=u=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=x;i.src=u});let urls=[];
+// 다른 기기와 합칠 때 같은 도안의 그림이 둘이면 '이름.2'로 함께 보관함
+const base=k=>k.split('.')[0],twins=k=>Object.keys(art).filter(a=>a!==k&&base(a)===k).sort();
 function picker(){page=null;live=null;$('view').hidden=$('panel').hidden=$('list').hidden=$('undo').hidden=$('fin').hidden=true;$('pick').hidden=false;$('ttl').textContent='색칠 놀이방';urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
-  $('pick').innerHTML=PAGES.map(([k,n])=>{let c='';if(art[k]){const u=URL.createObjectURL(art[k]);urls.push(u);c=`<img src="${u}" alt="">`}return`<button data-p="${k}"><span class="v">${c}<img src="img/${k}.webp" alt=""></span>${n}${c?'<em>칠하는 중</em>':''}</button>`}).join('')}
+  $('pick').innerHTML=PAGES.flatMap(p=>[p,...twins(p[0]).map((k,i)=>[k,`${p[1]} ${i+2}`])]).map(([k,n])=>{let c='';if(art[k]){const u=URL.createObjectURL(art[k]);urls.push(u);c=`<img src="${u}" alt="">`}return`<button data-p="${k}"><span class="v">${c}<img src="img/${base(k)}.webp" alt=""></span>${n}${c?'<em>칠하는 중</em>':''}</button>`}).join('')}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){note(660,0,.12,.07,'triangle');open(b.dataset.p)}};
-async function open(k){let L,Z;try{[L,Z]=await Promise.all([img(`img/${k}.webp`),img(`img/${k}_z.webp`)])}catch(e){$('ttl').textContent='그림을 못 불러왔어요. 다시 눌러 주세요';return}
+async function open(k){let L,Z;try{[L,Z]=await Promise.all([img(`img/${base(k)}.webp`),img(`img/${base(k)}_z.webp`)])}catch(e){$('ttl').textContent='그림을 못 불러왔어요. 다시 눌러 주세요';return}
   const c=cnv(),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(Z,0,0);const d=x.getImageData(0,0,W,H).data;lab=new Uint16Array(W*H);box=[];for(let i=0;i<lab.length;i++){const v=lab[i]=d[i*4]+d[i*4+1]*256,X=i%W,Y=i/W|0,b=box[v]||(box[v]=[W,H,0,0]);if(X<b[0])b[0]=X;if(X>b[2])b[2]=X;if(Y<b[1])b[1]=Y;if(Y>b[3])b[3]=Y}
   masks.clear();line=L;paint=cnv();const y=paint.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,W,H);if(art[k])try{const u=URL.createObjectURL(art[k]);y.drawImage(await img(u),0,0);URL.revokeObjectURL(u)}catch(e){}
-  page=k;past=[];zm=1;px=py=0;$('pick').hidden=true;$('view').hidden=$('panel').hidden=$('list').hidden=$('undo').hidden=$('fin').hidden=false;$('ttl').textContent=PAGES.find(p=>p[0]===k)[1];panel();show();say('색을 고르고 그림을 콕 눌러요!')}
+  page=k;past=[];zm=1;px=py=0;$('pick').hidden=true;$('view').hidden=$('panel').hidden=$('list').hidden=$('undo').hidden=$('fin').hidden=false;$('ttl').textContent=PAGES.find(p=>p[0]===base(k))[1];panel();show();say('색을 고르고 그림을 콕 눌러요!')}
 // ---- 칠하기 ----
 const masks=new Map;function mask(r){if(masks.has(r))return masks.get(r);const[a,b,c,d]=box[r],w=c-a+1,h=d-b+1,e=cnv(w,h),x=e.getContext('2d'),D=x.createImageData(w,h);for(let y=0;y<h;y++)for(let i=0,q=(y+b)*W+a;i<w;i++)if(lab[q+i]===r)D.data[(y*w+i)*4+3]=255;x.putImageData(D,0,0);if(masks.size>40)masks.delete(masks.keys().next().value);masks.set(r,e);return e}
 const heart=(c,x,y,r)=>{c.moveTo(x,y+r*.9);c.bezierCurveTo(x-r*1.5,y-r*.1,x-r*.75,y-r*1.15,x,y-r*.35);c.bezierCurveTo(x+r*.75,y-r*1.15,x+r*1.5,y-r*.1,x,y+r*.9)},star=(c,x,y,r,n=5,q=.48)=>{for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,v=i%2?r*q:r;c[i?'lineTo':'moveTo'](x+Math.cos(a)*v,y+Math.sin(a)*v)}c.closePath()};
@@ -115,6 +117,6 @@ $('save').onclick=async()=>{if(!snap)return;const n=`somi-paint-${page}.jpg`,ios
 async function back(){await keep(true);picker()}
 $('home').innerHTML=ic('home')+'놀이터';$('list').innerHTML=ic('bg')+'다른 그림';$('undo').innerHTML=ic('undo')+'되돌리기';$('fin').innerHTML=ic('st')+'다 했어요';$('save').innerHTML=ic('dl')+'사진 저장';$('more').innerHTML=ic('pen')+'더 칠하기';$('next').innerHTML=ic('bg')+'다른 그림';$('zoom').innerHTML=ic('big');
 $('home').onclick=async()=>{if(page)await keep(true);location.href='../play/'};$('list').onclick=back;addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('done').hidden)shut();else if(page)back()}});new ResizeObserver(()=>show()).observe($('view'));
-(async()=>{picker();try{const K=await store('readonly',s=>s.getAllKeys()),V=await store('readonly',s=>s.getAll());K.forEach((k,i)=>{if(PAGES.some(p=>p[0]===k))art[k]=V[i]});if(K.length&&!page)picker()}catch(e){}})();
+(async()=>{picker();try{const K=await store('readonly',s=>s.getAllKeys()),V=await store('readonly',s=>s.getAll());K.forEach((k,i)=>{if(PAGES.some(p=>p[0]===base(String(k))))art[k]=V[i]});if(K.length&&!page)picker()}catch(e){}})();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

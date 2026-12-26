@@ -61,7 +61,7 @@ function tidy(o,at){if(!o||!Array.isArray(o.it)||!o.d||!Number.isFinite(o.d.x)||
   for(const e of it)if(e.on&&e.on!=='me'&&!it.some(q=>q.i===e.on))delete e.on;const d={x:o.d.x,y:o.d.y,m:o.d.m|0};if(o.d.on&&it.some(q=>q.i===o.d.on))d.on=o.d.on;else d.m=0;if(!ACT&&d.on){const f=it.find(q=>q.i===d.on);d.x=f.x;d.y=Math.min(WH-12,f.y+70);d.m=0;delete d.on}if(!ACT)for(const e of it)if(e.on==='me'){delete e.on;delete e.h;e.y=PL[at][1]+120}if(o.d.off)d.off=1;const W=q=>({p:q&&/^r/.test(q.p)&&PL[q.p]?q.p:at,c:q&&CC[q.c]?q.c:''});return{it,d,n:o.n?1:0,...(at[0]==='r'?{w:W(o.w),g:W(o.g)}:{})}}
 // rooms kept from before the things became smaller (no v): bring small things and wall things along
 const shrink=o=>{for(const e of o.it){const f=e.on&&e.on!=='me'&&o.it.find(q=>q.i===e.on);if(f){e.x=f.x+(e.x-f.x)*Z;e.y=f.y+(e.y-f.y)*Z}else if(!T[e.n][2])e.y-=T[e.n][1]*e.s*(1/Z-1)/2}return o};
-try{const s=JSON.parse(localStorage.getItem(KEY2)||'{}');if(PL[s.at])P.at=s.at;for(const a in PL)if(s.R&&s.R[a]){const o=tidy(s.R[a],a);P.R[a]=s.v===2?o:shrink(o)}}catch(e){}P.v=2;
+try{const s=JSON.parse(localStorage.getItem(KEY2)||'{}');if(PL[s.at])P.at=s.at;for(const a in PL)if(s.R&&s.R[a]){const o=tidy(s.R[a],a);P.R[a]=s.v===2||s.R[a].v===2?o:shrink(o)}}catch(e){}P.v=2;
 const save=()=>{try{localStorage.setItem(KEY2,JSON.stringify(P))}catch(e){}};
 // ---- the doll: standing, sitting (thighs shortened as seen from the front) or tucked into bed ----
 const FEET=1457,HIP=800,KNEE=1120,SQ=.3,CONTACT=850,sitY=y=>y<HIP?y:y<KNEE?HIP+(y-HIP)*SQ:y-(KNEE-HIP)*(1-SQ);
