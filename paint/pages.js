@@ -1,5 +1,11 @@
 // 색칠 도안 목록 [이름, 제목]. tools/paint_pages.py가 적음
 const PAGES=[
+['picnic','벚꽃 아래 도시락'],
+['aquarium','수족관 돌고래'],
+['skating','신나는 스케이트'],
+['hanok','한옥 마당 윷놀이'],
+['songpyeon','달토끼와 송편'],
+['library','고양이와 도서관'],
 ['unicorn','무지개 유니콘'],
 ['cinderella','호박 마차와 유리 구두'],
 ['ballet','발레리나의 무대'],
