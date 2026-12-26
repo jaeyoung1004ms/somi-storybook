@@ -88,6 +88,8 @@ xy=lambda t:tuple(float(v) for v in t.split(','))
 def add(q):
     k=q.name[0]
     if not re.fullmatch(r'[a-z]_[a-z_]+',q.name) or k not in AT: sys.exit('이름은 t_new처럼 종류 글자_영어 소문자')
+    old=re.search(r'[{,]%s:\'([^\']*)\''%q.name,open(R+'index.html').read())
+    if old and old[1]!=q.label: sys.exit('이미 있는 이름: %s(%s). 다른 이름을 쓸 것'%(q.name,old[1]))
     im=Image.open(q.sheet).convert('RGB'); W,H=im.size; box=(0,0,W,H)
     if q.cell: cx,cy=(q.cell-1)%2,(q.cell-1)//2; box=(cx*W//2,cy*H//2,(cx+1)*W//2,(cy+1)*H//2)
     i=cut(im,box,q.holes); bb=i.getbbox(); full=i.crop(bb); box=(box[0]+bb[0],box[1]+bb[1],box[0]+bb[2],box[1]+bb[3]); i=full

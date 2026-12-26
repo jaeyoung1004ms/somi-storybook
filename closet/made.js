@@ -4,6 +4,7 @@
 const MADE={
 };
 const NEWS=[
+['f_heartwalker','new','2026-12-26'],
 ['b_clearheart','new','2026-12-26'],
 ['b_flowerbasket','new','2026-12-26'],
 ['b_goldstar','new','2026-12-26'],
