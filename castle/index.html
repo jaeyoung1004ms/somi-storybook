@@ -3,13 +3,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#f9dbe4"><link rel="icon" href="../icons/icon-192.png"><link rel="stylesheet" href="../play/kit.css">
 <style>
 :root{--wall:#f9dbe4}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#hall{position:fixed;inset:0;overflow:hidden;background:#f6ead6}.ly{position:absolute;left:0;top:-7%;width:100%;height:107%;pointer-events:none}.cur{z-index:3}
+#hall button{position:absolute;background:none;border:0;padding:0;margin:0}#app{position:relative;pointer-events:none}#app button,#main>*{pointer-events:auto}
+/* 보물이 늘면 생기는 장식: 자리는 DECO의 left·bottom·width(%) */
+.dc{z-index:1}.dc img{width:100%;display:block;filter:drop-shadow(0 3px 2px #6b4a3a33)}.dc.hop img{animation:hop .6s}.dc.in{animation:drop .9s both cubic-bezier(.3,1.5,.6,1)}@keyframes drop{0%{transform:translateY(-40%);opacity:0}}
+.peek{z-index:2;width:9%;top:45%;height:24%}.peek.l{left:0}.peek.r{right:0}.peek img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transition:transform .55s cubic-bezier(.3,1.4,.6,1);visibility:hidden}.peek.l img{transform:translateX(-62%)}.peek.r img{transform:translateX(62%)}.peek.on img{visibility:visible}.peek.l.out img{transform:translateX(20%)}.peek.r.out img{transform:translateX(-20%)}
+#lamp{z-index:4;left:41%;width:18%;top:0;height:24%}
+/* 샹들리에를 끄면 별밤 */
+#dim{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .8s;background:linear-gradient(#1d1a5ccc,#3a2a72a8)}#dim i{position:absolute;width:10px;height:10px;background:#fff3b8;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 2.4s infinite ease-in-out}@keyframes tw{50%{opacity:.2;transform:scale(.6)}}
+.night #dim{opacity:1}.night #box{filter:brightness(.86)}.night .g:not(.no)::before{content:"";position:absolute;inset:4%;background:radial-gradient(closest-side,#fff6c4,#ffe08a77 50%,transparent)}.night .dc.li{z-index:6}.night .dc.li img{filter:drop-shadow(0 0 9px #ffd76a)}.night .g img,.night .g span{position:relative}.night h1{color:#fff}
+#next{display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;color:#7a4a1c;margin:-3px 0 8px}#next i{width:min(34%,170px);height:11px;border-radius:9px;background:#fff3d1;border:2px solid #c98f48;overflow:hidden}#next i::before{content:"";display:block;height:100%;width:var(--p);background:#ff9fbd}
+#got{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}#got img{height:min(26dvh,150px);max-width:130px;object-fit:contain}
 #app{height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
 #main{display:grid;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;grid-template:minmax(0,1fr)/minmax(150px,.42fr) minmax(0,1.6fr);gap:22px;padding:0 24px 22px;min-height:0;width:100%;max-width:1220px;margin:auto;height:100%}
 #cat{align-self:end;display:grid;justify-items:center;gap:12px;padding-bottom:6px}#cat button{display:block}#cat img{height:min(30dvh,230px);display:block}
 #say{background:#fffaf1;border:4px solid #fff;border-radius:24px;padding:13px 16px;text-align:center;font-size:19px;position:relative}#say::after{content:"";position:absolute;left:50%;bottom:-15px;border:8px solid transparent;border-top-color:#fff;transform:translateX(-50%)}
 /* 진열장 */
-#box{align-self:center;height:100%;max-height:680px;display:grid;grid-template-rows:auto minmax(0,1fr);background:#e9b86f;border:4px solid #b9803f;border-radius:36px 36px 16px 16px;padding:12px 16px 16px;box-shadow:inset 0 0 0 5px #f8dca0,0 10px 0 #0000001a}
+#box{align-self:center;height:100%;max-height:680px;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:#e9b86f;border:4px solid #b9803f;border-radius:36px 36px 16px 16px;padding:12px 16px 16px;box-shadow:inset 0 0 0 5px #f8dca0,0 10px 0 #0000001a}
 #box h2{margin:0 auto 9px;font-weight:400;font-size:22px;color:#7a4a1c;background:#fff3d1;border:3px solid #c98f48;border-radius:20px;padding:3px 24px}
 #shelf{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;min-height:0}.sh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:linear-gradient(#fdeef1,#f7d5de);border-radius:12px;border-bottom:13px solid #d39a55;min-height:0;box-shadow:inset 0 8px 0 #c47f9222}
 .g{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:end;padding:10px 4px 0;min-height:0}.g img{height:100%;width:100%;object-fit:contain;object-position:50% 100%;min-height:0;pointer-events:none}.g span{font-size:15px;line-height:26px;white-space:nowrap}
@@ -21,27 +31,51 @@
 @media(max-width:720px),(orientation:portrait){#main{grid-template:minmax(0,1fr) auto/minmax(0,1fr);padding:0 12px 12px;gap:10px}#cat{order:2;grid-template-columns:auto minmax(0,1fr);align-items:center;padding:0}#cat img{height:clamp(92px,15dvh,190px)}#box{max-height:min(100%,125vw)}#cat button{order:0}#say{order:1;font-size:17px}#say::after{display:none}#box{padding:8px 9px 11px;border-radius:26px 26px 14px 14px}#box h2{font-size:18px;margin-bottom:6px}.g{padding:8px 1px 0}.g span{font-size:13px;line-height:20px;letter-spacing:-.4px}.g.new::after{content:"새";font-size:13px;padding:0 7px}.sh{border-bottom-width:9px}}
 @media(orientation:landscape) and (max-height:700px){#cat img{height:26dvh}#say{font-size:17px;line-height:1.3;padding:9px 11px}#main{padding-bottom:14px}#box h2{font-size:18px;margin-bottom:6px}}
 @media(max-height:560px){#top .b,#top .chip{min-height:42px}#top{padding:6px 10px}#main{grid-template-columns:minmax(170px,.42fr) minmax(0,1.6fr);padding-bottom:10px}#box{min-height:270px;padding:9px 12px 11px;border-radius:22px 22px 12px 12px}#cat img{height:28dvh}#say{font-size:15px;padding:7px 9px}#box h2{display:none}.g span{font-size:13px;line-height:18px}.sh{border-bottom-width:7px}#shelf{gap:6px}}
+@media(min-width:721px) and (orientation:landscape){#box{grid-template:auto minmax(0,1fr)/auto minmax(0,1fr)!important;column-gap:14px;padding:10px 14px 12px!important}#box h2{margin:0 0 7px}#next{margin:0 0 7px;white-space:nowrap;letter-spacing:-.3px}#next i{flex:0 1 150px}#shelf{grid-column:1/-1}#main{position:fixed;inset:0;display:block;max-width:none;padding:0;overflow:visible;pointer-events:none}#box{position:absolute;left:26.5%;width:47%;top:max(23.5%,66px);bottom:13.5%;height:auto;max-height:none;min-height:0;align-self:stretch}#cat{position:absolute;left:3%;right:26.5%;bottom:1.5%;padding:0;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:end;gap:20px;pointer-events:none}#cat img{height:24dvh}#cat button{order:0;pointer-events:auto}#say{order:1;margin-bottom:1.2dvh;min-width:min(420px,100%);pointer-events:auto}#say::after{left:-19px;bottom:18px;transform:none;border:8px solid transparent;border-right:12px solid #fff}}
+@media(min-width:721px) and (orientation:landscape) and (max-height:700px){#box{top:58px;bottom:15%;padding:8px 12px 10px}#next{font-size:14px;margin-bottom:5px}.sh{border-bottom-width:8px}.g{padding-top:6px}.g span{font-size:13px;line-height:19px}}
+@media(min-width:721px) and (orientation:landscape) and (max-height:480px){#shelf{grid-row:1/3}#box{top:50px;bottom:17%;left:24%;width:52%}#next{display:none}.g span{font-size:12px;line-height:15px}#say{padding:4px 10px}}
+@media(min-aspect-ratio:19/10){.ly{object-fit:cover}}
+/* 세로 화면: 장식은 진열장 밑에 한 줄로 */
+@media(max-width:720px),(orientation:portrait){.ly{object-fit:cover;top:0;height:100%}.cur,.peek{display:none}#lamp{top:52px;height:14%;left:30%;width:40%}#main{height:auto;align-self:stretch;margin:0 auto}#hall #deco{position:absolute;left:0;right:0;bottom:calc(clamp(92px,15dvh,190px) + 16px);display:flex;justify-content:center;align-items:end;gap:2%}#hall .dc{position:static;width:auto!important;flex:0 1 auto}.dc img{height:9dvh;width:auto;max-width:100%;object-fit:contain}.dc.up{display:none}#box{align-self:start;max-height:min(100% - 10.5dvh,125vw)}}
 </style></head><body>
-<svg id="bg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#fbe3ea"/><stop offset="1" stop-color="#f3c6d4"/></linearGradient><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#bfe3f7"/><stop offset="1" stop-color="#fdf1dc"/></linearGradient><pattern id="wp" width="90" height="90" patternUnits="userSpaceOnUse"><path d="M45 34l5 9 10 2-7 7 1 10-9-5-9 5 1-10-7-7 10-2Z" fill="#fff" opacity=".35"/></pattern><pattern id="fl" width="160" height="80" patternUnits="userSpaceOnUse"><path d="M0 0h160v80H0Z" fill="#f6e3cd"/><path d="M80 0l80 40-80 40L0 40Z" fill="#eccfae"/></pattern></defs>
-<path fill="url(#w)" d="M0 0h1600v1000H0Z"/><path fill="url(#wp)" d="M0 0h1600v820H0Z"/>
-<g stroke="#c98f48" stroke-width="10"><path d="M90 640V330a110 110 0 0 1 220 0v310Z" fill="url(#sk)"/><path d="M200 220v420M90 430h220" stroke-width="7"/><path d="M1290 640V330a110 110 0 0 1 220 0v310Z" fill="url(#sk)"/><path d="M1400 220v420M1290 430h220" stroke-width="7"/></g>
-<path d="M0 0h1600v70q-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0-100 70-200 0Z" fill="#e58aa6"/><path d="M0 70q100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0 100 70 200 0" fill="none" stroke="#f3c768" stroke-width="9"/>
-<path fill="url(#fl)" d="M0 820h1600v180H0Z"/><path d="M0 800h1600v24H0Z" fill="#fff6ea"/><path d="M0 824h1600" stroke="#c98f4866" stroke-width="5"/></svg>
+<div id="hall"><img class="ly" src="img/hall.webp" alt=""><div id="deco"></div><button class="peek l" aria-label="왼쪽 커튼 들추기"><img alt=""></button><button class="peek r" aria-label="오른쪽 커튼 들추기"><img alt=""></button><img class="ly cur" src="img/cur_l.webp" alt=""><img class="ly cur" src="img/cur_r.webp" alt=""><button id="lamp" aria-label="샹들리에 켜고 끄기"></button><div id="dim" aria-hidden="true"></div></div>
 <div id="app"><div id="top"><button id="home"></button><h1>보물의 성</h1><span class="chip" id="purse"></span></div>
-<div id="main"><div id="cat"><div id="say" role="status"></div><button aria-label="성지기 고양이"><img src="../closet/img/v_catwizard.webp" alt=""></button></div><div id="box"><h2>소미의 보물 진열장</h2><div id="shelf"></div></div></div></div>
+<div id="main"><div id="cat"><div id="say" role="status"></div><button aria-label="성지기 고양이"><img src="../closet/img/v_catwizard.webp" alt=""></button></div><div id="box"><h2>소미의 보물 진열장</h2><div id="next"></div><div id="shelf"></div></div></div></div>
 <script src="../closet/icons.js"></script><script src="../play/kit.js"></script><script src="../play/gems.js"></script>
 <script>
 // 보물의 성: 마을 하늘의 풍선에서 받은 보물을 모아 보는 곳. 보물과 기록은 play/gems.js
 homeBtn();const S=Gem.read(),fresh=new Set(S.fresh),ROOM=GEMS.slice(0,15),n=ROOM.filter(g=>S.got[g[0]]).length;
 $('purse').innerHTML=ic('st')+`보물 ${n} / ${ROOM.length}`;
 $('shelf').innerHTML=[0,1,2].map(r=>`<div class="sh">${ROOM.slice(r*5,r*5+5).map(([k,t])=>{const o=S.got[k];return`<button class="g${o?'':' no'}${fresh.has(k)?' new':''}" data-g="${k}" aria-label="${o?t:'아직 못 찾은 보물'}"><img src="${G+k}.webp" alt=""><span>${o?t:'?'}</span></button>`}).join('')}</div>`).join('');
+// 보물이 모이면 성에 생기는 장식 [보물 수, 그림, 이름, 자리(css), 말, 소리, 벽이나 천장에 있으면 'up']. 뒤로 갈수록 앞에 그려짐
+const DECO=[
+  [12,'u_fireplace','따뜻한 벽난로','left:74.5%;bottom:31%;width:14%','타닥타닥, 성이 따뜻해졌어요!',[330,392,330,294]],
+  [1,'u_vase','봄꽃 꽃병','left:85.5%;bottom:20%;width:6.5%','꽃향기가 솔솔 나요.',[659,784,988]],
+  [3,'u_lights','별 조명','left:14%;top:9%;width:21%','별 조명이 반짝반짝해요!',[1047,1319,1568,2093],'up'],
+  [3,'u_lights','','left:65%;top:9%;width:21%','별 조명이 반짝반짝해요!',[1047,1319,1568,2093],'up'],
+  [5,'u_fountain','보석 분수','left:10.5%;bottom:23%;width:13.5%','퐁퐁퐁, 시원한 물소리예요.',[784,988,880,1175,1047,1397]],
+  [7,'u_somiframe','소미 공주 그림','left:14.5%;top:23%;width:9%','성의 주인, 소미 공주님이에요!',[523,659,784,1047],'up'],
+  [9,'u_birdcage','파랑새 새장','left:77.5%;top:22%;width:7.5%','짹짹! 파랑새가 인사해요.',[2093,2349,2093,2637],'up'],
+  [15,'u_trophy','보물 박사 트로피','left:75%;bottom:7%;width:8.5%','보물을 모두 모은 소미에게 주는 트로피예요!',[523,659,784,1047,784,1047]]
+],seen=get('somi-castle',0),NX=DECO.map(d=>d[0]).filter(k=>k>n).sort((a,b)=>a-b)[0];
+$('deco').innerHTML=DECO.map(([k,f,t,c,,,u],i)=>k<=n?`<button class="dc${u?' up':''}${/light|fire/.test(f)?' li':''}${k>seen?' in':''}" data-i="${i}" style="${c}" aria-label="${t||'별 조명'}"><img src="${G+f}.webp" alt=""></button>`:'').join('');
+{const N=DECO.find(d=>d[0]===NX);$('next').innerHTML=N?`보물 ${NX-n}개 더 모으면 ${N[2]}!<i style="--p:${Math.round(n/NX*100)}%"></i>`:'성이 반짝반짝 완성됐어요!'}
 const say=t=>$('say').textContent=t;let turn=0;
-const HINT=()=>n===ROOM.length?['우아! 보물을 모두 모았어요!','소미는 진짜 보물 박사예요','성 안쪽에 새 방을 준비하고 있어요. 기대해요!']:Gem.ready()?['마을 하늘에 풍선이 지나가면 콕 눌러 봐요!','풍선에 매달린 선물 속에 보물이 있어요','까만 그림자는 어떤 보물일까요?','나는 성을 지키는 고양이예요. 야옹!']:['오늘은 보물을 다 찾았어요. 내일 또 만나요!','보물을 콕 누르면 이야기를 들려줘요','까만 그림자는 어떤 보물일까요?'];
+const TIPS=['샹들리에를 누르면 별밤이 돼요','커튼 뒤에 누가 숨어 있나 봐요. 콕 눌러 볼까요?'],HINT=()=>[...HINT0(),...TIPS.slice(0,document.querySelector('.peek').offsetWidth?2:1)],HINT0=()=>n===ROOM.length?['우아! 보물을 모두 모았어요!','소미는 진짜 보물 박사예요','성 안쪽에 새 방을 준비하고 있어요. 기대해요!']:Gem.ready()?['마을 하늘에 풍선이 지나가면 콕 눌러 봐요!','풍선에 매달린 선물 속에 보물이 있어요','까만 그림자는 어떤 보물일까요?','나는 성을 지키는 고양이예요. 야옹!']:['오늘은 보물을 다 찾았어요. 내일 또 만나요!','보물을 콕 누르면 이야기를 들려줘요','까만 그림자는 어떤 보물일까요?'];
 const TUNE={y_uke:[392,523,659,784],v_star:[1047,1319,1568],v_moon:[659,523,392],v_party:[523,523,587,523,698,659],y_wand:[784,988,1175,1568],v_rainbow:[523,587,659,698,784,880]};
+const play=(T,v=.1)=>T.forEach((f,i)=>note(f,i*.13,.5,v,'triangle')),hop=b=>{b.classList.remove('hop','in');b.offsetWidth;b.classList.add('hop')};
+$('deco').onclick=e=>{const b=e.target.closest('.dc');if(!b)return;const d=DECO[b.dataset.i];hop(b);play(d[5],d[5][0]>1500?.05:.09);say(d[4]);if(d[0]===15)confetti(40)};
+// 샹들리에: 끄면 별밤. 별은 처음 끌 때 만듦
+$('lamp').onclick=()=>{const on=document.body.classList.toggle('night');play(on?[784,659,523,392]:[523,659,784,1047],.08);if(on&&!$('dim').firstChild)$('dim').innerHTML=Array.from({length:22},(_,i)=>`<i style="left:${(i*37+7)%97}%;top:${(i*23+4)%62}%;animation-delay:${-i*.31}s;scale:${.7+i%4*.35}"></i>`).join('');say(on?'쉿, 별밤이에요. 보물이 스스로 빛나요!':'반짝! 샹들리에를 켰어요.')};
+// 커튼을 누르면 숨어 있던 친구가 빼꼼
+const PAL=[['v_hamster','햄스터'],['v_rabbit','토끼'],['v_chick','병아리'],['v_panda','판다'],['v_hambee','꿀벌 햄스터'],['v_dogparty','강아지']];let pi=R(6);
+document.querySelectorAll('.peek').forEach(b=>b.onclick=()=>{clearTimeout(b.t);if(b.classList.contains('out')){b.classList.remove('out');SND.tap();say('다시 꼭꼭 숨었어요!');b.t=setTimeout(()=>b.classList.remove('on'),600);return}const p=PAL[pi++%6];const im=b.querySelector('img');im.src=G+p[0]+'.webp';b.classList.add('on');b.offsetWidth;b.classList.add('out');play([784,1047,1319]);say(`찾았다! ${josa(p[1],'이','가')} 커튼 뒤에 숨어 있었어요.`);b.t=setTimeout(()=>{b.classList.remove('out');b.t=setTimeout(()=>b.classList.remove('on'),600)},4500)});
 $('cat').querySelector('button').onclick=e=>{SND.tap();const H=HINT();say(H[turn=++turn%H.length]);calm||e.currentTarget.animate([{transform:'none'},{transform:'translateY(-8%)'},{transform:'none'}],{duration:380})};
 $('shelf').onclick=e=>{const b=e.target.closest('.g');if(!b)return;const g=GEMS.find(x=>x[0]===b.dataset.g);b.classList.remove('hop');b.offsetWidth;b.classList.add('hop');
   if(!S.got[g[0]]){SND.hm();say(n===0||Gem.ready()?'아직 못 찾은 보물이에요. 하늘의 풍선을 잡아 봐요!':'아직 못 찾은 보물이에요. 내일 풍선에서 나올지도 몰라요!');return}
   b.classList.remove('new');const T=TUNE[g[0]];T?T.forEach((f,i)=>note(f,i*.15,.5,.1,'triangle')):SND.good();
   const[,m,d]=S.got[g[0]].split('-');card(`<img id="big" src="${G+g[0]}.webp" alt=""><h2>${g[1]}</h2><p>${g[2]}</p><p style="font-size:16px;color:#8d6f78">${m}월 ${d}일에 찾았어요</p><div class="row"><button class="b hot" data-k="x">닫기</button></div>`)};
 if(fresh.size){say(fresh.size>1?`새 보물이 ${fresh.size}개나 왔어요!`:'새 보물이 왔어요! 콕 눌러 봐요');setTimeout(()=>SND.good(),500);if(n===ROOM.length)setTimeout(()=>{SND.win();confetti(70);say('우아! 보물을 모두 모았어요!')},1100);Gem.seen()}else say(n?HINT()[0]:'어서 와요, 소미! 여기는 보물의 성이에요. 하늘의 풍선을 잡으면 보물이 와요!');
+// 새 장식이 생긴 날 한 번 알려 줌
+{const N=DECO.filter(d=>d[0]<=n&&d[0]>seen&&d[2]);if(N.length)setTimeout(()=>{put('somi-castle',n);SND.win();confetti(40);card(`<h2>성에 새 장식이 생겼어요!</h2><div id="got">${N.map(d=>`<img src="${G+d[1]}.webp" alt="">`).join('')}</div><p>${N.map(d=>d[2]).join(', ')}</p><p style="font-size:16px;color:#8d6f78">보물을 모으면 성이 점점 멋있어져요</p><div class="row"><button class="b hot" data-k="x">보러 가기</button></div>`)},fresh.size?1900:900)}
 </script></body></html>
