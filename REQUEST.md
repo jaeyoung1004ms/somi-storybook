@@ -384,12 +384,12 @@
 - [x] `paint-dragon.png` 꽃밭에서 자는 아기 용
 - [x] `paint-mushroom.png` 버섯 마을과 달팽이
 - [x] `paint-cupcake.png` 컵케이크를 만드는 여자아이
-- [ ] `paint-picnic.png` 벚나무 아래 도시락 소풍
-- [ ] `paint-aquarium.png` 수족관의 돌고래와 아이들
-- [ ] `paint-skating.png` 얼음판에서 스케이트 타는 아이들
-- [ ] `paint-hanok.png` 한옥 마당과 제기, 윷놀이, 복주머니
-- [ ] `paint-songpyeon.png` 보름달과 토끼, 송편과 감나무
-- [ ] `paint-library.png` 책이 가득한 도서관과 책 읽는 고양이
+- [x] `paint-picnic.png` 벚나무 아래 도시락 소풍
+- [x] `paint-aquarium.png` 수족관의 돌고래와 아이들
+- [x] `paint-skating.png` 얼음판에서 스케이트 타는 아이들
+- [x] `paint-hanok.png` 한옥 마당과 제기, 윷놀이, 복주머니
+- [x] `paint-songpyeon.png` 보름달과 토끼, 송편과 감나무
+- [x] `paint-library.png` 책이 가득한 도서관과 책 읽는 고양이
 - [x] `paint-robot.png` 장난감 방의 로봇과 블록 성
 - [x] `paint-peacock.png` 꼬리를 활짝 편 공작새와 꽃
 - [x] `paint-horse2.png` 초원을 달리는 조랑말 두 마리
