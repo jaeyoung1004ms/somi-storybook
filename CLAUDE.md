@@ -100,6 +100,7 @@ GitHub Pages로 배포되는 아이용 전자 동화책 PWA. 빌드 과정 없�
 - 파일: `index.html` 옷장, `room.js` 방 꾸미기, `rig.js` 팔, `mission.js` 도장판, `icons.js` 아이콘, `studio.js` 디자인 공방, `news.js` 선물·신상 알림, `battle.js` 배틀, `makeup.js`·`face.js` 메이크업, `made.js` 만든 옷과 소식 목록, `sw.js` 캐시, `img/`.
 - 이름 앞글자: d 한 벌 t 상의 s 하의 o 겉옷 f 신발 h 머리 r 앞머리 x 표정 g 안경 a 모자 p 머리 장식 e 귀걸이 n 목걸이 m 목도리 b 가방 j 날개 l 양말 y 드는 소품 w 시계·팔찌 q 스티커 u 가구. 이름과 localStorage 키는 바꾸지 말 것.
 - **그림 넣는 순서** ("옷장 그림 넣어 줘"): `python3 tools/closet_go.py inbox`(채팅으로 받은 그림은 `prep 파일 이름`) → 옷·신발은 `tools/closet_auto.py 그림 "d_이름:한글" ...`(저절로 재서 맞추고 `/tmp/auto.jpg` 한 장만 확인, 어긋난 것만 `;waist=` 등으로 고침. 긴소매·바지 한 벌은 처음부터 `closet_warp8.py` 표에) → 모자·소품 `closet_fit.py add`, 새 머리는 넣은 뒤 `closet_hairfit.py`, 표정 `closet_face.py`, 시계·팔찌 `closet_wrist.py`, 가구 `closet_intake.py`, 방 `closet_room.py`, 양말은 `closet_warp4.py`의 `sock` → `closet_go.py ship "설명"` → 보관함 그림이면 `closet_go.py done "설명" 넣은그림이름 ...`(이름을 안 적으면 보관함을 모두 비우니 주의).
+- **머리 칸은 종류별로 묶여 보임**(`index.html`의 `HGR`, 2026-12-26 소미 부탁). 새 머리를 넣으면 알맞은 줄에 이름을 더할 것. 있는 머리로 만든 똥머리 두 가지는 `tools/closet_hair6.py`.
 - **소미 부탁 확인**("소미 옷 부탁 확인해 줘"): `tools/closet_request.py` 맨 위 순서대로. 새 부탁이 있으면 그림을 보여 주고 '그대로'인지 '피클이 새로 그리기'인지 물은 뒤 만들어 `ship`.
 - 새 옷은 필요할 때 `SEASON`·`PUFF`/`OUT`·`BARE`·`COVER`/`UNDER`에 이름을 추가(뜻은 NOTES).
 - **토큰 아끼기**: 좌표를 눈으로 재는 확대 그림은 자동 맞춤이 틀렸을 때만. `preview`는 기본이 작은 그림, 자세히 볼 때만 `--big`. 여러 가지를 한 장에 모아 한 번만 보기. 시험·배포를 새로 짜지 말고 `ship`. `index.html`은 `META`가 길어서 `cut -c1-300`으로 볼 것. 같은 일을 두 번 넘게 손으로 하면 도구로 만들기.
