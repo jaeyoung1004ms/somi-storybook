@@ -135,10 +135,10 @@ canvas{display:block;width:100%;height:100%}#cv{touch-action:none}
 <div id="rdraw"><div id="rcats"></div><div id="rlist"></div><b id="rbin">여기에 놓으면 정리돼요</b></div></div>
 <div id="mcard" role="dialog" aria-modal="true" aria-label="미션 도장판" hidden><div></div></div>
 <div id="card" role="dialog" aria-modal="true" aria-label="사진" hidden><div><img alt="꾸민 인형 사진"><p role="status"></p><div class="row"><button id="again" data-ic="closet">다시 입기</button><button id="keepit" data-ic="dl">사진 저장</button><button id="shut" data-ic="shut">닫기</button></div></div></div>
-<script src="icons.js?v=58"></script>
-<script src="rig.js?v=58"></script>
-<script src="made.js?v=58"></script>
-<script src="face.js?v=58"></script>
+<script src="icons.js?v=59"></script>
+<script src="rig.js?v=59"></script>
+<script src="made.js?v=59"></script>
+<script src="face.js?v=59"></script>
 <script>
 // pictures redrawn under the same name get a number, so a tablet never mixes a stored old one with new code (written by closet_go.py ship)
 const IV={a_beret:2,a_ribbonhat:2,b_bearbag:2,b_brown:2,b_bunny:2,b_catbag:2,b_cloud:2,b_rainbowbag:2,b_starbag:2,b_strawberry:2,back:2,body:2,e_cherry:2,e_daisy:2,e_drop:2,e_drop_full:2,e_heart:2,e_pearl:2,e_rainbow:2,e_ribbon:2,e_star:2,f_heartboots:3,f_heartboots_b:3,f_heartboots_full:3,front2:5,h_bob:2,h_bob_full:2,h_bow:2,h_bow_full:2,h_bow_o:2,h_braid:2,h_braid_full:2,h_braid_o:2,h_buns:2,h_buns_full:2,h_chin:2,h_chin_full:2,h_curl:2,h_curl_full:2,h_half:2,h_half_full:2,h_highbraid:2,h_highbraid_full:2,h_highwave:2,h_highwave_full:2,h_long_full:2,h_loops:2,h_loops_full:2,h_low:2,h_low_full:2,h_low_o:2,h_pony:2,h_pony_full:2,h_princess:2,h_princess_full:2,h_ribbonbraid:2,h_ribbonbraid_full:2,h_ribbonbraid_o:2,h_side:2,h_side_full:2,h_side_o:2,h_sidebuns:2,h_sidebuns_full:2,h_topbun:2,h_topbun_full:2,h_twin:3,h_twin_full:2,h_verylong:2,h_verylong_full:2,h_wave:2,h_wave_full:2,r_blunt:2,r_blunt_t:5,r_braid:2,r_braid_t:5,r_curl:2,r_curl_t:5,r_mid:2,r_mid_t:5,r_short:2,r_short_t:5,r_swept:2,r_swept_t:5,r_up:2,r_up_t:5,r_wavy:2,r_wavy_t:5,s_cargo:2,s_checkshort:2,s_chino:2,s_flowerbib:2,s_goldshort:3,s_jean:2,s_longjean:2,s_overall:2,s_pants:2,s_starleg:2,s_track:2,s_widepink:2,t_greencardi:2,t_hoodie_pink:2,t_hoodie_purple:2,t_pinkcardi:2,t_vest:2,x_grin:2,x_happy:3,x_hearts:2,x_pout:3,x_pout_full:3,x_puff:2,x_shy:2,x_sleep:2,x_sleepy:3,x_smile:2,x_sparkle:2,x_teary:2,x_tongue:2,x_wink:3,x_wow:3,z_d_ballet:2,z_d_ballet_m:2,z_t_flowertee:2};
@@ -465,8 +465,17 @@ const LISTS=[UNDER,COVER,BARE,OPEN,PUFF,OUT,BIB,PANTS,WIDE,THICK,ODD,WARM,COATS,
 function adopt(k,b){for(const e of['','_b'])if(META.pos[b+e])META.pos[k+e]=META.pos[b+e];for(const T of[META.clip,META.arm,HOOD,LIP])if(T[b])T[k]=T[b];for(const L of LISTS)if(L.includes(b)&&!L.includes(k))L.push(k)}
 for(const k in MADE)adopt(k,MADE[k][0]);
 tabsUI();items();
-Promise.all([...Object.keys(META.pos),...Object.keys(BG).map(k=>'bg_'+k),...Object.keys(PUT),...Object.keys(RIG.PROP),...FACEUP.PIC].map(k=>new Promise(r=>{const i=new Image;i.onload=()=>{I[k]=i;r(1)};i.onerror=()=>r(0);i.src=url(k)}))).then(a=>{
-  say(a.every(Boolean)?'옷을 눌러서 입혀 보세요!':'그림 몇 개를 못 불러왔어요. 다시 열어 주세요.');
-  const ro=new ResizeObserver(()=>draw('jump'));ro.observe($('stage'));draw();if(tab==='al'||tab==='bg')items();if(!/go=(design|battle|makeup)/.test(location.search)){/* 저장본으로 열면 그림이 news.js보다 먼저 준비될 수 있음 */if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>NEWSBOX.check());else NEWSBOX.check()}if((st.d||st.t||st.s)&&!localStorage.getItem('somi-doll'))leaveDoll();window.picsReady=true;window.onPics?.()});
-</script><script src="room.js?v=58"></script>
-<script src="mission.js?v=58"></script><script src="news.js?v=58"></script><script src="studio.js?v=58"></script><script src="battle.js?v=58"></script><script src="makeup.js?v=58"></script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})</script></body></html>
+// ---- 그림 꺼내기: 지금 입은 옷에 필요한 것만 먼저 읽어 바로 보여 주고, 나머지는 노는 동안 조금씩 읽음(2026-12-26, 열 때마다 900장을 다 읽던 것을 고침) ----
+const PICS=[...new Set([...Object.keys(META.pos),...Object.keys(BG).map(k=>'bg_'+k),...Object.keys(PUT),...Object.keys(RIG.PROP),...FACEUP.PIC])],PARTS={},picRun={};for(const k of PICS)(PARTS[k.replace(/_[a-z]$/,'')]||=[]).push(k);let picBad=0;
+const getPic=k=>I[k]?Promise.resolve(1):picRun[k]||(picRun[k]=new Promise(r=>{const i=new Image;i.onload=()=>{I[k]=i;r(1)};i.onerror=()=>{picBad++;r(0)};i.src=url(k)}));
+// 옷차림 o를 그리는 데 필요한 그림. 새 옷 갈래를 만들면 tools/closet_need.py로 빠진 것이 없는지 확인할 것
+function needPics(o){const s=new Set(['body','skin','front','front2','back','s_pajama','t_pajama','h_low','h_long']),add=v=>{if(typeof v==='string'&&v)s.add(v);else if(Array.isArray(v))v.forEach(add)};for(const k of'dtsofhrgapenmbxyjlw')if(o[k])s.add(o[k]);for(const k of[o.h,HATHAIR[o.h],'h_low','h_long'])add(HAIR[k]);add(fringe(o));for(const e of o.q||[])s.add(e.n);s.add('bg_'+o.bg);
+  const L=[];for(const n of s)L.push(...(PARTS[n]||[]),...(PARTS[n.replace(/_[a-z]$/,'')]||[]));if(o.mk)L.push(...FACEUP.PIC);return[...new Set(L)]}
+// 아직 다 읽기 전에 누른 단추는 필요한 그림이 온 뒤에 눌린 것으로 함
+let replay=false;addEventListener('click',e=>{if(window.picsReady||replay)return;const b=e.target.closest?.('button'),d=b?.dataset;if(!b||b.id==='home'||b.id==='mute'||b.closest('#tabs')&&d.k!=='al')return;e.stopImmediatePropagation();e.preventDefault();const n=b.closest('#items')&&Object.values(d).filter(v=>PARTS[v]||HAIR[v]||N[v]);
+  const w=n&&n.length?Promise.all(needPics({...st,...Object.fromEntries(n.map(v=>[v[0],v]))}).map(getPic)):allPics,t=setTimeout(()=>say('잠깐만요, 옷을 꺼내고 있어요!'),350);w.then(()=>{clearTimeout(t);const c=b.isConnected?b:n&&n.length&&[...$('items').querySelectorAll('button')].find(x=>Object.values(x.dataset).includes(n[0]));if(c){replay=true;try{c.click()}finally{replay=false}}})},true);
+const picsAll=async()=>{const hurry=/go=/.test(location.search),L=PICS.filter(k=>!I[k]),n=hurry?80:24;for(let i=0;i<L.length;i+=n){await Promise.all(L.slice(i,i+n).map(getPic));if(!hurry)await new Promise(r=>setTimeout(r,30))}};
+const allPics=Promise.all(needPics(st).map(getPic)).then(()=>{say('옷을 눌러서 입혀 보세요!');const ro=new ResizeObserver(()=>draw('jump'));ro.observe($('stage'));draw();return picsAll()}).then(()=>{if(picBad)say('그림 몇 개를 못 불러왔어요. 다시 열어 주세요.');
+  if(tab==='al'||tab==='bg')items();if(!/go=(design|battle|makeup)/.test(location.search)){/* 저장본으로 열면 그림이 news.js보다 먼저 준비될 수 있음 */if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>NEWSBOX.check());else NEWSBOX.check()}if((st.d||st.t||st.s)&&!localStorage.getItem('somi-doll'))leaveDoll();window.picsReady=true;window.onPics?.()});
+</script><script src="room.js?v=59"></script>
+<script src="mission.js?v=59"></script><script src="news.js?v=59"></script><script src="studio.js?v=59"></script><script src="battle.js?v=59"></script><script src="makeup.js?v=59"></script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})</script></body></html>
