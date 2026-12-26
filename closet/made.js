@@ -4,6 +4,18 @@
 const MADE={
 };
 const NEWS=[
+['h_ballerina','new','2026-12-26'],
+['h_bigbun','new','2026-12-26'],
+['h_halfbun','new','2026-12-26'],
+['h_rosebun','new','2026-12-26'],
+['h_softbun','new','2026-12-26'],
+['h_strandbun','new','2026-12-26'],
+['h_wavebuns','new','2026-12-26'],
+['p_flowerring','new','2026-12-26'],
+['p_pearlring','new','2026-12-26'],
+['p_scrunchie','new','2026-12-26'],
+['p_starring','new','2026-12-26'],
+['h_nicebun','gift','2026-12-26'],
 ['h_midbun','gift','2026-12-26'],
 ['h_onebun','gift','2026-12-26'],
 ['f_heartwalker','new','2026-12-26'],
