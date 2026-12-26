@@ -218,6 +218,8 @@ def listing(add=None):
     open(p,'w').write('// 색칠 도안 목록 [이름, 제목]. tools/paint_pages.py가 적음\nconst PAGES=[\n'+''.join("['%s','%s'],\n"%(k,t.replace("'",'')) for k,t in old.items() if os.path.exists(f'paint/img/{k}.webp'))+'];\n')
 if __name__=='__main__':
     a=sys.argv[1:];T=[]
+    if a and a[0]=='kinds':
+        P=re.findall(r"^\['(\w+)'",open('paint/pages.js').read(),re.M);K=re.findall(r"^\['\w+','[^']*','([^']*)'\]",open('paint/kinds.js').read(),re.M);S=set(' '.join(K).split());print('종류 없는 도안',[p for p in P if p not in S],'없는 도안',[s for s in S if s not in P]);sys.exit()
     if a and a[0]=='again':
         for n in a[1:]:A=np.array(Image.open(f'paint/img/{n}.webp').convert('RGBA'))[...,3]/255.;z=seg(A);Image.fromarray(np.dstack([z%256,z//256,z*0]).astype(np.uint8)).save(f'paint/img/{n}_z.webp',lossless=True,method=6);print(n,z.max())
         sys.exit()
