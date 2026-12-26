@@ -1,7 +1,7 @@
 // 소미의 동화책 서비스 워커
 // 앱 화면·라이브러리를 저장해 두고, 한 번 읽은 책은 와이파이 없이도 열리게 합니다.
 // index.html 등 앱 파일을 고쳤다면 아래 버전 숫자를 올려 주세요 (v1 → v2).
-const VERSION = 'somi-v11';
+const VERSION = 'somi-v12';
 const SHELL_CACHE = VERSION + '-shell';
 const BOOK_CACHE = 'somi-books'; // 책 PDF·표지는 버전이 바뀌어도 유지
 
@@ -89,7 +89,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const path = url.pathname;
-  if (/\/(closet|play|paint|shop|write|clock|puzzle|castle|nail|house)\//.test(path)) return; // 옷장·놀이터·색칠·가게·작가의 방·시계탑은 서비스 워커가 따로 있음
+  if (/\/(closet|play|paint|shop|write|clock|puzzle|castle|nail|house|backup)\//.test(path)) return; // 옷장·놀이터·색칠·가게·작가의 방·시계탑은 서비스 워커가 따로 있음
 
   // 책 목록·앱 설정은 항상 최신으로 (새 책이 바로 보이도록)
   if (path.endsWith('/books.json') || path.endsWith('/manifest.json')) {
