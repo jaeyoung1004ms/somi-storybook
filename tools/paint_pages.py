@@ -230,7 +230,7 @@ if __name__=='__main__':
             print(n,'붙은 칸',bad or '없음')
         sys.exit()
     if a and a[0]=='add':
-        im=Image.open(a[3]).convert('L');f=min(W/im.width,H/im.height);im=im.resize((round(im.width*f),round(im.height*f)),Image.LANCZOS);c=Image.new('L',(W,H),255);c.paste(im,((W-im.width)//2,(H-im.height)//2));L=cv2.GaussianBlur(np.array(c).astype(np.float32),(0,0),.8);todo={a[1]:(np.clip((225-L)/120,0,1),)};add=(a[1],a[2])
+        im=Image.open(a[3]).convert('L');f=min(W/im.width,H/im.height);im=im.resize((round(im.width*f),round(im.height*f)),Image.LANCZOS);y0,x0=(H-im.height)//2,(W-im.width)//2;c=cv2.copyMakeBorder(np.array(im),y0,H-im.height-y0,x0,W-im.width-x0,cv2.BORDER_REPLICATE);L=cv2.GaussianBlur(np.array(c).astype(np.float32),(0,0),.8);todo={a[1]:(np.clip((225-L)/120,0,1),)};add=(a[1],a[2])
     else:
         N=a or list(SCENES);add=None
         todo={}
