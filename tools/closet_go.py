@@ -3,7 +3,7 @@
   python3 tools/closet_go.py inbox            보관함 받아 /tmp/up에 1024x1536으로 준비, 모아 보기 /tmp/up/all.jpg
   python3 tools/closet_go.py prep 파일 이름    채팅으로 받은 그림 한 장을 /tmp/up/이름.png로 준비
   python3 tools/closet_go.py ship "설명"       문법·화면 시험 -> 커밋 -> 올리기 -> 배포 확인
-  python3 tools/closet_go.py done "설명"       요청서 줄을 [x]로, inbox 비우고 pickle-closet에 올림(넣은 그림 이름만 골라서)"""
+  python3 tools/closet_go.py done "설명" [이름 ...]  요청서 줄을 [x]로, inbox에서 지우고 pickle-closet에 올림(이름을 적으면 그 그림만)"""
 import sys,os,re,glob,subprocess,time,threading,http.server,functools
 from PIL import Image
 def sh(c,ok=True,cwd=None):
@@ -24,9 +24,9 @@ def inbox():
     c=min(6,len(L));S=Image.new('RGB',(c*200,((len(L)-1)//c+1)*300),'white')
     for i,f in enumerate(L):n=os.path.basename(f)[:-4];im=prep(f,n);S.paste(im.resize((198,297)),(i%c*200,i//c*300));print(next((l for l in R.split('\n') if n+'.png' in l),n)[6:])
     S.save('/tmp/up/all.jpg',quality=80);print('/tmp/up/all.jpg')
-def done(msg='그림 넣음'):
+def done(msg='그림 넣음',*only):
     p=PC+'/REQUEST.md';R=open(p).read()
-    for f in glob.glob(PC+'/inbox/*.png'):R=R.replace('- [ ] `%s`'%os.path.basename(f),'- [x] `%s`'%os.path.basename(f));os.remove(f)
+    for f in [f for f in glob.glob(PC+'/inbox/*.png') if not only or os.path.basename(f)[:-4] in only]:R=R.replace('- [ ] `%s`'%os.path.basename(f),'- [x] `%s`'%os.path.basename(f));os.remove(f)
     open(p,'w').write(R);sh('git add -A && git commit -qm "%s" && git push -q origin HEAD:pickle-closet'%msg,cwd=PC);print('보관함 정리함. 남은 부탁:',len(re.findall(r'^- \[ \]',R,re.M)))
 def smoke():
     from playwright.sync_api import sync_playwright
