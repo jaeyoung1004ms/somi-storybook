@@ -7,7 +7,7 @@ const PAGES=[
 ['mandala','꽃 만다라'],
 ['butterfly','나비와 꽃밭'],
 ['princess','공주님 방'],
-['cats','고양이 네 마리'],
+['cats','고양이 다섯 마리'],
 ['dogs','강아지 친구들'],
 ['icecart','아이스크림 수레와 소미'],
 ['balloonride','열기구 여행'],
