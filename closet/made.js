@@ -4,6 +4,11 @@
 const MADE={
 };
 const NEWS=[
+['d_dobokyellow','new','2026-12-27'],
+['d_swimhawaii','new','2026-12-27'],
+['d_swimlilac','new','2026-12-27'],
+['d_swimmermaid','new','2026-12-27'],
+['d_swimrainbow','new','2026-12-27'],
 ['h_ballerina','new','2026-12-26'],
 ['h_bigbun','new','2026-12-26'],
 ['h_halfbun','new','2026-12-26'],
