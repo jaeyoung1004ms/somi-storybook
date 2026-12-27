@@ -1,6 +1,6 @@
-// 집 지어 살아남기 서비스 워커: 한 번 열면 와이파이 없이도 되게 저장. 화면과 목록은 인터넷 먼저, 그림은 저장본 먼저.
+// 블록 섬 서비스 워커: 한 번 열면 와이파이 없이도 되게 저장. 화면과 목록은 인터넷 먼저, 그림은 저장본 먼저.
 // 같은 이름의 그림을 바꾸면 VERSION을 올릴 것. 지울 때는 survive- 로 시작하는 것만 지움.
-const VERSION='survive-v1',FILES=["./index.html", "./game.js", "../lib/three.module.min.js", "../house/furni.js", "../play/kit.css", "../play/kit.js", "../closet/icons.js", "../closet/fonts/jua.woff2", "../closet/img/u_sandcastle.webp", "../closet/img/u_ducktube.webp", "../closet/img/u_duck.webp", "../closet/img/v_star.webp", "../closet/img/y_umbrella.webp"];
+const VERSION='survive-v2',FILES=["./index.html", "./game.js", "../lib/three.module.min.js", "../house/furni.js", "../play/kit.css", "../play/kit.js", "../closet/icons.js", "../closet/fonts/jua.woff2", "../closet/img/u_sandcastle.webp", "../closet/img/u_ducktube.webp", "../closet/img/u_duck.webp", "../closet/img/v_star.webp", "../closet/img/y_umbrella.webp"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('survive-')&&n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin)return;const first=q.mode==='navigate'||(/\.(js|json)$/.test(u.pathname)&&!u.pathname.endsWith("three.module.min.js"));

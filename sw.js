@@ -1,7 +1,7 @@
 // 소미의 동화책 서비스 워커
 // 앱 화면·라이브러리를 저장해 두고, 한 번 읽은 책은 와이파이 없이도 열리게 합니다.
 // index.html 등 앱 파일을 고쳤다면 아래 버전 숫자를 올려 주세요 (v1 → v2).
-const VERSION = 'somi-v14';
+const VERSION = 'somi-v15';
 const SHELL_CACHE = VERSION + '-shell';
 const BOOK_CACHE = 'somi-books'; // 책 PDF·표지는 버전이 바뀌어도 유지
 
