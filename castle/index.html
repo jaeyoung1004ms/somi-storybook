@@ -39,12 +39,15 @@
 @media(max-width:720px),(orientation:portrait){.ly{object-fit:cover;top:0;height:100%}.cur,.peek{display:none}#lamp{top:52px;height:14%;left:30%;width:40%}#main{height:auto;align-self:stretch;margin:0 auto}#hall #deco{position:absolute;left:0;right:0;bottom:calc(clamp(92px,15dvh,190px) + 16px);display:flex;justify-content:center;align-items:end;gap:2%}#hall .dc{position:static;width:auto!important;flex:0 1 auto}.dc img{height:9dvh;width:auto;max-width:100%;object-fit:contain}.dc.up{display:none}#box{align-self:start;max-height:min(100% - 10.5dvh,125vw)}}
 </style></head><body>
 <div id="hall"><img class="ly" src="img/hall.webp" alt=""><div id="deco"></div><button class="peek l" aria-label="왼쪽 커튼 들추기"><img alt=""></button><button class="peek r" aria-label="오른쪽 커튼 들추기"><img alt=""></button><img class="ly cur" src="img/cur_l.webp" alt=""><img class="ly cur" src="img/cur_r.webp" alt=""><button id="lamp" aria-label="샹들리에 켜고 끄기"></button><div id="dim" aria-hidden="true"></div></div>
-<div id="app"><div id="top"><button id="home"></button><h1>보물의 성</h1><span class="chip" id="purse"></span></div>
+<div id="app"><div id="top"><button id="home"></button><h1>보물의 성</h1><button class="b hot" id="tw" hidden></button><span class="chip" id="purse"></span></div>
 <div id="main"><div id="cat"><div id="say" role="status"></div><button aria-label="성지기 고양이"><img src="../closet/img/v_catwizard.webp" alt=""></button></div><div id="box"><h2>소미의 보물 진열장</h2><div id="next"></div><div id="shelf"></div></div></div></div>
-<script src="../closet/icons.js"></script><script src="../play/kit.js"></script><script src="../play/gems.js"></script>
+<script src="../closet/icons.js"></script><script src="../play/kit.js"></script><script src="../play/gems.js"></script><script src="../play/new.js"></script>
 <script>
 // 보물의 성: 마을 하늘의 풍선에서 받은 보물을 모아 보는 곳. 보물과 기록은 play/gems.js
-homeBtn();const S=Gem.read(),fresh=new Set(S.fresh),ROOM=GEMS.slice(0,15),n=ROOM.filter(g=>S.got[g[0]]).length;
+homeBtn();
+// 성에서 계산 탑으로 오르는 길: play/new.js의 여는 날부터 보임
+{const T=NEWPLAY.find(x=>x.k==='tower');let see=false;try{see=sessionStorage.getItem('somi-new')==='1'}catch(e){}$('tw').hidden=!(see||T.open&&Date.now()>=Date.parse(T.open+'T06:00:00+09:00'));$('tw').innerHTML=ic('st')+'계산 탑 오르기';$('tw').onclick=()=>{SND.tap();location.href='../tower/'}}
+const S=Gem.read(),fresh=new Set(S.fresh),ROOM=GEMS.slice(0,15),n=ROOM.filter(g=>S.got[g[0]]).length;
 $('purse').innerHTML=ic('st')+`보물 ${n} / ${ROOM.length}`;
 $('shelf').innerHTML=[0,1,2].map(r=>`<div class="sh">${ROOM.slice(r*5,r*5+5).map(([k,t])=>{const o=S.got[k];return`<button class="g${o?'':' no'}${fresh.has(k)?' new':''}" data-g="${k}" aria-label="${o?t:'아직 못 찾은 보물'}"><img src="${G+k}.webp" alt=""><span>${o?t:'?'}</span></button>`}).join('')}</div>`).join('');
 // 보물이 모이면 성에 생기는 장식 [보물 수, 그림, 이름, 자리(css), 말, 소리, 벽이나 천장에 있으면 'up']. 뒤로 갈수록 앞에 그려짐
