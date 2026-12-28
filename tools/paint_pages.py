@@ -271,7 +271,84 @@ def s_skytree(p):
     x,y=960,890;box(p,x-190,y-110,x+170,y-20);[box(p,x-172+i*68,y-92,x-172+i*68+50,y-42,4) for i in range(5)];p.ink([(x-225,y-110),(x-190,y-142),(x+170,y-142),(x+205,y-110)],True,5,True)
     p.ink([(x-300,y-34),(x-215,y-20),(x+215,y-20),(x+300,y-44),(x+240,y+52),(x-230,y+52)],True,6,True);p.ink([(x-272,y+12),(x+264,y+12)],False,4)
     p.hill([(0,850),(420,862),(600,960),(700,1020),(1400,1030)]);p.put(somi('winter'),640,390,972);p.put(pic('v_catberry'),330,130,975)
-SCENES=dict(kaminari=('아사쿠사 커다란 등불 문',s_kaminari),sensoji=('센소지 절과 오층탑',s_sensoji),asakusa=('아사쿠사 간식 거리',s_asakusa),skytree=('도쿄 스카이트리와 유람선',s_skytree),bunny=('토끼 소풍',s_bunny),party=('생일 파티',s_party),wizard=('마법사 고양이',s_wizard),xmas=('크리스마스',s_xmas),sweets=('달콤한 디저트',s_sweets),somi=('소미 인형의 밤',s_somi),rain=('비 오는 날',s_rain),teddy=('곰 인형의 방',s_teddy),rainbow=('무지개 언덕',s_rainbow),house=('예쁜 집',s_house),bee=('꿀벌 햄스터',s_bee),beach=('바닷가',s_beach),igloo=('눈 나라 이글루',s_igloo),horse=('놀이터 말',s_horse),garden=('꽃 정원',s_garden),camp=('별밤 캠핑',s_camp),hanbok=('설날 한복 소미',s_hanbok),birthday=('소미의 생일',s_birthday),spring=('봄 소풍 소미',s_spring),summer=('바닷가 소미',s_summer),autumn=('가을 소미',s_autumn),winter=('눈사람과 소미',s_winter),night=('잘 자요, 소미',s_night),music=('동물 음악회',s_music),cafe=('고양이 카페',s_cafe),dress=('드레스 가게',s_dress),school=('강아지의 교실',s_school),bath=('보글보글 목욕',s_bath),tokyo=('도쿄 여행 소미',s_tokyo),name=('소미 이름 꾸미기',s_name),idol=('무대 위의 소미',s_idol),mandala=('꽃 만다라',s_mandala),butterfly=('나비와 꽃밭',s_butterfly),princess=('공주님 방',s_princess),cats=('고양이 다섯 마리',s_cats),dogs=('강아지 친구들',s_dogs),icecart=('아이스크림 수레와 소미',s_icecart),balloonride=('열기구 여행',s_balloonride),santa=('산타 소미',s_santa),snowman=('눈꽃 만다라',s_snowman),bike=('자전거와 소미',s_bike),stars=('별 보는 밤',s_stars),swing=('장미 문과 토끼',s_swing),donut=('커다란 도넛',s_donut),bakery=('햄스터 빵집',s_bakery),kitchen=('토끼네 주방',s_kitchen),playground=('신나는 놀이터',s_playground),fish=('어항 속 물고기',s_fish),submarine=('강아지 선장의 바다 모험',s_submarine))
+# 2026-12-28 도쿄에서 본 간식 도안 셋(사용자 사진을 보고 새로 그림. 가게 이름과 캐릭터는 넣지 않음)
+def turn(P,x,y,a=0):c,s=np.cos(a),np.sin(a);P=np.array(P,float);return np.c_[x+P[:,0]*c-P[:,1]*s,y+P[:,0]*s+P[:,1]*c]
+def soft(P,n=3):
+    """꺾인 점 목록을 둥글게"""
+    P=np.array(P,float)
+    for _ in range(n):Q=np.roll(P,-1,0);P=np.stack([P*.75+Q*.25,P*.25+Q*.75],1).reshape(-1,2)
+    return P
+def berry(p,x,y,r,a=0,cut=False,leaf=True):
+    """딸기. a=0이면 뾰족한 쪽이 아래. cut은 반으로 자른 것"""
+    t=np.linspace(0,2*np.pi,40);f=lambda k:np.c_[r*k*.86*np.sin(t)*(1+.34*np.cos(t)),-r*k*1.06*np.cos(t)];p.ink(turn(f(1),x,y,a),True,5,True)
+    if cut:p.ink(turn(f(.62),x,y,a),True,4);p.ink(turn([(0,-r*.32),(0,r*.3)],x,y,a),False,4)
+    else:[p.ink(turn([(q*r,w*r),(q*r,w*r+r*.07)],x,y,a),False,6) for q,w in((-.45,-.35),(0,-.3),(.45,-.35),(-.25,.05),(.25,.05),(0,.42))]
+    if leaf and not cut:p.ink(turn([(r*q*(.62 if i%2 else .2),-r*(1.02+w)) for i,(q,w) in enumerate(((0,.42),(-.35,.2),(-3.2,.02),(-.6,-.12),(-1.2,-.42),(0,-.12),(1.2,-.42),(.6,-.12),(3.2,.02),(.35,.2)))],x,y,a),True,4,True)
+def cream(p,x,y,r):p.arc(x,y,r,r*.46,fill=True);p.arc(x,y-r*.44,r*.72,r*.4,fill=True);p.drop(x,y-r*.86,r*.4)
+def cherry(p,x,y,r):p.arc(x,y,r,r,fill=True);p.ink([(x+r*2.1*q*q-r*.1,y-r*.7-r*2.2*q) for q in np.linspace(0,1,14)],False,5);p.arc(x-r*.35,y-r*.3,r*.2,r*.14,180,300,w=4)
+def face(p,x,y,r):[(p.arc(x+k*r,y,q*r*.11,q*r*.15,w=max(4,int(r*.07)))) for k in(-.5,.5) for q in(1,.55,.15)];p.arc(x,y+r*.12,r*.2,r*.17,15,165,w=5 if r>80 else 4);[p.arc(x+k*r,y+r*.34,r*.17,r*.11,w=4 if r>80 else 3) for k in(-.85,.85)]
+def s_kidslunch(p):
+    p.ink([(-10,90),(W+10,90)],False,5);[p.ink([(x,90),(x+45,165),(x+90,90)],True,4,True) for x in range(25,1400,140)];p.put(somi('birthday'),690,215,885);p.put(pic('v_chick'),330,1250,640)
+    p.ink([(-10,610),(W+10,610),(W+10,H+10),(-10,H+10)],True,5,True);p.ink([(-10,960),(W+10,960)],False,5)
+    # 음식(뒤에서 앞으로)
+    p.ink(soft([(560+72*i,(330 if i%2 else 395)) for i in range(6)]+[(960,520),(960,660),(520,660),(510,480)],2),True,5,True);[p.ink([(620+130*i,440),(640+130*i,560)],False,4) for i in range(3)]
+    for a,x,y in((-.25,585,470),(.02,668,450)):p.ink(turn(soft([(-34,-120),(34,-120),(34,130),(-34,130)],3),x,y,a),True,5,True);[p.ink(turn([(-16,q),(16,q-14)],x,y,a),False,4) for q in(-70,-30,10)]
+    p.ink([(985,520),(985,205)],False,7);p.ink([(985,205),(1130,225),(1130,320),(985,305)],True,5,True);p.heart(1057,262,30)
+    # 새우튀김
+    x,y,a=815,470,.3;[p.ink(turn([(26*np.sin(q),-60+62*np.cos(q)) for q in np.linspace(0,2*np.pi,30)],*turn([(0,-128)],x,y,a)[0],a+k),True,5,True) for k in(-.5,.5)];t=np.linspace(0,2*np.pi,150);p.ink(turn(np.c_[(50+4*np.sin(19*t))*np.cos(t),(150+5*np.sin(19*t))*np.sin(t)],x,y,a),True,5,True);[p.ink(turn([(q,w),(q+13,w+9)],x,y,a),False,4) for q,w in((-20,-85),(12,-50),(-24,-15),(10,20),(-16,60))]
+    # 밥
+    p.ink([(890,660),(895,470)]+[(985+90*np.cos(q),470+82*np.sin(q)) for q in np.linspace(np.pi,2*np.pi,24)]+[(1080,660)],True,5,True);[p.ink([(q,w),(q+12,w+e)],False,5) for q,w,e in((915,500,8),(950,540,-8),(1010,510,8),(1045,545,-8),(925,580,-8),(985,590,8),(1045,600,8))];[p.arc(q,w,17,17,fill=True) for q,w in((965,430),(1003,430),(984,460))]
+    # 햄버그
+    p.arc(690,620,150,112,fill=True);p.ink(soft([(560,575),(600,520),(690,502),(790,522),(822,580),(795,625),(760,592),(730,632),(690,595),(645,630),(605,598)],3),True,5,True)
+    # 자동차 도시락
+    p.ink(soft([(430,640),(430,850),(1190,850),(1200,730),(1150,690),(1110,640)],2),True,6,True);p.ink([(452,684),(1115,684)],False,5);p.ink([(1098,684),(1098,850)],False,4);p.star(790,765,44);[p.heart(790+d,765,22) for d in(-110,110)]
+    p.arc(1150,752,24,28,fill=True);box(p,1130,808,1222,846);box(p,410,808,500,846);[(p.arc(x,860,78,78,fill=True,w=6),p.arc(x,860,40,40),p.arc(x,860,13,13)) for x in(585,1000)]
+    # 푸딩과 주스
+    p.arc(180,945,165,30,fill=True);p.ink([(85,930),(118,790),(242,790),(275,930)]+[(180+95*np.cos(q),930+18*np.sin(q)) for q in np.linspace(0,np.pi,20)],True,5,True);p.ink([(110,822)]+[(118,790),(242,790),(250,822)]+[(250-140*q,824+20*abs(np.sin(q*3*np.pi))) for q in np.linspace(0,1,40)],True,5,True);p.arc(180,790,62,15,fill=True);cream(p,180,776,38);cherry(p,180,722,18)
+    p.arc(1300,850,52,46,-90,90,w=5);p.arc(1300,850,30,25,-90,90,w=5);p.ink([(1215,780),(1230,945)]+[(1265+40*np.cos(q),945+10*np.sin(q)) for q in np.linspace(np.pi,0,14)]+[(1315,780)],True,5,True);p.arc(1265,780,50,16,fill=True);p.flower(1268,872,26)
+def crepe(p,x,k):
+    """크레이프. k: 0 딸기와 치즈케이크, 1 바나나와 초코, 2 키위와 망고. 뒤 → 과일 → 크림 → 앞 순서"""
+    p.ink(soft([(x-195,350),(x-215,235),(x-150,165),(x-60,178),(x,140),(x+70,175),(x+155,160),(x+218,240),(x+195,350),(x,600)],3),True,5,True)
+    def banana(a,y,b):t=np.linspace(0,2*np.pi,30);p.ink(turn(np.c_[44*np.cos(t),56*np.sin(t)],x+a,y,b),True,5,True);[p.ink(turn([(0,0),(15*np.cos(q),17*np.sin(q))],x+a,y,b),False,4) for q in(.5,2.6,4.7)]
+    def kiwi(a,y):p.arc(x+a,y,54,54,fill=True);p.arc(x+a,y,18,17);[p.ink([(x+a+28*np.cos(q),y+28*np.sin(q)),(x+a+36*np.cos(q),y+36*np.sin(q))],False,5) for q in np.linspace(0,2*np.pi,11)[:-1]]
+    def mango(a,y):X=x+a;box(p,X-36,y-20,X+20,y+36);p.ink([(X-36,y-20),(X-16,y-42),(X+40,y-42),(X+20,y-20)],True,5,True);p.ink([(X+40,y-42),(X+40,y+14),(X+20,y+36),(X+20,y-20)],True,5,True)
+    if k==0:p.ink([(x+30,150),(x+165,140),(x+185,172),(x+125,360),(x+95,360)],True,5,True);p.ink([(x+30,150),(x+48,182),(x+185,172)],False,5);p.ink([(x+48,182),(x+108,360)],False,5);berry(p,x-60,190,56,2.95,True);berry(p,x-140,250,54,2.7,True)
+    if k==1:banana(-60,185,-.15);banana(70,185,.2);banana(-142,250,-.35);banana(148,250,.35)
+    if k==2:kiwi(-125,235);kiwi(125,235);berry(p,x-40,180,52,3.0,True);mango(50,180)
+    p.arc(x,275,82,80,fill=True);p.ink([(x-81*np.cos(t),272-78*np.sin(t)) for t in np.linspace(0,np.pi,30)]+[(x+81-162*u,272+26*abs(np.sin(u*np.pi*3))) for u in np.linspace(0,1,50)],True,5,True);p.heart(x,242,18)
+    [p.arc(x+a,352+18*(1-abs(a)/170),35,33,fill=True) for a in(-165,165,-112,112,-58,58,0)]
+    if k==0:berry(p,x-95,345,42,.2);berry(p,x+95,345,42,-.2)
+    if k==1:banana(-90,350,1.2);banana(90,350,-1.2)
+    if k==2:berry(p,x-95,345,42,.2);mango(92,350)
+    f=lambda y:204-(y-360)*.36;C=[(x-204+408*q,360+52*np.sin(q*np.pi)) for q in np.linspace(0,1,30)];p.ink(C+[(x+f(840),840),(x-f(840),840)],True,5,True);p.ink([(x-f(385)+(f(385)+f(610)*.86)*q,376+234*q**1.35) for q in np.linspace(0,1,20)],False,5)
+    y=610;Z=[(x-f(y)-8+(2*f(y)+16)*i/10,y+(0 if i%2 else 24)) for i in range(11)];p.ink(Z+[(x+f(850)+6,850),(x-f(850)-6,850)],True,5,True);[p.heart(x+a,b,17) for a,b in((-42,680),(42,680),(0,735))]
+def s_crepe(p):
+    box(p,-10,0,W+10,70);[p.ink([(i*140,70)]+[(i*140+70-70*np.cos(t),70+44*np.sin(t)) for t in np.linspace(0,np.pi,14)]+[(i*140+140,70)],True,5,True) for i in range(10)]
+    box(p,-10,560,W+10,600);[crepe(p,x,k) for k,x in enumerate((230,700,1170))]
+    p.ink([(-10,770),(W+10,770),(W+10,H+10),(-10,H+10)],True,5,True);p.ink([(-10,800),(W+10,800)],False,5)
+    for k,x in enumerate((230,700,1170)):
+        box(p,x-105,820,x+105,960);
+        if k==0:berry(p,x,897,42)
+        if k==1:p.ink(soft([(x-72,858),(x-50,905),(x,925),(x+50,905),(x+72,858),(x+82,868),(x+62,925),(x,953),(x-62,925),(x-82,868)],2),True,5,True)
+        if k==2:p.arc(x,890,54,50,fill=True);p.arc(x,890,19,17);[p.ink([(x+30*np.cos(q),890+28*np.sin(q)),(x+37*np.cos(q),890+34*np.sin(q))],False,5) for q in np.linspace(0,2*np.pi,11)[:-1]]
+    p.put(pic('v_hamster'),270,465,980);p.put(pic('v_rabbit'),290,935,980)
+def mochi(p,x,y,r):
+    """딸기가 올라간 크림 모찌. y는 바닥. 벌어진 위쪽에 크림, 그 위에 딸기"""
+    p.ink(soft([(x-r*.7,y),(x-r*1.12,y-r*.35),(x-r*1.02,y-r*.95),(x-r*.5,y-r*1.3),(x+r*.5,y-r*1.3),(x+r*1.02,y-r*.95),(x+r*1.12,y-r*.35),(x+r*.7,y)],3),True,6,True)
+    berry(p,x,y-r*1.72,r*.62,np.pi,leaf=False)
+    [p.arc(x+r*k,y-r*(1.2-.1*abs(k)),r*.2,r*.19,fill=True) for k in(-.6,.6,-.36,.36,-.12,.12)]
+    face(p,x,y-r*.62,r*.62)
+def s_mochi(p):
+    p.ink([(-10,34),(W+10,34)],False,9);[(p.ink([(i*200+4,40),(i*200+196,40),(i*200+192,210),(i*200+8,210)],True,5,True),berry(p,i*200+100,128,38) if i%2 else p.flower(i*200+100,125,40)) for i in range(7)]
+    p.put(somi('spring'),720,215,1010);p.put(pic('v_catberry'),520,1190,800)
+    p.ink([(-10,730),(W+10,730),(W+10,H+10),(-10,H+10)],True,5,True);p.ink([(-10,975),(W+10,975)],False,5)
+    # 가운데 큰 모찌와 받침
+    box(p,560,730,850,785);p.ink([(440,672),(970,672),(940,735),(470,735)],True,5,True);mochi(p,705,676,205)
+    p.arc(330,935,170,32,fill=True);mochi(p,330,930,92);p.arc(1080,935,170,32,fill=True);mochi(p,1080,930,92)
+    # 찻잔과 딸기
+    p.ink([(630,855),(648,950)]+[(705+57*np.cos(q),950+12*np.sin(q)) for q in np.linspace(np.pi,0,16)]+[(780,855)],True,5,True);p.arc(705,855,75,19,fill=True);p.arc(705,857,58,11);p.heart(705,912,18)
+    berry(p,85,890,50,.3);berry(p,1325,890,50,-.3)
+SCENES=dict(kidslunch=('꼬마 자동차 런치',s_kidslunch),crepe=('알록달록 크레이프 가게',s_crepe),mochi=('딸기 크림 모찌',s_mochi),kaminari=('아사쿠사 커다란 등불 문',s_kaminari),sensoji=('센소지 절과 오층탑',s_sensoji),asakusa=('아사쿠사 간식 거리',s_asakusa),skytree=('도쿄 스카이트리와 유람선',s_skytree),bunny=('토끼 소풍',s_bunny),party=('생일 파티',s_party),wizard=('마법사 고양이',s_wizard),xmas=('크리스마스',s_xmas),sweets=('달콤한 디저트',s_sweets),somi=('소미 인형의 밤',s_somi),rain=('비 오는 날',s_rain),teddy=('곰 인형의 방',s_teddy),rainbow=('무지개 언덕',s_rainbow),house=('예쁜 집',s_house),bee=('꿀벌 햄스터',s_bee),beach=('바닷가',s_beach),igloo=('눈 나라 이글루',s_igloo),horse=('놀이터 말',s_horse),garden=('꽃 정원',s_garden),camp=('별밤 캠핑',s_camp),hanbok=('설날 한복 소미',s_hanbok),birthday=('소미의 생일',s_birthday),spring=('봄 소풍 소미',s_spring),summer=('바닷가 소미',s_summer),autumn=('가을 소미',s_autumn),winter=('눈사람과 소미',s_winter),night=('잘 자요, 소미',s_night),music=('동물 음악회',s_music),cafe=('고양이 카페',s_cafe),dress=('드레스 가게',s_dress),school=('강아지의 교실',s_school),bath=('보글보글 목욕',s_bath),tokyo=('도쿄 여행 소미',s_tokyo),name=('소미 이름 꾸미기',s_name),idol=('무대 위의 소미',s_idol),mandala=('꽃 만다라',s_mandala),butterfly=('나비와 꽃밭',s_butterfly),princess=('공주님 방',s_princess),cats=('고양이 다섯 마리',s_cats),dogs=('강아지 친구들',s_dogs),icecart=('아이스크림 수레와 소미',s_icecart),balloonride=('열기구 여행',s_balloonride),santa=('산타 소미',s_santa),snowman=('눈꽃 만다라',s_snowman),bike=('자전거와 소미',s_bike),stars=('별 보는 밤',s_stars),swing=('장미 문과 토끼',s_swing),donut=('커다란 도넛',s_donut),bakery=('햄스터 빵집',s_bakery),kitchen=('토끼네 주방',s_kitchen),playground=('신나는 놀이터',s_playground),fish=('어항 속 물고기',s_fish),submarine=('강아지 선장의 바다 모험',s_submarine))
 def save(n,A,O=None,C=None,J=()):
     z=seg(A,O,C)
     for x0,y0,x1,y1 in J:z[y0:y1,x0:x1]=z[y0,x0]  # 글자 속 빈틈을 바탕과 한 칸으로
