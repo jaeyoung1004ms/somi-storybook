@@ -70,7 +70,7 @@ def seg(A,O=None,C=None,r=3.4,wide=7,small=80):
     u,z=np.unique(z,return_inverse=True);return z.reshape(A.shape)+1
 SAME=16  # 이보다 색이 비슷하면(Lab 거리) 선이 끊긴 이웃을 한 칸으로
 class Page:
-    def __init__(s):s.A=np.zeros((H,W),np.float32);s.O=np.zeros((H,W),np.int32);s.C=np.zeros((H,W,3),np.uint8)
+    def __init__(s):s.A=np.zeros((H,W),np.float32);s.O=np.zeros((H,W),np.int32);s.C=np.zeros((H,W,3),np.uint8);s.J=[]
     def ink(s,pts,close=False,w=5,fill=False):
         """선(점 목록). fill이면 뒤의 선을 가림"""
         P=[(np.array(pts)*16).round().astype(np.int32)];
@@ -208,9 +208,74 @@ def s_submarine(p):
     x,y=1110,760;[p.ink([(x+k*34-20,y+20),(x+k*52-28,y+100),(x+k*78-20,y+150),(x+k*80+24,y+150),(x+k*56+26,y+90),(x+k*34+20,y+20)],True,5,True) for k in(-2.4,2.4,-1.2,1.2,0)];p.arc(x,y-60,128,118,fill=True);[p.arc(x+a,y-50,13,16,w=12) for a in(-44,44)];p.arc(x,y-24,22,16,10,170);[p.arc(x+a,y-20,19,12) for a in(-80,80)];p.star(x,y-128,30)
     for x,y,q in((160,200,46),(330,320,34),(720,140,40)):p.ink([(x+q*1.1,y),(x+q*2,y-q*.7),(x+q*2,y+q*.7)],True,4,True);p.arc(x,y,q*1.35,q*.8,fill=True,w=4);p.arc(x-q*.7,y-q*.15,4,5,w=8);p.arc(x+q*.1,y,q*.45,q*.7,-80,80,w=4)
     p.put(pic('u_treasure'),230,330,975);p.star(620,935,46);p.star(820,900,32);[p.arc(x,y,r,r,fill=True,w=4) for x,y,r in((420,90,24),(480,170,15),(900,470,20),(960,520,13),(250,440,16),(1280,440,22),(1330,520,14),(60,360,18))]
-SCENES=dict(bunny=('토끼 소풍',s_bunny),party=('생일 파티',s_party),wizard=('마법사 고양이',s_wizard),xmas=('크리스마스',s_xmas),sweets=('달콤한 디저트',s_sweets),somi=('소미 인형의 밤',s_somi),rain=('비 오는 날',s_rain),teddy=('곰 인형의 방',s_teddy),rainbow=('무지개 언덕',s_rainbow),house=('예쁜 집',s_house),bee=('꿀벌 햄스터',s_bee),beach=('바닷가',s_beach),igloo=('눈 나라 이글루',s_igloo),horse=('놀이터 말',s_horse),garden=('꽃 정원',s_garden),camp=('별밤 캠핑',s_camp),hanbok=('설날 한복 소미',s_hanbok),birthday=('소미의 생일',s_birthday),spring=('봄 소풍 소미',s_spring),summer=('바닷가 소미',s_summer),autumn=('가을 소미',s_autumn),winter=('눈사람과 소미',s_winter),night=('잘 자요, 소미',s_night),music=('동물 음악회',s_music),cafe=('고양이 카페',s_cafe),dress=('드레스 가게',s_dress),school=('강아지의 교실',s_school),bath=('보글보글 목욕',s_bath),tokyo=('도쿄 여행 소미',s_tokyo),name=('소미 이름 꾸미기',s_name),idol=('무대 위의 소미',s_idol),mandala=('꽃 만다라',s_mandala),butterfly=('나비와 꽃밭',s_butterfly),princess=('공주님 방',s_princess),cats=('고양이 다섯 마리',s_cats),dogs=('강아지 친구들',s_dogs),icecart=('아이스크림 수레와 소미',s_icecart),balloonride=('열기구 여행',s_balloonride),santa=('산타 소미',s_santa),snowman=('눈꽃 만다라',s_snowman),bike=('자전거와 소미',s_bike),stars=('별 보는 밤',s_stars),swing=('장미 문과 토끼',s_swing),donut=('커다란 도넛',s_donut),bakery=('햄스터 빵집',s_bakery),kitchen=('토끼네 주방',s_kitchen),playground=('신나는 놀이터',s_playground),fish=('어항 속 물고기',s_fish),submarine=('강아지 선장의 바다 모험',s_submarine))
-def save(n,A,O=None,C=None):
-    z=seg(A,O,C);os.makedirs('paint/img',exist_ok=True);o=np.dstack([np.full((H,W,3),INK),A*255]).astype(np.uint8);Image.fromarray(o).save(f'paint/img/{n}.webp',quality=80,method=6,alpha_quality=80);Image.fromarray(np.dstack([z%256,z//256,z*0]).astype(np.uint8)).save(f'paint/img/{n}_z.webp',lossless=True,method=6);return z
+# 2026-12-28 도쿄 여행 도안 넷. 건물은 그림 없이 선으로 그림
+def box(p,x0,y0,x1,y1,w=5):p.ink([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],True,w,True)
+def roof(p,cx,y,a,b,h,n=10,lift=.22,band=16):
+    """일본식 기와지붕. 꼭대기 너비 a, 처마 너비 b(모두 반쪽), 높이 h, 기와 줄 n"""
+    f=lambda u,v:(cx+u*(a+(b-a)*v**1.7),y+h*v-lift*h*abs(u)**4*v**3);U=np.linspace(-1,1,50);V=np.linspace(0,1,20);e=[f(u,1) for u in U]
+    p.ink(e+[(q,r+band) for q,r in e[::-1]],True,5,True);p.ink([f(-1,v) for v in V]+e+[f(1,v) for v in V[::-1]],True,5,True)
+    [p.ink([f(-1+2*i/n,v) for v in V],False,4) for i in range(1,n)]
+def lantern(p,x,y,r):
+    """매달린 종이 등불. y는 위쪽 테"""
+    p.ink([(x,y-r*.5),(x,y)],False,4);p.arc(x,y+r*1.25,r,r*1.15,fill=True);[p.arc(x,y+r*1.25,r*k,r*1.15,-90,90,w=4) for k in(-.45,.45)];box(p,x-r*.5,y,x+r*.5,y+r*.3,4);box(p,x-r*.5,y+r*2.2,x+r*.5,y+r*2.5,4)
+def smoke(p,x,y,k):t=np.linspace(0,1,30);g=lambda q:x+k*13*np.sin(q*8);p.ink([(g(q)-17*np.sqrt(1-q),y-q*190) for q in t]+[(g(q)+17*np.sqrt(1-q),y-q*190) for q in t[::-1]],True,4,True)
+def dango(p,x,y,r,a=0):
+    c,s=np.sin(a),np.cos(a);q=lambda d:(x+c*d,y-s*d);w=np.array([s,c])*5;A,B=np.array(q(-r*2.6)),np.array(q(r*5.2));p.ink([A-w,A+w,B+w,B-w],True,4,True);[p.arc(*q(d*r*1.85),r,r,fill=True) for d in(0,1,2)]
+def fishcake(p,x,y,r):
+    """붕어빵"""
+    p.ink([(x+r*.8,y),(x+r*1.6,y-r*.62),(x+r*1.45,y),(x+r*1.6,y+r*.62)],True,5,True);p.arc(x,y,r,r*.62,fill=True);p.arc(x-r*.95,y,r*.55,r*.62,-52,52,w=4);p.arc(x-r*.62,y-r*.14,r*.05,r*.05,w=8);[p.arc(x+r*k,y,r*.2,r*.24,-80,80,w=4) for k in(.0,.32)];p.ink([(x-r*.1,y-r*.61),(x+r*.12,y-r*.9),(x+r*.42,y-r*.57)],False,5)
+def s_kaminari(p):
+    from PIL import ImageFont,ImageDraw
+    p.cloud(110,110,56);p.cloud(1300,130,56);p.hill([(0,700),(1400,700)])
+    for x0,x1 in((285,435),(965,1115)):
+        box(p,x0,360,x1,850);[p.ink([(x0+(x1-x0)*k/3,360),(x0+(x1-x0)*k/3,640)],False,4) for k in(1,2)];p.ink([(x0,640),(x1,640)]);p.ink([(x0,745),(x1,745)])
+    for x in(265,455,945,1135):box(p,x-34,330,x+34,840);box(p,x-46,820,x+46,868)
+    box(p,170,300,1230,362);box(p,205,250,1195,300);[box(p,x-22,250,x+22,300,4) for x in range(265,1200,145)];roof(p,700,62,400,610,185,16);box(p,275,36,1125,68)
+    p.hill([(0,866),(1400,866)]);[p.ink([(700+(x-700)*.8,866),(700+(x-700)*1.1,H+10)],False,4) for x in(-150,130,420,980,1270,1550)]
+    p.ink([(690,362),(690,392)],False,5);p.ink([(710,362),(710,392)],False,5);x,y=700,580;p.arc(x,y,190,186,fill=True,w=6)
+    for k in(-120,120):q=190*np.sqrt(1-(k/186)**2);p.ink([(x+q*np.cos(a),y+k+14*np.sin(a)) for a in np.linspace(0,np.pi,30)],False,4)
+    box(p,592,388,808,430);box(p,592,732,808,776);[p.heart(700+d,754,13) for d in(-66,0,66)]
+    m=Image.new('L',(W,H),0);d=ImageDraw.Draw(m);f=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc',108);[d.text((700,q),c,font=f,fill=255,anchor='mm') for c,q in(('雷',535),('門',645))];p.A=np.maximum(p.A,np.array(m)/255.);p.J=[(620,482,780,698)]
+    p.put(somi('winter'),580,290,972);p.put(pic('v_dogscarf'),370,1080,975)
+def s_sensoji(p):
+    p.sun(90,110,50);p.cloud(400,130,74);p.cloud(790,90,54);p.hill([(0,720),(700,690),(1400,720)]);p.tree(1345,810,360)
+    x=1100;p.ink([(x-8,175),(x-5,30),(x+5,30),(x+8,175)],True,4,True);[p.arc(x,y,r,9,fill=True,w=4) for y,r in((150,34),(122,29),(94,24),(66,19))];p.arc(x,30,13,13,fill=True,w=4);box(p,x-170,800,x+170,850)
+    for i in range(4,-1,-1):
+        y=172+i*128;b=138+i*15;c=74+i*9;box(p,x-c,y+66,x+c,y+134);[p.ink([(x+c*k,y+66),(x+c*k,y+134)],False,4) for k in(-.4,.4)]
+        roof(p,x,y,c*.62 if i==0 else c*.95,b,62,7,.3,12)
+    x=430;box(p,150,560,710,790);[box(p,x+d-21,560,x+d+21,790) for d in(-250,-150,150,250)];box(p,x-128,610,x+128,790);[p.ink([(x+d,610),(x+d,790)],False,4) for d in(-64,0,64)];roof(p,x,300,190,400,240,14);box(p,x-215,276,x+215,308)
+    [box(p,x-190-d,790+i*24,x+190+d,814+i*24) for i,d in enumerate((0,26,52))];lantern(p,x,585,50)
+    p.hill([(0,858),(1400,858)]);[smoke(p,*q) for q in((750,740,1),(810,725,1),(870,740,1))]
+    x=810;[p.ink([(x+k*105,960),(x+k*85,890),(x+k*55,890),(x+k*55,960)],True,5,True) for k in(-1,1)];p.ink([(x-125,740),(x+125,740),(x+105,880),(x+75,905),(x-75,905),(x-105,880)],True,5,True);box(p,x-141,712,x+141,746);p.flower(x,822,40)
+    p.put(somi('spring'),620,300,972);p.put(pic('v_catknit'),300,1275,978)
+def s_asakusa(p):
+    p.cloud(700,250,52);p.hill([(0,640),(1400,640)]);[p.ink([(700+(q-700)*.12,650),(q,H+10)],False,4) for q in(60,1340)]
+    for x0,x1,who in((-20,570,'v_hamster'),(830,1420,'v_rabbit')):
+        m=(x0+x1)/2;box(p,x0+20,270,x1-20,700);[p.ink([(x0+20,y),(x1-20,y)],False,4) for y in(420,)];[box(p,x0+q,250,x0+q+30,900) for q in(20,540)];p.put(pic(who),340,m,690)
+        w=(x1-x0)/6;[p.ink([(x0+i*w,190),(x0+i*w+w,190),(x0+i*w+w,290)]+[(x0+i*w+w/2+w/2*np.cos(t),290+36*np.sin(t)) for t in np.linspace(0,np.pi,14)],True,5,True) for i in range(6)];box(p,x0,150,x1,194)
+        box(p,x0,640,x1,676);box(p,x0+16,676,x1-16,900);[p.ink([(x0+16+i*(x1-x0-32)/4,676),(x0+16+i*(x1-x0-32)/4,900)],False,4) for i in(1,2,3)]
+    p.hill([(0,888),(1400,888)]);p.ink([(q,34+44*np.sin(q/1400*np.pi)) for q in range(-10,1411,20)],False,5);[lantern(p,q,34+44*np.sin(q/1400*np.pi)+16,36) for q in(90,330,570,830,1070,1310)]
+    [dango(p,*q) for q in((62,590,22,-.12),(128,590,22,.12))];fishcake(p,455,606,56)
+    p.arc(955,628,62,56,180,360,True);p.ink([(893,628),(1017,628)]);[p.ink([(955+d-26,628),(955+d+22,580)],False,4) for d in(-22,22)];[(p.arc(q,612,30,30,fill=True),p.star(q,612,13)) for q in(1240,1305,1368)]
+    p.put(somi('autumn'),640,700,972);p.put(pic('v_dogstripe'),330,1130,975);p.put(pic('v_chick'),230,250,975)
+def s_skytree(p):
+    p.sun(120,120,56);p.cloud(440,150,80);p.cloud(1210,190,84);p.cloud(690,330,50)
+    for x0,y0,x1,n in((-10,560,110,2),(110,500,215,2),(215,600,330,2),(330,530,440,2),(440,620,560,3),(560,560,660,2),(660,630,770,2),(990,610,1090,2),(1090,520,1200,2),(1200,590,1300,2),(1300,540,1410,2)):
+        box(p,x0,y0,x1,780);w=(x1-x0)/(n*2+1);[box(p,x0+w*(2*i+1),y,x0+w*(2*i+2),y+30,4) for i in range(n) for y in range(y0+28,730,62)]
+    x=880;hw=lambda y:36+(max(y,300)-300)**1.25/470**1.25*54;Y=[300,345,394,448,507,571,640,710,775]
+    p.ink([(x-hw(y),y) for y in Y]+[(x+hw(y),y) for y in Y[::-1]],True,6,True)
+    for a,b in zip(Y,Y[1:]):p.ink([(x-hw(a),a),(x+hw(a),a)],False,4);p.ink([(x-hw(a),a),(x,b)],False,4);p.ink([(x+hw(a),a),(x,b)],False,4)
+    p.ink([(x-26,205),(x-30,250),(x+30,250),(x+26,205)],True,5,True);p.ink([(x-10,150),(x-7,18),(x+7,18),(x+10,150)],True,5,True);[box(p,x-15,y,x+15,y+13,4) for y in(60,100)]
+    for y,t,b,h in((148,56,30,56),(246,84,40,66)):p.ink([(x-t,y),(x+t,y),(x+t,y+h*.45),(x+b,y+h),(x-b,y+h),(x-t,y+h*.45)],True,5,True);p.ink([(x-t,y+h*.45),(x+t,y+h*.45)],False,4);[p.ink([(x+t*k,y),(x+t*k,y+h*.45)],False,4) for k in(-.5,0,.5)]
+    p.hill([(0,765),(1400,765)]);p.ink([(-10,790),(W+10,790)],False,5);[p.ink([(x+t*60,y+9*np.sin(t*np.pi)) for t in np.linspace(0,2,20)],False,4) for x,y in((560,830),(1240,835),(1190,945),(640,905))]
+    x,y=960,890;box(p,x-190,y-110,x+170,y-20);[box(p,x-172+i*68,y-92,x-172+i*68+50,y-42,4) for i in range(5)];p.ink([(x-225,y-110),(x-190,y-142),(x+170,y-142),(x+205,y-110)],True,5,True)
+    p.ink([(x-300,y-34),(x-215,y-20),(x+215,y-20),(x+300,y-44),(x+240,y+52),(x-230,y+52)],True,6,True);p.ink([(x-272,y+12),(x+264,y+12)],False,4)
+    p.hill([(0,850),(420,862),(600,960),(700,1020),(1400,1030)]);p.put(somi('winter'),640,390,972);p.put(pic('v_catberry'),330,130,975)
+SCENES=dict(kaminari=('아사쿠사 커다란 등불 문',s_kaminari),sensoji=('센소지 절과 오층탑',s_sensoji),asakusa=('아사쿠사 간식 거리',s_asakusa),skytree=('도쿄 스카이트리와 유람선',s_skytree),bunny=('토끼 소풍',s_bunny),party=('생일 파티',s_party),wizard=('마법사 고양이',s_wizard),xmas=('크리스마스',s_xmas),sweets=('달콤한 디저트',s_sweets),somi=('소미 인형의 밤',s_somi),rain=('비 오는 날',s_rain),teddy=('곰 인형의 방',s_teddy),rainbow=('무지개 언덕',s_rainbow),house=('예쁜 집',s_house),bee=('꿀벌 햄스터',s_bee),beach=('바닷가',s_beach),igloo=('눈 나라 이글루',s_igloo),horse=('놀이터 말',s_horse),garden=('꽃 정원',s_garden),camp=('별밤 캠핑',s_camp),hanbok=('설날 한복 소미',s_hanbok),birthday=('소미의 생일',s_birthday),spring=('봄 소풍 소미',s_spring),summer=('바닷가 소미',s_summer),autumn=('가을 소미',s_autumn),winter=('눈사람과 소미',s_winter),night=('잘 자요, 소미',s_night),music=('동물 음악회',s_music),cafe=('고양이 카페',s_cafe),dress=('드레스 가게',s_dress),school=('강아지의 교실',s_school),bath=('보글보글 목욕',s_bath),tokyo=('도쿄 여행 소미',s_tokyo),name=('소미 이름 꾸미기',s_name),idol=('무대 위의 소미',s_idol),mandala=('꽃 만다라',s_mandala),butterfly=('나비와 꽃밭',s_butterfly),princess=('공주님 방',s_princess),cats=('고양이 다섯 마리',s_cats),dogs=('강아지 친구들',s_dogs),icecart=('아이스크림 수레와 소미',s_icecart),balloonride=('열기구 여행',s_balloonride),santa=('산타 소미',s_santa),snowman=('눈꽃 만다라',s_snowman),bike=('자전거와 소미',s_bike),stars=('별 보는 밤',s_stars),swing=('장미 문과 토끼',s_swing),donut=('커다란 도넛',s_donut),bakery=('햄스터 빵집',s_bakery),kitchen=('토끼네 주방',s_kitchen),playground=('신나는 놀이터',s_playground),fish=('어항 속 물고기',s_fish),submarine=('강아지 선장의 바다 모험',s_submarine))
+def save(n,A,O=None,C=None,J=()):
+    z=seg(A,O,C)
+    for x0,y0,x1,y1 in J:z[y0:y1,x0:x1]=z[y0,x0]  # 글자 속 빈틈을 바탕과 한 칸으로
+    os.makedirs('paint/img',exist_ok=True);o=np.dstack([np.full((H,W,3),INK),A*255]).astype(np.uint8);Image.fromarray(o).save(f'paint/img/{n}.webp',quality=80,method=6,alpha_quality=80);Image.fromarray(np.dstack([z%256,z//256,z*0]).astype(np.uint8)).save(f'paint/img/{n}_z.webp',lossless=True,method=6);return z
 def listing(add=None):
     p='paint/pages.js';old=dict(re.findall(r"^\['(\w+)','([^']*)'\]",open(p).read(),re.M)) if os.path.exists(p) else {}
     for k,(t,_) in SCENES.items():old[k]=t
@@ -238,7 +303,7 @@ if __name__=='__main__':
     else:
         N=a or list(SCENES);add=None
         todo={}
-        for n in N:p=Page();SCENES[n][1](p);todo[n]=(p.A,p.O,p.C)
+        for n in N:p=Page();SCENES[n][1](p);todo[n]=(p.A,p.O,p.C,p.J)
     for n,q in todo.items():
         A=q[0];z=save(n,*q);C=np.random.RandomState(3).randint(150,255,(z.max()+1,3));T.append(cv2.resize((C[z]*(1-A[...,None])+INK*A[...,None]).astype(np.uint8),(620,443),interpolation=cv2.INTER_AREA));print(n,z.max(),end=' ')
     while len(T)%4:T.append(np.full((443,620,3),255,np.uint8))

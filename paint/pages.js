@@ -1,5 +1,9 @@
 // 색칠 도안 목록 [이름, 제목]. tools/paint_pages.py가 적음
 const PAGES=[
+['kaminari','아사쿠사 커다란 등불 문'],
+['sensoji','센소지 절과 오층탑'],
+['asakusa','아사쿠사 간식 거리'],
+['skytree','도쿄 스카이트리와 유람선'],
 ['bearbakery','빵집 삼총사'],
 ['bearpicnic','디저트 피크닉'],
 ['bearcake','딸기 케이크'],
