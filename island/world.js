@@ -85,9 +85,11 @@ export function boxes(x,y,z){const i=id(x,y,z),b=B[i],r=Q[i];switch(SHAPE[b]){ca
 // ---------- 빛 ---------- 하늘빛 LS와 등불 LB를 물 번지듯 퍼뜨림
 const qu=new Int32Array(NC*2),ls=new Uint8Array(NC),lb=new Uint8Array(NC),hm=new Int16Array(A);
 function spread(L,n){for(let h=0;h<n;h++){const i=qu[h],v=L[i]-1;if(v<=0)continue;const x=i%N,z=(i/N|0)%N,y=i/A|0;for(let d=0;d<6;d++){let j;if(d===0){if(x===0)continue;j=i-1}else if(d===1){if(x===N-1)continue;j=i+1}else if(d===2){if(z===0)continue;j=i-N}else if(d===3){if(z===N-1)continue;j=i+N}else if(d===4){if(y===0)continue;j=i-A}else{if(y===H-1)continue;j=i+A}const c=LC[B[j]];if(c===99)continue;const w=v-c;if(w>L[j]){L[j]=w;if(n<qu.length)qu[n++]=j}}}}
+// 빛나는 가구의 자리(game.js의 items()가 적음)
+export const LAMPS=[];
 export function relight(all){ls.fill(0);lb.fill(0);let n=0;for(let c=0;c<A;c++){let y=H-1;while(y>=0&&LC[B[c+y*A]]===0){ls[c+y*A]=15;y--}hm[c]=y+1}
  for(let c=0;c<A;c++){const x=c%N,z=c/N|0;let m=hm[c]+1;if(x)m=Math.max(m,hm[c-1]);if(x<N-1)m=Math.max(m,hm[c+1]);if(z)m=Math.max(m,hm[c-N]);if(z<N-1)m=Math.max(m,hm[c+N]);for(let y=hm[c];y<Math.min(H,m);y++)qu[n++]=c+y*A}spread(ls,n);
- n=0;for(let i=0;i<NC;i++)if(LIT[B[i]]){lb[i]=LIT[B[i]];qu[n++]=i}if(n)spread(lb,n);
+ n=0;for(let i=0;i<NC;i++)if(LIT[B[i]]){lb[i]=LIT[B[i]];qu[n++]=i}for(const i of LAMPS)if(lb[i]<13&&LC[B[i]]<99){lb[i]=13;qu[n++]=i}if(n)spread(lb,n);
  for(let i=0;i<NC;i++)if(ls[i]!==LS[i]||lb[i]!==LB[i]){LS[i]=ls[i];LB[i]=lb[i];mark(i%N,(i/N|0)%N)}if(all)dirtyC.fill(1)}
 export function mark(x,z){for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const X=x+a,Z=z+b;if(X>=0&&Z>=0&&X<N&&Z<N)dirtyC[(X>>4)+(Z>>4)*CN]=1}}
 // ---------- 그릴 모양 ----------
