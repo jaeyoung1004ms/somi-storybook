@@ -9,7 +9,7 @@ const shell=(b,x,y,z,k,c=SH,rx=-.5)=>{for(let i=-3;i<4;i++)b.ball(k*.3,x+Math.si
 const gem=(b,x,y,z,k,c=GE)=>{b.cyl(k,.001,k,x,y,z,c,6);b.cyl(k*.6,k,k*.38,x,y+k,z,c,6);b.cyl(k*.5,k*.6,k*.05,x,y+k*1.37,z,'#f4eeff',6)};
 const rock=(b,x,y,z,k,c=ST)=>b.ball(k,x,y,z,c,1.15,.85,1);
 export const MATS={
- wood:['목재',b=>{for(const[x,y]of[[-.2,.16],[.2,.16],[0,.48]]){b.cyl(.17,.17,.9,x,y-.45,0,WD2,14,Math.PI/2);b.cyl(.14,.14,.92,x,y-.46,0,CUT,14,Math.PI/2)}}],
+ wood:['통나무',b=>{for(const[x,y]of[[-.2,.16],[.2,.16],[0,.48]]){b.cyl(.17,.17,.9,x,y-.45,0,WD2,14,Math.PI/2);b.cyl(.14,.14,.92,x,y-.46,0,CUT,14,Math.PI/2)}}],
  branch:['나뭇가지',b=>{b.cyl(.045,.06,1,0,0,0,WD2,8,0,.5);b.cyl(.03,.04,.5,.18,.35,0,WD2,8,0,-.6);b.cyl(.045,.055,.95,.1,0,.12,WD,8,0,-.45);b.ball(.13,-.33,.92,0,GR,1.3,.5,.8);b.ball(.11,.36,.8,0,GR2,1.3,.5,.8)}],
  stone:['돌멩이',b=>{rock(b,-.16,.24,0,.28);rock(b,.28,.18,.08,.2,ST2);rock(b,.05,.15,.34,.16,'#c9cbd6')}],
  gem:['보석 조각',b=>{gem(b,0,0,0,.42);gem(b,.42,0,.25,.2,'#7fd0f0')}],
