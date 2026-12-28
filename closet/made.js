@@ -4,6 +4,18 @@
 const MADE={
 };
 const NEWS=[
+['d_pjbear','new','2026-12-28'],
+['d_pjberry','new','2026-12-28'],
+['d_pjcat','new','2026-12-28'],
+['d_pjcheck','new','2026-12-28'],
+['d_pjcherry','new','2026-12-28'],
+['d_pjcloud','new','2026-12-28'],
+['d_pjdog','new','2026-12-28'],
+['d_pjduck','new','2026-12-28'],
+['d_pjlemon','new','2026-12-28'],
+['d_pjmoon','new','2026-12-28'],
+['d_pjstar','new','2026-12-28'],
+['d_pjstripe','new','2026-12-28'],
 ['d_swimaurora','new','2026-12-27'],
 ['d_swimberry','new','2026-12-27'],
 ['d_swimbunny','new','2026-12-27'],

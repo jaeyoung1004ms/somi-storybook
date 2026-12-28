@@ -15,7 +15,7 @@ const L=[
 ['hanbok','mhan','한복 입는 날','할머니 댁에 세배하러 가요!',['한복',o=>has(o,'d',/한복/)||o.t==='t_jeogori'&&o.s==='s_chima','d'],['꽃신이나 댕기, 노리개',o=>one(o,'fpn','f_kkotsin p_baetssi n_norigae'),'f']],
 ['ballet','mballet','발레 공연','오늘은 발레 공연을 해요!',['발레복',o=>has(o,'d',/발레/)||o.s==='s_tutu','d'],['발레 슈즈',o=>o.f==='f_ballet','f']],
 ['ball','ac','무도회','성에서 무도회가 열려요!',['드레스',o=>has(o,'d',/드레스/),'d'],['유리 구두나 왕관',o=>has(o,'f',/유리/)||has(o,'p',/왕관/),'f']],
-['sleep','msleep','잠잘 시간','이제 코 잘 시간이에요!',['잠옷',o=>o.d==='d_bunnypj'||!o.d&&!o.t&&!o.s&&!o.o,'d'],['슬리퍼나 졸린 얼굴',o=>has(o,'f',/슬리퍼/)||o.x==='x_sleepy','f']]];
+['sleep','msleep','잠잘 시간','이제 코 잘 시간이에요!',['잠옷',o=>o.d&&/잠옷/.test(N[o.d])||!o.d&&!o.t&&!o.s&&!o.o,'d'],['슬리퍼나 졸린 얼굴',o=>has(o,'f',/슬리퍼/)||o.x==='x_sleepy','f']]];
 const cur=()=>L.find(m=>m[0]===more.now),ok=(m,i)=>!!m[4+i][1](st);
 let was=[],busy=false;
 const bar=$('mbar'),box=$('mcard');
