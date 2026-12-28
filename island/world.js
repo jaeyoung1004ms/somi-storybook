@@ -23,7 +23,7 @@ export const BL=[null,
  ['나무 문',5,'doorA:#c98a56,doorB:#c98a56'],['분홍 문',5,'doorA:#f48bac,doorB:#f48bac'],['하얀 문',5,'doorA:#f4ece2,doorB:#f4ece2'],
  ['나무 울타리',6,'plank:#dfae72'],['하얀 울타리',6,'plank:#f7efe4'],['사다리',8,'ladder:#c08a55'],['횃불',7,'torch',14],
  ['빨간 튤립',1,'tulip:#ee5b67'],['데이지',1,'daisy:#ffffff'],['라벤더',1,'lav:#a98cf2'],['해바라기',1,'daisy:#fbc638'],['분홍 꽃',1,'tulip:#f78fb3'],['풀',1,'grass:#6dbb58'],['버섯',1,'shroom:#e8584f'],['파란 꽃',1,'daisy:#7fb8f5'],
- ['단풍잎',0,'leaf:#f0964a'],['야자 잎',0,'leaf:#7cc35a'],['진한 잎',0,'leaf:#3f8a63'],['구름',0,'wool:#f3f8ff']];
+ ['단풍잎',0,'leaf:#f0964a'],['야자 잎',0,'leaf:#7cc35a'],['진한 잎',0,'leaf:#3f8a63'],['구름',0,'wool:#f3f8ff'],['밭 흙',0,'furrow:#9a6c4b']];
 export const WATER=12,ROCK=13,GRASS=1,SHAPE=BL.map(b=>b?b[1]:-1),LIT=BL.map(b=>b?.[3]||0);
 const isGlass=BL.map(b=>!!b&&b[2].startsWith('glass'));
 export const SOLID=SHAPE.map((s,i)=>i>0&&s!==1&&s!==7&&s!==8&&s!==9);
@@ -37,7 +37,7 @@ const rng=s=>{let a=2166136261;for(const c of String(s))a=Math.imul(a^c.charCode
 const hex=c=>{c=c.slice(1);if(c.length===3)c=[...c].map(q=>q+q).join('');return[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))},mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),sh=(c,k)=>mix(c,k>0?[255,255,255]:[74,40,64],Math.abs(k));
 function paint(key,img){const[fn,c1='#ffffff',c2]=key.split(':'),r=rng(key),c=hex(c1),d=c2?hex(c2):c,P=(x,y,q,a=255)=>{if(x<0||y<0||x>15||y>15)return;const i=(x+y*16)*4;img[i]=q[0];img[i+1]=q[1];img[i+2]=q[2];img[i+3]=a},each=f=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const q=f(x,y);if(q)P(x,y,q)}},amt=a=>[-a,-a/2,0,0,0,a/2,a][r()*7|0],spk=(q,a)=>sh(q,amt(a));
  const F={
-  speck:()=>each(()=>spk(c,.13)),gtop:()=>each(()=>spk(c,.16)),wool:()=>each((x,y)=>sh(c,((x+y)%4===0?-.045:(x-y+16)%4===0?.05:0)+amt(.03))),
+  furrow:()=>each((x,y)=>spk(sh(c,[-.16,-.05,.07,.02][y%4]),.09)),speck:()=>each(()=>spk(c,.13)),gtop:()=>each(()=>spk(c,.16)),wool:()=>each((x,y)=>sh(c,((x+y)%4===0?-.045:(x-y+16)%4===0?.05:0)+amt(.03))),
   gside:()=>{const e=[...Array(16)].map(()=>3+(r()*3|0));each((x,y)=>y<e[x]?spk(c,.14):spk(d,.13))},
   stone:()=>{each(()=>spk(c,.06));for(let k=0;k<9;k++){let x=r()*16|0,y=r()*16|0,n=2+r()*4|0;const q=sh(c,r()<.5?-.16:.18);while(n--)P(x++&15,y,q)}},
   cobble:()=>{const S=[...Array(9)].map((_,i)=>[(i%3)*5.3+r()*4,(i/3|0)*5.3+r()*4,amt(.14)]);each((x,y)=>{let a=99,b=99,v=0;for(const[p,q,k]of S)for(const ox of[-16,0,16])for(const oy of[-16,0,16]){const D=Math.hypot(x-p-ox,y-q-oy);if(D<a){b=a;a=D;v=k}else if(D<b)b=D}return b-a<1.1?sh(c,-.28):sh(c,v+.05+amt(.04))})},
@@ -165,7 +165,7 @@ export function plan(k){const L=[];if(k.startsWith('t:'))return{w:5,d:5,L:tree(k
  if(k==='cafe'){w=9;d=8;h=7;slab(1,7,1,6,-1,14);bx(1,7,1,6,0,2,31);posts(1,7,1,6,0,2,20);gable(1,7,1,6,3,59,27);door(4,6,72);for(const x of[2,6]){b(x,1,6,35);b(x,1,1,35)}for(const z of[3,4])for(const x of[1,7])b(x,1,z,35);b(4,3,3,47);[77,78,79,81,84,80].forEach((v,i)=>b([1,2,3,5,6,7][i],0,7,v));I=[['flowers',2,0,2,0,0],['flowers',5,0,2,0,3],['plant',2,0,4,0,1],['plant',6,0,4,0,2],['table',4,0,3,0,0]]}
  if(k==='plaza'){w=10;d=10;h=4;for(let z=0;z<10;z++)for(let x=0;x<10;x++){const q=Math.max(Math.abs(x-4.5),Math.abs(z-4.5));b(x,-1,z,q>4?26:q>3?52:q>2?51:52)}[[0,0,77],[9,0,81],[0,9,78],[9,9,84]].forEach(([x,z,v])=>b(x,0,z,v));I=[['fount',4,0,4,0,2],['bench',4,0,1,0,0],['bench',4,0,8,2,0],['post',1,0,1,0,0],['post',8,0,1,0,0],['post',1,0,8,0,0],['post',8,0,8,0,0],['mail',8,0,5,3,0]]}
  if(k==='playg'){w=9;d=7;h=4;slab(1,7,1,5,-1,3);bx(0,8,0,6,0,0,74);b(4,0,6,0);I=[['slide',1,0,1,0,0],['swing',4,0,1,0,1],['tramp',3,0,3,0,2],['sand',6,0,3,0,3]]}
- if(k==='farm'){w=9;d=7;h=4;slab(1,7,1,5,-1,2);bx(0,8,0,6,0,0,73);b(4,0,6,0);for(let x=1;x<8;x++)b(x,0,3,x%2?80:77);b(1,0,5,50);b(7,0,5,50);b(7,0,1,53);I=[['veg',1,0,1,0,0],['veg',3,0,1,0,1],['veg',5,0,1,0,2]]}
+ if(k==='farm'){w=9;d=7;h=4;slab(1,7,1,5,-1,89);slab(1,7,3,3,-1,54);bx(0,8,0,6,0,0,73);b(4,0,6,0);b(4,-1,4,54);b(4,-1,5,54)}
  if(k==='bridge'){w=3;d=12;h=3;fl=false;slab(0,2,0,11,-1,14);for(let z=0;z<12;z++)for(const x of[0,2])b(x,0,z,73);for(const x of[0,2])for(const z of[0,11])b(x,1,z,76)}
  return{w,d,L,I:I.map(i=>[i[0],i[1]-dx,i[2],i[3]-dz,i[4],i[5]]),fl,h}}
 // ---------- 기록 ---------- 같은 블록이 이어지는 수로 줄여 적음
