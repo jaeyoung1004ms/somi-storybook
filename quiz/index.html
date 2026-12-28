@@ -1136,7 +1136,7 @@ const put = (k, id, v) => store.setItem('quiz_' + k + '_' + id, v);
 const isSolved = (id) => get('solved', id) === '1';
 // 정답을 보고 푼 문제는 ⭐ 대신 도움별 🌙
 const isHelped = (id) => isSolved(id) && get('peek', id) === '1';
-// 힌트를 하나도 안 열고 맞히면 왕별 👑 (힌트가 늘 보이던 때의 옛 기록은 ⭐ 그대로)
+// 늘 보이는 작은 힌트만 보고 맞히면 왕별 👑 (힌트가 늘 보이던 때의 옛 기록은 ⭐ 그대로)
 const isCrown = (id) => isSolved(id) && get('crown', id) === '1';
 const crownIn = (lv) => lvItems(lv).filter(it => isCrown(it.id)).length;
 const myName = () => (store.getItem('quiz_player_name') || '').trim();
@@ -1257,7 +1257,8 @@ function renderNumStrip() {
 }
 
 const CHO_OF = (w) => [...w].map(c => CHO[Math.floor((c.charCodeAt(0) - 0xAC00) / 588)] || c).join('');
-const hintCount = (id) => Number(get('hint', id)) || 0;
+// 작은 힌트는 처음부터 늘 보임(2026-12-28). 1 작은 힌트만, 2 큰 힌트까지, 3 첫 글자까지
+const hintCount = (id) => Math.max(1, Number(get('hint', id)) || 0);
 
 function renderHints() {
   const it = ITEMS[currentIdx];
@@ -1280,14 +1281,14 @@ function renderHints() {
     area.appendChild(d);
   };
   if (solved) { add('힌트', it.hint); return; }
-  if (n >= 1) add('작은 힌트', it.clue);
+  add('작은 힌트', it.clue);
   if (n >= 2) add('큰 힌트', it.hint);
   if (n >= 3) return;
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'hint-btn';
-  b.textContent = ['💡 작은 힌트 열기', '💡 큰 힌트 열기', '💡 첫 글자 보기'][n];
-  if (n === 0) b.innerHTML += '<small>힌트 없이 맞히면 👑 왕별!</small>';
+  b.textContent = n < 2 ? '💡 큰 힌트 열기' : '💡 첫 글자 보기';
+  if (n < 2) b.innerHTML += '<small>안 열고 맞히면 👑 왕별!</small>';
   b.onclick = () => { put('hint', it.id, n + 1); renderHints(); Fx.play('sparkle'); };
   area.appendChild(b);
 }
@@ -1332,7 +1333,7 @@ function showSuccess(it, animate) {
   if (animate) cheer(isCrown(it.id) ? 'crown' : 'right');
   fb.className = 'feedback ok show' + (animate ? ' pop' : '');
   fb.innerHTML = `
-    <div class="fb-title">${isCrown(it.id) ? '👑 왕별! 힌트 없이 맞혔어요!' : helped ? '🌙 도움별을 모았어요!' : '⭐ 딩동댕! 정답이에요!'} (${fullAnswer(it)})</div>
+    <div class="fb-title">${isCrown(it.id) ? '👑 왕별! 큰 힌트 없이 맞혔어요!' : helped ? '🌙 도움별을 모았어요!' : '⭐ 딩동댕! 정답이에요!'} (${fullAnswer(it)})</div>
     ${animate && !helped && myName() ? `<div>${esc(myName())}, 대단해요! 👏</div>` : ''}
     <div class="fb-meta">
       <div><strong>뜻:</strong> ${it.meaning}</div>
@@ -1415,7 +1416,7 @@ $('answer-form').addEventListener('submit', (e) => {
   const raw = ($('answer-input').value || '').normalize('NFC').replace(/\s+/g, '');
   if (!raw) return;
   if (raw === it.word || (it.ok || []).includes(raw)) {
-    if (!isSolved(it.id) && !hintCount(it.id) && get('peek', it.id) !== '1') put('crown', it.id, '1');
+    if (!isSolved(it.id) && hintCount(it.id) < 2 && get('peek', it.id) !== '1') put('crown', it.id, '1');
     put('solved', it.id, '1');
     put('ans', it.id, raw);
     renderHints();
@@ -1694,7 +1695,7 @@ function renderMineQ() {
   drawTiles($('mine-tiles'), q.w, q.s ? 99 : q.n >= 2 ? 1 : 0);
   const area = $('mine-hints');
   area.innerHTML = '';
-  if (q.h && (q.s || q.n >= 1)) {
+  if (q.h) { // 직접 만든 문제도 힌트는 처음부터 보임
     const d = document.createElement('div');
     d.className = 'hint-box';
     d.innerHTML = `<span class="hint-label">힌트</span>${esc(q.h)}`;
@@ -1704,9 +1705,8 @@ function renderMineQ() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'hint-btn';
-    const first = q.n === 0 && q.h;
-    b.textContent = first ? '💡 힌트 열기' : '💡 첫 글자 보기';
-    b.onclick = () => { q.n = first ? 1 : 2; saveMine(); renderMineQ(); };
+    b.textContent = '💡 첫 글자 보기';
+    b.onclick = () => { q.n = 2; saveMine(); renderMineQ(); };
     area.appendChild(b);
   }
   $('mine-form').classList.toggle('hidden', !!q.s);
