@@ -6,11 +6,11 @@ const NEWPLAY=[
   {k:'clock',n:'시계탑',s:'바늘을 돌리면 하늘이 바뀌어요',img:'../closet/img/u_faceclock.webp',open:'2026-12-27'},
   {k:'puzzle',n:'퍼즐 놀이관',s:'크로스퍼즐과 그림 스도쿠를 풀어요',img:'../closet/img/u_toybox.webp',open:'2026-12-28'},
   {k:'world',n:'세계 여행 기차역',s:'기차를 타고 다른 나라에 놀러 가요',img:'../world/img/loco.webp',open:''}, // 여는 날은 사용자가 정함
+  {k:'tower',n:'계산 탑',s:'답이 적힌 구름을 밟고 올라가요',img:'img/tower.webp',open:'2026-12-29'}, // 2026-12-30 소미 부탁으로 광장에서 배움 골목으로 이사. 보물의 성 안 단추로도 들어감
   {k:'battle',a:'home',n:'패션쇼장',s:'주제에 맞게 꾸미고 런웨이에서 겨뤄요',img:'../closet/img/u_trophy.webp',open:'2026-12-30',go:'../closet/?go=battle'}, // 여는 날은 closet/battle.js의 BATTLE_OPEN과 같게
   {k:'nail',a:'home',n:'소미 네일 가게',s:'손톱을 칠하고 예쁘게 꾸며요',img:'../nail/img/b1.webp',open:'2026-12-31'},
   {k:'house',a:'plaza',n:'소미네 집',s:'방을 짓고 가구를 놓고 함께 살아요',img:'../house/icon.webp',open:'2027-01-01'},
   {k:'duel',a:'plaza',n:'아빠 대 소미',s:'태블릿 하나로 아빠랑 겨뤄요',img:'../closet/img/u_seesaw.webp',open:'2027-01-02'},
   {k:'island',a:'plaza',n:'소미섬',s:'블록을 쌓고 캐며 나만의 섬을 만들어요',img:'../closet/img/u_sandcastle.webp',open:'2027-01-03'}, // 광장의 모래성으로 들어감(play/index.html의 ON). 그 전에 만든 블록 섬(survive/)은 이것으로 바뀜
-  {k:'tower',a:'plaza',n:'계산 탑 오르기',s:'답이 적힌 구름을 밟고 올라가요',img:'../closet/img/v_star.webp',open:'2026-12-29'} // 보물의 성 안에서 들어감(castle/index.html의 단추). 광장의 시소로 들어감(play/index.html의 ON). a: 있는 동네(plaza 마을 광장, 없으면 배움 골목). 반짝이 거리로 가는 길은 그 동네 놀이가 하나라도 열린 날부터 보임
 ];
 const GO=x=>x.go||`../${x.k}/`; // 들어가는 주소. 다른 앱 안에 있는 놀이는 go를 적음

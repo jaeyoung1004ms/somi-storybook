@@ -65,9 +65,9 @@ def night(a,snow):
     p=cv2.resize(cv2.GaussianBlur(p,(0,0),17),(W,H));n+=(g[...,None]*np.float32([.80,.50,.18])+p[...,None]*f*np.float32([.62,.40,.16]))
     return (np.clip(n,0,1)*255).astype(np.uint8)
 # 빈터에 새 건물 세우기(배움 골목): LOT = 이름:(그림, 빈터 울타리 [1920 기준], 건물 가운데 x, 바닥 y, 너비 [2400 기준]). 그림의 왼쪽 위는 눈 없음, 오른쪽 위는 눈 쌓임
-LOT=dict(battle=('build01',None,1790,775,520),nail=('build02',None,470,1262,560)) if HM else dict(world=('build03',[(1052,900),(1398,900),(1508,1178),(984,1178)],1555,1412,560)) if AL else {} # 배움 골목처럼 울타리가 있는 빈터는 None 자리에 울타리 네 귀퉁이를 적음. 오른쪽 빈터 [(1386,846),(1644,806),(1846,982),(1548,1044)]
+LOT=dict(battle=('build01',None,1790,775,520),nail=('build02',None,470,1262,560)) if HM else dict(tower=('tower',[(1340,828),(1650,786),(1905,985),(1540,1092)],2085,1334,332),world=('build03',[(1052,900),(1398,900),(1508,1178),(984,1178)],1555,1412,560)) if AL else {} # 뒤에 있는 건물부터 적을 것(메운 자리가 앞 건물 색을 끌어오지 않게). tower.png은 계산 탑(tools/tower_art.html을 1024x1536으로 찍은 것). 배움 골목처럼 울타리가 있는 빈터는 None 자리에 울타리 네 귀퉁이를 적음. 오른쪽 빈터 [(1386,846),(1644,806),(1846,982),(1548,1044)]
 # 건물 그림 안의 둥근 창문 (눈 쌓인 그림에서 [가로, 세로, 반지름] 비율). 밤에 불이 켜짐
-LWIN=dict(world=[(.337,.374,.080),(.121,.686,.045),(.667,.750,.050),(.839,.714,.055),(.839,.402,.033),(.930,.660,.040)],battle=[(.753,.684,.040),(.885,.628,.040)],nail=[(.292,.517,.037),(.784,.512,.034),(.140,.753,.036),(.475,.767,.041),(.695,.755,.038),(.850,.717,.034)])
+LWIN=dict(world=[(.337,.374,.080),(.121,.686,.045),(.667,.750,.050),(.839,.714,.055),(.839,.402,.033),(.925,.660,.024)],battle=[(.753,.684,.040),(.885,.628,.040)],nail=[(.292,.517,.037),(.784,.512,.034),(.140,.753,.036),(.475,.767,.041),(.695,.755,.038),(.850,.717,.034)])
 def cutout(f,snow):
     i=np.array(Image.open(f'{D}/{f}.png').convert('RGB'))[:768,512*snow:512*snow+512];bg=(i.min(2)>240).astype(np.uint8);l=cv2.connectedComponents(bg,connectivity=4)[1];m=(l!=l[0,0]).astype(np.uint8)
     n,l,st,_=cv2.connectedComponentsWithStats(m);m=(l==1+st[1:,4].argmax()).astype(np.uint8);al=cv2.GaussianBlur(cv2.erode(m,np.ones((3,3),np.uint8))*255,(0,0),.8);y,x=np.where(m);return i[y.min():y.max()+1,x.min():x.max()+1],al[y.min():y.max()+1,x.min():x.max()+1]
@@ -75,7 +75,7 @@ def raise_(a,s):
     for k,(f,q,cx,by,w) in LOT.items():
         if not os.path.exists(f'{D}/{f}.png'):continue
         a=a.copy();m=cv2.fillPoly(np.zeros((H,W),np.uint8),[np.int32(np.float32(q)*1.25)],255) if q else None
-        if q:y0,y1,x0,x1=1100,1490,1200,1900;u=a[y0:y1,x0:x1];z=(u.shape[1]//4,u.shape[0]//4);v=cv2.inpaint(cv2.resize(cv2.medianBlur(u,9),z,interpolation=cv2.INTER_AREA),cv2.dilate(cv2.resize(m[y0:y1,x0:x1],z),np.ones((3,3),np.uint8)),5,cv2.INPAINT_TELEA);v=cv2.GaussianBlur(cv2.resize(v,(u.shape[1],u.shape[0]),interpolation=cv2.INTER_CUBIC),(0,0),6)+np.random.RandomState(3).normal(0,2.2,u.shape[:2])[...,None];g=cv2.GaussianBlur(m[y0:y1,x0:x1],(0,0),4)[...,None]/255;a[y0:y1,x0:x1]=np.clip(u*(1-g)+v*g,0,255)
+        if q:(x0,y0),(x1,y1)=[(int(v[0]*1.25),int(v[1]*1.25)) for v in(np.min(q,0)-30,np.max(q,0)+30)];y1=min(y1,H);u=a[y0:y1,x0:x1];z=(u.shape[1]//4,u.shape[0]//4);v=cv2.inpaint(cv2.resize(cv2.medianBlur(u,9),z,interpolation=cv2.INTER_AREA),cv2.dilate(cv2.resize(m[y0:y1,x0:x1],z),np.ones((3,3),np.uint8)),5,cv2.INPAINT_TELEA);v=cv2.GaussianBlur(cv2.resize(v,(u.shape[1],u.shape[0]),interpolation=cv2.INTER_CUBIC),(0,0),6)+np.random.RandomState(3).normal(0,2.2,u.shape[:2])[...,None];g=cv2.GaussianBlur(m[y0:y1,x0:x1],(0,0),4)[...,None]/255;a[y0:y1,x0:x1]=np.clip(u*(1-g)+v*g,0,255)
         c,al=cutout(f,s=='winter');z=w/c.shape[1];c=cv2.resize(c,None,fx=z,fy=z,interpolation=cv2.INTER_CUBIC);al=cv2.resize(al,(c.shape[1],c.shape[0]),interpolation=cv2.INTER_CUBIC);x,y=int(cx-w/2),by-c.shape[0]
         WIN.extend(q_ for u,v,z_ in LWIN.get(k,[]) if (q_:=(int(x+u*c.shape[1]),int(y+v*c.shape[0]),int(z_*w*.85),int(z_*w))) not in WIN)
         P[k]=[(int(u)+x,int(v)+y) for u,v in cv2.approxPolyDP(max(cv2.findContours((al>128).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=cv2.contourArea),1.5,True)[:,0]] if s=='winter' or k not in P else P[k]
