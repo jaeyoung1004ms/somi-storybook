@@ -65,9 +65,9 @@ def night(a,snow):
     p=cv2.resize(cv2.GaussianBlur(p,(0,0),17),(W,H));n+=(g[...,None]*np.float32([.80,.50,.18])+p[...,None]*f*np.float32([.62,.40,.16]))
     return (np.clip(n,0,1)*255).astype(np.uint8)
 # 빈터에 새 건물 세우기(배움 골목): LOT = 이름:(그림, 빈터 울타리 [1920 기준], 건물 가운데 x, 바닥 y, 너비 [2400 기준]). 그림의 왼쪽 위는 눈 없음, 오른쪽 위는 눈 쌓임
-LOT=dict(battle=('build01',None,1790,775,520),nail=('build02',None,470,1262,560)) if HM else {} # 배움 골목처럼 울타리가 있는 빈터는 None 자리에 울타리 네 귀퉁이를 적음. 왼쪽 빈터 [(1052,900),(1398,900),(1508,1178),(984,1178)], 가운데 1555, 바닥 1412, 너비 560
+LOT=dict(battle=('build01',None,1790,775,520),nail=('build02',None,470,1262,560)) if HM else dict(world=('build03',[(1052,900),(1398,900),(1508,1178),(984,1178)],1555,1412,560)) if AL else {} # 배움 골목처럼 울타리가 있는 빈터는 None 자리에 울타리 네 귀퉁이를 적음. 오른쪽 빈터 [(1386,846),(1644,806),(1846,982),(1548,1044)]
 # 건물 그림 안의 둥근 창문 (눈 쌓인 그림에서 [가로, 세로, 반지름] 비율). 밤에 불이 켜짐
-LWIN=dict(battle=[(.753,.684,.040),(.885,.628,.040)],nail=[(.292,.517,.037),(.784,.512,.034),(.140,.753,.036),(.475,.767,.041),(.695,.755,.038),(.850,.717,.034)])
+LWIN=dict(world=[(.337,.374,.080),(.121,.686,.045),(.667,.750,.050),(.839,.714,.055),(.839,.402,.033),(.930,.660,.040)],battle=[(.753,.684,.040),(.885,.628,.040)],nail=[(.292,.517,.037),(.784,.512,.034),(.140,.753,.036),(.475,.767,.041),(.695,.755,.038),(.850,.717,.034)])
 def cutout(f,snow):
     i=np.array(Image.open(f'{D}/{f}.png').convert('RGB'))[:768,512*snow:512*snow+512];bg=(i.min(2)>240).astype(np.uint8);l=cv2.connectedComponents(bg,connectivity=4)[1];m=(l!=l[0,0]).astype(np.uint8)
     n,l,st,_=cv2.connectedComponentsWithStats(m);m=(l==1+st[1:,4].argmax()).astype(np.uint8);al=cv2.GaussianBlur(cv2.erode(m,np.ones((3,3),np.uint8))*255,(0,0),.8);y,x=np.where(m);return i[y.min():y.max()+1,x.min():x.max()+1],al[y.min():y.max()+1,x.min():x.max()+1]

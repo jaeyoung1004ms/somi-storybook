@@ -1,0 +1,8 @@
+// 세계 지도(world/map.js). 실행: npm i world-atlas topojson-client 한 폴더에서 NODE_PATH=그폴더/node_modules node tools/world_map.js
+// 자료: Natural Earth(공개 자료). 우리나라 둘레(동경 88~152도)는 자세히, 나머지는 간단히. 좌표: x=경도*20*.88, y=-위도*20
+const t=require('topojson-client'),W=[],fs=require('fs'),L=(n)=>{const a=require(`world-atlas/countries-${n}.json`);return t.feature(a,a.objects.countries).features};
+const box=f=>{let a=[999,999,-999,-999];const w=c=>typeof c[0]==='number'?(a=[Math.min(a[0],c[0]),Math.min(a[1],c[1]),Math.max(a[2],c[0]),Math.max(a[3],c[1])]):c.forEach(w);w(f.geometry.coordinates);return a};
+const NEAR=['392','410','408','608','156','158','704','418','116','764','458','360','096','626','104'],path=(f,min)=>{const P=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;let d='';for(const g of P){const r=g[0].map(([x,y])=>[Math.round((f.id==='643'&&x<-100?x+360:x)*17.6),Math.round(-y*20)]);const xs=r.map(p=>p[0]),ys=r.map(p=>p[1]);if(Math.max(...xs)-Math.min(...xs)<min&&Math.max(...ys)-Math.min(...ys)<min)continue;let[a,b]=r[0];d+=`M${a} ${b}l`;for(const[x,y]of r.slice(1))if(x!==a||y!==b){d+=`${x-a} ${y-b} `;a=x;b=y}d=d.trim()+'z'}return d};
+const near=L('50m').filter(f=>NEAR.includes(f.id)),far=L('110m').filter(f=>!NEAR.includes(f.id)&&!['010','242'].includes(f.id));
+const one=i=>path(near.find(f=>f.id===i),2);
+fs.writeFileSync('world/map.js','// tools/world_map.js가 만듦(Natural Earth 자료). 손으로 고치지 말 것\nconst MAP='+JSON.stringify({rest:far.map(f=>path(f,6)).join('')+near.filter(f=>!['392','410','608'].includes(f.id)).map(f=>path(f,3)).join(''),kr:one('410'),jp:one('392'),ph:one('608')})+';\n');console.log(fs.statSync('world/map.js').size);
