@@ -1,5 +1,5 @@
 // 우체통의 편지(2026-12-30). 편지마다 {id, d 온 날, img|ic, t 제목, s 설명, go 갈 곳, b 단추 글, un 안 읽음, set(읽음?)}
-// 읽음 기록은 전과 같은 곳: 새 놀이·새 책·색칠 그림은 somi-play의 plays·books·pages, 옷은 somi-closet-news의 s(옷장과 함께 씀).
+// 읽음 기록은 전과 같은 곳: 새 놀이·새 책·색칠 그림은 somi-play의 plays·books·pages·moves, 옷은 somi-closet-news의 s(옷장과 함께 씀).
 // 안 읽음으로 바꾸면 그 이름을 기록에서 뺌. 옷은 옷장을 열 때 선물 상자나 신상 알림도 다시 나옴.
 // 색칠 그림은 함께 온 것끼리 편지 한 통. 아래는 이 파일을 만들기 전에 온 것이고, 그 뒤에 온 것은 저절로 P.pb에 [{d,i}]로 적힘(손으로 적을 것 없음)
 const PAGE_OLD={
@@ -8,10 +8,16 @@ const PAGE_OLD={
   '2026-12-26':'unicorn cinderella ballet dragon treehouse cupcake train peacock mushroom owl circus zoo horse2 farm hotspring robot market fireworks tokyo submarine name idol mandala butterfly princess cats dogs icecart balloonride santa snowman bike stars swing donut bakery kitchen playground fish hanbok winter birthday night spring summer autumn dress music cafe school bath',
   '2026-12-25':'mermaid dinosaur fairy space icecream vet bunny party wizard xmas sweets somi rain teddy rainbow house bee beach igloo horse garden camp'
 };
+// 이사 소식: [이름, 온 날, 그림, 제목, 설명, 갈 곳, 동네(home 반짝이 거리, plaza 광장, alley 배움 골목)]. 건물을 옮기면 한 줄 더할 것
+const MOVES=[
+  ['studio','2026-12-30','img/th_winter_studio.webp','디자인 공방이 이사했어요!','이제 반짝이 거리에 있어요. 네일 가게와 패션쇼장 옆집이에요','../closet/?go=design','home'],
+  ['tower','2026-12-30','img/tower.webp','계산 탑이 이사했어요!','소미가 말한 대로 배움 골목으로 옮겼어요','../tower/','alley']
+];
 function letters(P,books,peek){
   const A=[],nws=get('somi-closet-news',null),has=(k,i)=>(P[k]||[]).includes(i);
   const mark=(k,ids)=>r=>{P[k]=r?[...new Set([...(P[k]||[]),...ids])]:(P[k]||[]).filter(i=>!ids.includes(i));put('somi-play',P)};
   if(!peek)for(const x of OPENED)A.push({id:'p:'+x.k,d:x.open,img:x.img,t:x.n,s:'새 놀이가 문을 열었어요!',go:GO(x),b:'놀러 가기',un:!has('plays',x.k),set:mark('plays',[x.k])});
+  if(!peek)for(const[k,d,img,t,s,go,a]of MOVES)A.push({id:'v:'+k,d,img,t,s,go,a,b:'보러 가기',un:!has('moves',k),set:mark('moves',[k])});
   if(nws&&Array.isArray(nws.s)){
     const cl=ids=>r=>{const n=get('somi-closet-news',null);if(!n||!Array.isArray(n.s))return;n.s=r?[...new Set([...n.s,...ids])]:n.s.filter(i=>!ids.includes(i));put('somi-closet-news',n)},by={};
     for(const x of NEWS)if(x[1]==='gift')A.push({id:'g:'+x[0],d:x[2],img:G+x[0]+('fabl'.includes(x[0][0])?'_full':'')+'.webp',t:(MADE[x[0]]||[])[1]||(x[0][0]==='h'?'새 머리':'새 옷'),s:`소미가 부탁한 ${x[0][0]==='h'?'머리가':'옷이'} 선물로 왔어요!`,go:'../closet/',b:'열러 가기',un:!nws.s.includes(x[0]),set:cl([x[0]])});else(by[x[2]]=by[x[2]]||[]).push(x[0]);
