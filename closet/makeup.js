@@ -57,10 +57,16 @@ function ui(){$('mkx').innerHTML=ic(back?'closet':direct?'home':'closet')+(back?
   else c.innerHTML=`<div class="mkcol">${COL[tabk].map(v=>`<button data-c="${v}" aria-label="${NAME[tabk]} 색" aria-pressed="${v===col[tabk]}" style="background:${v}"></button>`).join('')}</div>${m[tabk]?`<button class="wipe" data-e="wipe">${ic('era')}${NAME[tabk]} 지우기</button>`:''}`}
 const tool=()=>tabk==='w'?wash:tabk==='s'?(gl?'glit':''):tabk==='l'?'gloss':'brush';
 function turn(k){tabk=k;sel=-1;T.hidden=true;hint=ZONE[k]?1:0;gl=false;if(k!=='w'){if(!clean0()){foam=[];drop=[]}pack=0}fresh();if(m[k]&&COL[k])col[k]=COL[k].includes(m[k])?m[k]:col[k];ui();tell(SAY[k]);go()}
-const ptsFace=(()=>{const L=[];for(let a=-300;a<=300;a+=60)for(let b=-330;b<=330;b+=60)if((a/300)**2+(b/340)**2<=1)L.push([512+a,820+b]);return L})();let todo=[];
+// 얼굴 윤곽(mk_face를 1024x1536 자리에 놓은 좌표, 이마의 머리선부터 턱까지). 거품은 이 안을 빈틈없이 덮음
+const SKIN=[[512,424],[600,440],[680,490],[742,562],[790,662],[810,762],[806,870],[786,952],[740,1022],[678,1078],[600,1130],[512,1162],[424,1130],[346,1078],[284,1022],[238,952],[216,870],[212,762],[232,662],[280,562],[344,490],[424,440]];
+const inSkin=(a,b)=>{let c=false;for(let i=0,j=SKIN.length-1;i<SKIN.length;j=i++){const[p,q]=SKIN[i],[r,t]=SKIN[j];if((q>b)!==(t>b)&&a<(r-p)*(b-q)/(t-q)+p)c=!c}return c};
+const grid=d=>{const L=[];for(let b=424;b<=1162;b+=d)for(let a=212;a<=810;a+=d)if(inSkin(a,b))L.push([a,b]);return L},ptsFace=grid(60);
+// 가득 채운 거품: 안쪽은 촘촘한 방울, 윤곽을 따라 작은 방울
+function lather(){const L=grid(36).map(([a,b])=>[a+Math.random()*10-5,b+Math.random()*10-5,32+Math.random()*10]);SKIN.forEach(([a,b],i)=>{const[c,d]=SKIN[(i+1)%SKIN.length],n=Math.ceil(Math.hypot(c-a,d-b)/30);for(let k=0;k<n;k++){const u=a+(c-a)*k/n,v=b+(d-b)*k/n;L.push([u+(512-u)*.03,v+(800-v)*.03,22+Math.random()*8])}});return L.sort(()=>Math.random()-.5)}
+let todo=[];
 function washing(X,Y){if(wash==='pack')return;const near=(p,r)=>Math.hypot(p[0]-X,p[1]-Y)<r,face=((X-512)/330)**2+((Y-820)/370)**2<1.1;
   if(wash==='foam'){if(!face)return;if(!todo.length)todo=ptsFace.slice();if(foam.length<230)for(let i=0;i<3;i++){const a=Math.random()*6.28,q=Math.random()*62;foam.push([X+Math.cos(a)*q,Y+Math.sin(a)*q,12+Math.random()*26])}todo=todo.filter(p=>!near(p,92));if(Math.random()<.2)note(500+Math.random()*500,0,.06,.03);
-    if(todo.length<ptsFace.length*.22){for(const p of ptsFace)if(foam.length<260)foam.push([p[0]+Math.random()*40-20,p[1]+Math.random()*40-20,16+Math.random()*24]);m=blank();todo=[];SND.wear();next('spray','보글보글! 이제 물을 뿌려요')}}
+    if(todo.length<ptsFace.length*.22){foam.push(...lather());m=blank();todo=[];SND.wear();next('spray','보글보글! 이제 물을 뿌려요')}}
   else if(wash==='spray'){const n=foam.length;foam=foam.filter(p=>!near(p,125));if(n&&n>foam.length)for(let i=0;i<3&&drop.length<60;i++)drop.push([X+Math.random()*170-85,Y+Math.random()*150-75,8+Math.random()*9]);if(n&&foam.length<n&&foam.length<26){foam=[];SND.wear();next('towel','뽀득뽀득! 수건으로 닦아요')}}
   else if(wash==='towel'){const n=drop.length+foam.length;drop=drop.filter(p=>!near(p,115));foam=foam.filter(p=>!near(p,115));if(n&&drop.length+foam.length<4){drop=[];foam=[];SND.surprise();spark(ptsFace,40);next('pack','깨끗해졌어요! 팩도 해 볼까요?')}}
   draw()}
