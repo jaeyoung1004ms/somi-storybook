@@ -91,10 +91,11 @@ def raise_(a,s):
 def sv(a,f,q=86):Image.fromarray(a).save('play/img/'+f,quality=q,method=6)
 B={}
 SS=[s for s in('spring','summer','autumn','winter') if not(AL or HM) or os.path.exists(f'{D}/somi-{sys.argv[1]}-{s}.png')];V,TT=('alley','ta') if AL else('home','th') if HM else('village','t')
+SWIN=dict(autumn=[(464,666,30,30)]) if HM else {}
 for s in sorted(SS,key=lambda s:s!='winter'): # 겨울 먼저(건물 자리의 기준)
     a=np.array(Image.open(f'{D}/somi-{V}-{s}.png').convert('RGB'));assert a.shape==(H,W,3)
     if AL or HM:a=raise_(dial(a) if AL else a,s)
-    sv(cv2.resize(a,(OW,OH),interpolation=cv2.INTER_AREA),f'{V}_{s}_d.webp');sv(cv2.resize(night(a,s=='winter'),(OW,OH),interpolation=cv2.INTER_AREA),f'{V}_{s}_n.webp')
+    sv(cv2.resize(a,(OW,OH),interpolation=cv2.INTER_AREA),f'{V}_{s}_d.webp');n0=len(WIN);WIN.extend(SWIN.get(s,[]));sv(cv2.resize(night(a,s=='winter'),(OW,OH),interpolation=cv2.INTER_AREA),f'{V}_{s}_n.webp');del WIN[n0:]
     for n,p in P.items():
         m=fill([DRY.get(n,p) if s!='winter' else p],2.5);p=np.int32(p);x0,y0=p.min(0)-8;x1,y1=p.max(0)+8;c=a[y0:y1,x0:x1].astype(np.float32);g=c.mean(2,keepdims=True);c=np.clip((g+(c-g)*1.35)*1.05,0,255).astype(np.uint8)
         k=np.dstack([c,m[y0:y1,x0:x1]]);sv(cv2.resize(k,None,fx=.8,fy=.8,interpolation=cv2.INTER_AREA),f'{TT}_{s}_{n}.webp');B[n]=[round(float(v),2) for v in(x0/W*100,y0/H*100,(x1-x0)/W*100,(y1-y0)/H*100)]

@@ -24,8 +24,8 @@ const MAPS = {
     TREES: [[164, 442, 70, 125], [784, 455, 72, 115], [1172, 428, 60, 100], [1755, 450, 84, 132], [200, 877, 75, 140], [150, 240, 40, 60], [1290, 490, 40, 80], [120, 1130, 170, 80], [1800, 1140, 170, 75]],
     HOUSE: [[616, 256, 88, 56], [1296, 243, 80, 64], [1672, 189, 88, 67]], win: [[[678, 305]], [[1315, 278], [1348, 293], [1362, 291]], [[1696, 224]]], say: [[656, 250], [1338, 240], [1716, 188]],
     YARD: [] },
-  // 반짝이 거리: ICE 언 연못 [가운데 x, y, 반너비, 반높이], HOT의 이글루·썰매·풍차는 배경에 그려진 것
-  home: { HOT: [['mill', '풍차', 53.8, 10.8, 9.2, 20.7], ['igloo', '이글루', 15.3, 34.7, 15, 18.3], ['sled', '썰매', 38.2, 82.3, 9, 8.4]], SMOKE: [[645, 258], [1353, 247], [1731, 194]], BUSH: [], RIVER: [], BRIDGE: [], lamp: 0, moon: 1, ICE: [958, 764, 230, 90],
+  // 반짝이 거리: ICE 연못(겨울에만 얼어서 스케이트, 다른 계절은 첨벙) [가운데 x, y, 반너비, 반높이], HOT의 둥근 집(igloo)·길가 물건(sled)·풍차는 배경에 그려진 것
+  home: { HOT: [['mill', '풍차', 53.8, 10.8, 9.2, 20.7], ['igloo', '둥근 집', 15.3, 34.7, 15, 18.3], ['sled', '길가 쉼터', 38.2, 82.3, 9, 8.4]], SMOKE: [[645, 258], [1353, 247], [1731, 194]], BUSH: [], RIVER: [], BRIDGE: [], lamp: 0, moon: 1, ICE: [958, 764, 230, 90],
     TREES: [[160, 248, 36, 72], [184, 460, 80, 140], [308, 376, 50, 72], [72, 408, 55, 80], [784, 455, 72, 115], [1752, 448, 95, 130], [1824, 384, 50, 75], [180, 880, 90, 140], [120, 1140, 170, 80], [1800, 1140, 160, 70]],
     HOUSE: [[616, 256, 88, 56], [1296, 243, 80, 64], [1672, 189, 88, 67]], win: [[[678, 305]], [[1315, 278], [1348, 293]], [[1696, 224]]], say: [[656, 250], [1338, 240], [1716, 188]],
     YARD: [] }
@@ -128,8 +128,9 @@ const PLAY = {
   dog(b) { wig(b, 'hop'); Fx.play('bark'); const [X, Y] = mid(b, 0.5, 0); hearts(X, Y + 6, 4); talk(turn('dog', ['멍멍!', '왈왈!', '쓰다듬어 줘서 좋아요!']), b); },
   water(b) { Fx.play('water'); const [X, Y] = mid(b, 0.5, 0.3), s = at(0, 0)[2]; splash(X, Y, s * 1.2, 0.8); },
   fall() { Fx.play('water'); const [X, Y, s] = at(392, 372); splash(X, Y, s); },
-  igloo(b) { wig(b, 'wig'); Fx.play('knock'); const [X, Y] = mid(b, 0.5, 0.2); hearts(X, Y, 4); talk(turn('igloo', ['똑똑! 누가 살고 있을까요?', '이글루 안은 따뜻해요', '눈으로 만든 집이에요!']), b); },
-  sled(b) { wig(b, 'hop'); Fx.play('whoosh'); talk(turn('sled', ['썰매 타러 가요!', '슝! 신나게 달려요']), b); },
+  // 반짝이 거리 왼쪽 집과 길가 물건은 계절마다 다르게 그려져 있음(겨울 이글루·썰매, 봄 둥근 집·꽃수레, 여름 정자·벤치, 가을 돔 집·수레)
+  igloo(b) { wig(b, 'wig'); Fx.play('knock'); const [X, Y] = mid(b, 0.5, 0.2); hearts(X, Y, 4); talk(turn('igloo', { winter: ['똑똑! 누가 살고 있을까요?', '이글루 안은 따뜻해요', '눈으로 만든 집이에요!'], spring: ['똑똑! 누가 살고 있을까요?', '둥근 집에 봄이 왔어요', '꽃향기가 솔솔 나요'], summer: ['여기는 시원한 그늘이에요', '바람이 솔솔 불어요', '잠깐 쉬었다 갈까요?'], autumn: ['똑똑! 누가 살고 있을까요?', '동그란 창문이 있어요', '집 앞에 낙엽이 쌓였어요'] }[season]), b); },
+  sled(b) { wig(b, 'hop'); Fx.play(season === 'winter' ? 'whoosh' : 'rustle'); talk(turn('sled', { winter: ['썰매 타러 가요!', '슝! 신나게 달려요'], spring: ['수레에 꽃이 가득해요', '어떤 꽃이 제일 예뻐요?'], summer: ['의자에 앉아 쉬어 가요', '여기서 연못이 잘 보여요'], autumn: ['덜컹덜컹 수레예요', '낙엽을 가득 실어 볼까요?'] }[season]), b); },
   mill() { Fx.play('whoosh'); const [X, Y, s] = at(1120, 225); Dust(many(26, (i) => { const a = i / 26 * 6.283, r = R(45, 95) * s; return { k: i % 3 ? 'dot' : 'star', c: i % 3 ? '#fff' : '#ffd75e', e: i % 3 ? EDGE : 0, x: X + Math.cos(a) * r, y: Y + Math.sin(a) * r, vx: -Math.sin(a) * 130 * s, vy: Math.cos(a) * 130 * s, d: 0.7, z: 3, r: R(3, 6.5) * Math.max(0.7, s), l: R(0.9, 1.4) }; })); talk(turn('mill', ['바람이 휘이잉!', '풍차가 바람을 불러요']), [1360, 215]); },
   castle() { Fx.play('boom'); const P = [['#ff5f86', '#ffc93c'], ['#3fa9f5', '#ff8fd0'], ['#ffb01f', '#8a6cf0']]; firework(870, 210, 790, 135, 105, P[0], 0); firework(1050, 210, 1135, 120, 110, P[1], 0.32); firework(1000, 90, 965, 165, 135, P[2], 0.68); },
   wheel() { if (document.querySelector('.glow.w')) return; Fx.play('wheel'); WHEEL.forEach(([x, y], i) => { for (const k of [0, 1]) glow(x, y, 15, DAYC[(i + k) % 4], 520, i * 80 + k * 960); glow(x, y, 17, DAYC[i % 4], 900, 1980); }); document.querySelectorAll('.glow').forEach((e) => e.classList.add('w')); }
@@ -165,7 +166,7 @@ function ground(e) {
   if (k === 'lamp') { Fx.play('lamp'); if (night) return glow(1069, 470, 70, '#ffe28a', 1500, 0, 0.6); if (lampOn) { lampOn.remove(); lampOn = null; } else { lampOn = document.createElement('i'); lampOn.className = 'glow'; lampOn.style.cssText = `left:${1069 / VW * 100}%;top:${470 / VH * 100}%;width:3.6%;opacity:.8;--c:#ffd84a`; $('stage').append(lampOn); } return; }
   if (k === 'tree') { const t = M.TREES[i]; Fx.play('rustle'); return shed(...t, Math.round(Math.min(20, 7 + t[2] / 8))); }
   if (k === 'bridge') { Fx.play('wood'); return Dust(many(5, () => ({ c: '#e6c48f', x: X + R(-12, 12), y: Y, vy: -R(30, 70), vx: R(-40, 40), g: 160, r: R(2, 4), l: 0.55 }))); }
-  if (k === 'ice') return skate();
+  if (k === 'ice') { if (season === 'winter') return skate(); Fx.play('plop'); return splash(X, Y, Math.max(0.55, s)); }
   if (k === 'yard' && area === 'home') return visit(x, y);
   if (k === 'yard') { Fx.play('hammer'); return talk(turn('yard', ['여기엔 어떤 집이 생길까요?', '아빠가 생각하고 있는 자리예요', '소미는 뭐가 생기면 좋겠어요?']), [x, y]); }
   if (k === 'river') { Fx.play('plop'); return splash(X, Y, Math.max(0.55, s)); }
