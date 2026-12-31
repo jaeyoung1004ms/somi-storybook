@@ -4,7 +4,7 @@
 <style>
 :root{--wall:#cdeaf7}
 body{background:linear-gradient(#aedcf5,#e6f5ee 70%)}#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none}#app button,#dock{pointer-events:auto}#top h1{flex:0 1 auto}#top .sp{flex:1}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none}#app button,#dock{pointer-events:auto}#top h1{flex:0 1 auto}#pick{display:flex;align-items:center;gap:6px}#pick svg{width:26px;height:26px;fill:none;stroke:#7d5866;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:420px){#pick span{display:none}}#top .sp{flex:1}
 #side{position:absolute;right:10px;top:72px;display:grid;gap:9px}.ib{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #0002;display:grid;place-items:center}.ib svg{width:27px;height:27px;fill:none;stroke:#7d5866;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ib.on{background:#ffe1ea}.ib.fl{font-size:18px}body.night{background:linear-gradient(#2a2f6b,#6a6aa8 75%)}body.night #top h1{color:#fff}#dress{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}#dress button{background:#fff;border:3px solid #f2e2d6;border-radius:18px;padding:9px 3px;font-size:15px;display:grid;justify-items:center;gap:5px}#dress button.on{border-color:var(--rose)}#dress i{width:44px;height:44px;clip-path:polygon(36% 0,64% 0,100% 100%,0 100%);background-image:linear-gradient(transparent 84%,var(--b) 0)!important}@media(max-width:560px){#dress{grid-template-columns:repeat(3,1fr)}}.ib:disabled{opacity:.4}
 #tip{align-self:center;background:#fffaf1;border:3px solid #fff;border-radius:22px;padding:7px 20px;box-shadow:0 3px 10px #0002;text-align:center;max-width:min(92%,560px);margin-top:auto;margin-bottom:9px}
 #dock{background:#fffaf1;border-radius:26px 26px 0 0;box-shadow:0 -3px 14px #0002;padding:9px 12px 11px;display:grid;gap:8px}
@@ -19,7 +19,7 @@ body{background:linear-gradient(#aedcf5,#e6f5ee 70%)}#cv{position:fixed;inset:0;
 @media(max-width:560px){#tabs button{padding:0 15px;font-size:17px}#tabs,#sub{justify-content:safe center}#tray button{width:84px}#top h1{display:none}}
 </style></head><body>
 <canvas id="cv"></canvas>
-<div id="app"><div id="top"><button id="home"></button><h1>소미네 집</h1><span class="sp"></span><span class="chip" id="love"></span></div>
+<div id="app"><div id="top"><button id="home"></button><h1>소미네 집</h1><button id="pick" class="b" aria-label="집 고르기"></button><span class="sp"></span><span class="chip" id="love"></span></div>
 <div id="side"></div><div id="tip" role="status"></div><div id="dock"><div id="tabs"></div><div id="sub"></div><div id="tray"></div></div></div><div id="says"></div><div id="pop" hidden></div>
 <script src="../closet/icons.js"></script><script src="../play/kit.js"></script><script src="../play/gems.js"></script><script src="../world/souv.js"></script><script type="module" src="./house.js"></script>
 </body></html>
