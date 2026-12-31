@@ -1,5 +1,5 @@
-"""네일 가게의 어린이 손(왼손)을 도형으로 그림: python3 tools/nail_hand.py → nail/img/hand.webp (1024x1320)
-손가락은 짧고 통통하게, 주름 없이 보조개만. 모양을 바꾸면 끝에 찍히는 NA·RI를 nail/nail.js에 옮길 것"""
+"""네일 가게의 중학생쯤의 손(왼손)을 도형으로 그림: python3 tools/nail_hand.py → nail/img/hand.webp (1024x1320)
+손가락은 갸름하되 주름 없이. 모양을 바꾸면 끝에 찍히는 NA·RI를 nail/nail.js에 옮길 것"""
 import os,math,numpy as np,cv2
 from PIL import Image
 os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..')
@@ -11,8 +11,8 @@ def cone(a,b,ra,rb): # 굵기가 바뀌는 둥근 막대까지의 거리
 def smin(a,b,k):
     h=np.clip(.5+.5*(b-a)/k,0,1);return b*(1-h)+a*h-k*h*(1-h)
 # 새끼 → 검지: (뿌리, 끝, 뿌리 굵기, 끝 굵기)
-F=[((345,815),(196,590),62,47),((418,745),(350,438),67,53),((515,725),(510,372),69,55),((610,745),(676,432),69,54)]
-TH=[((625,985),(752,850),108,76),((752,850),(836,728),76,62)]
+F=[((345,815),(181,538),56,42),((418,745),(333,362),60,47),((515,725),(509,283),62,49),((610,745),(693,355),62,48)]
+TH=[((625,985),(766,838),102,68),((766,838),(860,696),68,54)]
 palm=smin(cone((405,830),(605,830),122,118),cone((462,945),(545,950),168,168),60)
 palm=smin(palm,cone((500,990),(502,1420),158,142),70)
 fd=[cone(*f) for f in F];th=smin(cone(*TH[0]),cone(*TH[1]),14)
@@ -34,7 +34,7 @@ for i,(p,q,ra,rb) in enumerate(F):
     o=fd[i];tip=(q[0],q[1]);mid=((p[0]+q[0])/2,(p[1]+q[1])/2)
     paint(blur(np.clip(-cone(mid,((mid[0]+q[0])/2,(mid[1]+q[1])/2),rb*.30,rb*.22)/6,0,1).astype(np.float32),15)*.75,(255,242,228))
     others=np.minimum.reduce([fd[j] for j in range(4) if j!=i])
-    paint(blur(((np.abs(o)<9)&(others<22)&(Y<p[1]-55)).astype(np.float32),5)*.8,(232,160,136))
+    paint(blur(((np.abs(o)<9)&(others<22)&(Y<p[1]-55)).astype(np.float32),7)*.45,(232,160,136))
     paint(blur(np.clip(-cone(tip,tip,rb*.55,rb*.55)/10,0,1).astype(np.float32),12)*.35,(250,168,154))  # 발그레한 손끝
 paint(blur(np.clip(-cone((440,900),(540,1010),70,60)/30,0,1).astype(np.float32),45)*.7,(255,240,224))
 paint(blur(((np.abs(th)<12)&(palm<10)&(Y<900)&(X>640)).astype(np.float32),10)*.55,(236,168,142))
