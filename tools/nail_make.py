@@ -19,5 +19,5 @@ for f,N in S.items():
         if n[0]=='r' and n[1:].isdigit(): # 반지: 손가락 뒤로 돌아가는 윗부분은 뺌
             w=[(np.where(r>128)[0].ptp() if (r>128).any() else 0) for r in a] if hasattr(np.ndarray,'ptp') else [(np.ptp(np.where(r>128)[0]) if (r>128).any() else 0) for r in a];a=a.copy();a[:int(np.argmax(w))]=0
         sv(i,a,n,300 if n in('dryer',) or n[0]=='r' and n[1:].isdigit() else 240)
-i=np.array(Image.open(f'{D}/nail01.png').convert('RGB'));a=cut(i).astype(np.float32);a*=np.clip((1310-np.arange(1536))/110,0,1)[:,None];Image.fromarray(np.dstack([i,a.astype(np.uint8)])).crop((0,0,1024,1320)).save('nail/img/hand.webp',quality=90,method=6)
+# 손 그림(hand.webp)은 tools/nail_hand.py가 그림 (2026-12-31, 어린이 손으로 바꿈)
 Image.open(f'{D}/room10.png').convert('RGB').save('nail/img/bg.webp',quality=82,method=6)

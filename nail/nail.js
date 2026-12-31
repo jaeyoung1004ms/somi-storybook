@@ -7,7 +7,7 @@ const CR=[[[97,52],[122,27],[178,27],[203,52],[150,121]],[[150,13],[180,22],[203
 const PAT=[['','한 가지 색'],['glit','반짝이'],['dot','물방울'],['line','줄무늬'],['heart','하트'],['check','체크'],['french','손톱 끝'],['fade','스르르']],PC=['#ffffff',...COL.filter(c=>c[0]!=='white').map(c=>c[2])];
 const CH=[['star','별'],['gem','보석 하트'],['daisy','꽃'],['ribbon','리본'],['berry','딸기'],['cat','고양이'],['rainbow','무지개'],['snow','눈꽃'],['pearl','진주'],['fly','나비'],['moon','달'],['cherry','체리']],RG=[['r0','하늘 보석 반지'],['r1','꽃 반지'],['r2','왕관 반지'],['r3','고양이 반지']];
 // 손톱 [가운데 x, y, 너비, 길이, 기울기], 반지 자리 [가운데 x, y, 손가락 폭, 기울기](손 그림의 윤곽을 잰 값). 왼손 그림(1024x1320) 기준이고 오른손은 뒤집음. 새끼 → 엄지
-const NA=[[180,528,51,60,-14],[335,357,62,74,-6],[489,294,64,72,-1],[669,345,62,70,9],[862,677,58,72,27]],RI=[[238,665,87,-23],[371,606,103,-8],[495,592,109,-1],[632,606,112,8],[792,768,108,33]],FN=['새끼손가락','넷째 손가락','가운뎃손가락','둘째 손가락','엄지손가락'];
+const NA=[[194,587,61,73,-34],[349,434,69,83,-12],[510,367,72,86,-1],[677,427,70,84,12],[840,723,81,97,35]],RI=[[263,691,104,-34],[379,570,115,-12],[512,524,119,-1],[648,567,118,12],[779,810,136,35]],FN=['새끼손가락','넷째 손가락','가운뎃손가락','둘째 손가락','엄지손가락'];
 // 주문 [번호, 이름, 그림, 바라는 것 [글, 맞는지]]
 const cnt=(H,f)=>H.n.filter(f).length,hue=(H,...g)=>cnt(H,n=>g.includes((COL.find(c=>c[0]===n.c)||[])[3])),dec=(H,k)=>H.n.reduce((a,n)=>a+n.d.filter(d=>d[0]===k).length,0),pat=(H,...p)=>cnt(H,n=>n.c&&p.includes(n.p)),ring=(H,k)=>Object.values(H.r).includes(k);
 const OR=[['berry','딸기 파티','berry',[['빨강이나 분홍 손톱 3개',H=>hue(H,'red','pink')>=3],['딸기 장식 2개',H=>dec(H,'berry')>=2],['물방울무늬 1개',H=>pat(H,'dot')>=1]]],
@@ -27,7 +27,7 @@ let step=0,tb='c',f=3,pq=null,col='pink',shp='round',len=0,rg='r0',sel=-1,P=null
 const STEP=['씻기','다듬기','색칠','장식','말리기','반지'];
 // ---- 그림 ----
 const IM={},load=n=>new Promise(r=>{const i=new Image;i.onload=()=>r(IM[n]=i);i.onerror=()=>r(null);i.src=`img/${n}.webp`});
-const U=2.2,CW=190*U|0,CHH=330*U|0,LEN=n=>n.k?(n.l?205:152):122; // 손톱 한 개를 그리는 작은 판: 1단위 = U픽셀, 뿌리는 아래에서 25
+const U=2.2,CW=190*U|0,CHH=330*U|0,LEN=n=>n.k?(n.l?170:134):118; // 손톱 한 개를 그리는 작은 판: 1단위 = U픽셀, 뿌리는 아래에서 25
 function shape(x,k,L){x.beginPath();x.moveTo(-50,20);x.bezierCurveTo(-48,4,-24,0,0,0);x.bezierCurveTo(24,0,48,4,50,20);
   if(k==='square'){x.lineTo(48,L-12);x.quadraticCurveTo(47.500,L,36,L);x.lineTo(-36,L);x.quadraticCurveTo(-47.500,L,-48,L-12)}else if(k==='almond'){x.bezierCurveTo(54,L*.55,36,L*.86,11,L-4);x.quadraticCurveTo(0,L+3,-11,L-4);x.bezierCurveTo(-36,L*.86,-54,L*.55,-50,20)}else{x.lineTo(49,L-46);x.bezierCurveTo(48,L-10,25,L,0,L);x.bezierCurveTo(-25,L,-48,L-10,-49,L-46)}x.closePath()}
 const board=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CHH;const x=c.getContext('2d');x.setTransform(U,0,0,-U,CW/2,CHH-25*U);return[c,x]};
@@ -46,18 +46,21 @@ function draw1(n,wet,shine){const[c,x]=board(),L=LEN(n);shape(x,n.k,L);const g=x
   if(n.k){x.save();shape(x,n.k,L);x.clip();x.fillStyle='#fffaf4';x.beginPath();x.moveTo(-60,112);x.quadraticCurveTo(0,132,60,112);x.lineTo(60,L+9);x.lineTo(-60,L+9);x.fill();x.restore()}
   if(n.c)coat(x,n.c,n.p,n.q,n.k,L);if(wet){const[t,y]=board();coat(y,wet.c,'','#fff',n.k,L);y.setTransform(1,0,0,1,0,0);y.globalCompositeOperation='destination-in';y.drawImage(wet.m,0,0);x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(t,0,0);x.restore()}
   x.save();shape(x,n.k,L);x.clip();const s=x.createLinearGradient(-50,0,50,0);s.addColorStop(0,'#5a203022');s.addColorStop(.2,'#fff0');s.addColorStop(.8,'#fff0');s.addColorStop(1,'#5a203030');x.fillStyle=s;x.fillRect(-60,-5,120,L+12);
-  x.fillStyle=n.c?(shine?'#ffffffa8':'#ffffff70'):'#ffffff58';x.beginPath();x.ellipse(-24,L*.56,5.500,L*.27,.04,0,7);x.fill();if(shine){x.beginPath();x.ellipse(-22,L*.2,4.500,6,0,0,7);x.fill()}x.restore();shape(x,n.k,L);x.strokeStyle='#8a4a4a9c';x.lineWidth=2.200;x.stroke();return c}
+  x.fillStyle=n.c?(shine?'#ffffffa8':'#ffffff70'):'#ffffff58';x.beginPath();x.ellipse(-24,L*.56,5.500,L*.27,.04,0,7);x.fill();if(shine){x.beginPath();x.ellipse(-22,L*.2,4.500,6,0,0,7);x.fill()}x.restore();shape(x,n.k,L);x.strokeStyle='#a8605080';x.lineWidth=2;x.stroke();return c}
+// 손톱이 살에 박혀 보이게: 뿌리를 덮는 살과 양옆의 옅은 골
+function seat(x,L){x.lineCap='round';const root=(dy,lw,c)=>{x.strokeStyle=c;x.lineWidth=lw;x.beginPath();x.moveTo(-53,-24+dy);x.bezierCurveTo(-48,-3+dy,-24,3+dy,0,3+dy);x.bezierCurveTo(24,3+dy,48,-3+dy,53,-24+dy);x.stroke()};
+  root(5,11,'#fbd9c6');root(-1,3.500,'#c77f6c99');x.strokeStyle='#d48f7a66';x.lineWidth=5;for(const k of[-1,1]){x.beginPath();x.moveTo(k*53,-22);x.quadraticCurveTo(k*55,-L*.42,k*47,-L*.66);x.stroke()}}
 const cache=new Map,look=(n,y)=>{const k=[n.k,n.l,n.c,n.p,n.q,y].join();if(!cache.has(k)){if(cache.size>60)cache.clear();cache.set(k,draw1(n,null,y))}return cache.get(k)};
 const pos=(i,s)=>{const a=NA[i];return s?[1024-a[0],a[1],a[2],a[3],-a[4]]:a},rpos=(i,s)=>{const a=RI[i];return s?[1024-a[0],a[1],a[2],-a[3]]:a};
 // 손톱 자리로 옮김: 뿌리가 (0,0), 위가 -y, 1단위 = 너비/100
 function into(x,i,s){const[a,b,w,l,t]=pos(i,s);x.translate(a,b);x.rotate(t*Math.PI/180);x.translate(0,l/2);x.scale(w/100,w/100)}
 function paintHand(x,h,s,live){x.save();if(s){x.translate(1024,0);x.scale(-1,1)}x.drawImage(IM.hand,0,0);x.restore();
-  for(let i=0;i<5;i++){const n=h.n[i];x.save();into(x,i,s);const c=live&&P&&P.f===i?draw1(n,P,h.y):look(n,h.y);x.drawImage(c,-CW/2/U,-(CHH/U-25),CW/U,CHH/U);n.d.forEach(([k,a,b,z,r],j)=>{const m=IM[k];if(!m)return;const q=z/Math.max(m.width,m.height);x.save();x.translate(a,-b);x.rotate(r*Math.PI/180);x.shadowColor='#4a203055';x.shadowBlur=live?0:4;x.drawImage(m,-m.width*q/2,-m.height*q/2,m.width*q,m.height*q);x.restore();if(live&&step===3&&i===f&&j===sel){x.save();x.translate(a,-b);x.strokeStyle='#d9486e';x.lineWidth=2;x.setLineDash([7,5]);x.beginPath();x.arc(0,0,z*.62,0,7);x.stroke();x.restore()}});x.restore()}
+  for(let i=0;i<5;i++){const n=h.n[i];x.save();into(x,i,s);const c=live&&P&&P.f===i?draw1(n,P,h.y):look(n,h.y);x.drawImage(c,-CW/2/U,-(CHH/U-25),CW/U,CHH/U);seat(x,LEN(n));n.d.forEach(([k,a,b,z,r],j)=>{const m=IM[k];if(!m)return;const q=z/Math.max(m.width,m.height);x.save();x.translate(a,-b);x.rotate(r*Math.PI/180);x.shadowColor='#4a203055';x.shadowBlur=live?0:4;x.drawImage(m,-m.width*q/2,-m.height*q/2,m.width*q,m.height*q);x.restore();if(live&&step===3&&i===f&&j===sel){x.save();x.translate(a,-b);x.strokeStyle='#d9486e';x.lineWidth=2;x.setLineDash([7,5]);x.beginPath();x.arc(0,0,z*.62,0,7);x.stroke();x.restore()}});x.restore()}
   for(const i in h.r){const m=IM[h.r[i]];if(!m)continue;const[a,b,w,t]=rpos(i,s);x.save();x.translate(a,b);x.rotate(t*Math.PI/180);wearRing(x,m,+h.r[i][1],w);x.restore()}}
 // 손가락을 감싸는 금 띠 + 가운데 장식
 function wearRing(x,m,k,w){const e=w/2-1.500,bow=12,band=(dy,lw,c)=>{x.strokeStyle=c;x.lineWidth=lw;x.beginPath();x.moveTo(-e,-bow+dy);x.quadraticCurveTo(0,bow+dy,e,-bow+dy);x.stroke()};
   x.lineCap='butt';band(7,11,'#8a4a2a30');band(0,15,'#a8742c');band(0,11,'#f0c766');band(-2,3.500,'#fff0b4');
-  const z=w*.56/110,q=m.width/300;x.translate(-150*z,-64*z);x.beginPath();CR[k].forEach(([a,b],j)=>x[j?'lineTo':'moveTo'](a*z,b*z));x.closePath();x.save();x.clip();x.drawImage(m,0,0,m.width,m.height,0,0,300*z,m.height/q*z);x.restore()}
+  const z=Math.min(66,w*.56)/110,q=m.width/300;x.translate(-150*z,-64*z);x.beginPath();CR[k].forEach(([a,b],j)=>x[j?'lineTo':'moveTo'](a*z,b*z));x.closePath();x.save();x.clip();x.drawImage(m,0,0,m.width,m.height,0,0,300*z,m.height/q*z);x.restore()}
 // 말리는 기계: 손가락이 들어가는 입구(기계 그림 900x627 기준)와 놓는 자리(손 그림 기준)
 const DW=1150,DK=DW/900,DT=-146,DO=[[140,605],[150,520],[170,430],[200,370],[250,320],[320,286],[430,276],[560,286],[640,318],[700,370],[730,430],[750,505],[761,605]];
 const ease=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
@@ -72,7 +75,7 @@ function drying(x,t){const m=IM.dryer,mid=S.s?504:520,left=mid-DW/2,H2=DW*m.heig
 // ---- 화면 ----
 const cv=$('cv'),cx=cv.getContext('2d');let cam=null,raf=0,last=0,vw=1,vh=1,dpr=1;
 const zoomed=()=>step===2||step===3;
-function aim(){if(dry!=null){const z=Math.min(vw/1190,vh/1120),top=Math.min(DT-70/z,1290-vh/z);return[S.s?504:520,top+vh/z/2,z]}if(zoomed()){const[a,b,w,l,t]=pos(f,S.s),r=t*Math.PI/180,n=H().n[f],m=(n.k&&n.l?105:78)*w/100-l/2,z=Math.min(vh/300,vw/330);return[a+Math.sin(r)*m,b-Math.cos(r)*m+8/z,z]}
+function aim(){if(dry!=null){const z=Math.min(vw/1190,vh/1120),top=Math.min(DT-70/z,1290-vh/z);return[S.s?504:520,top+vh/z/2,z]}if(zoomed()){const[a,b,w,l,t]=pos(f,S.s),r=t*Math.PI/180,n=H().n[f],m=(n.k&&n.l?90:74)*w/100-l/2,z=Math.min(vh/300,vw/330);return[a+Math.sin(r)*m,b-Math.cos(r)*m+8/z,z]}
   const z=Math.min(vw/880,vh/930),hh=vh/z,top=hh>1090?1250-hh:196-62/z;return[512,top+hh/2,z]}
 function size(){const r=$('stg').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);vw=r.width;vh=r.height;cv.width=vw*dpr;cv.height=vh*dpr;cam=aim();ask()}
 const ask=()=>{if(!raf)raf=requestAnimationFrame(frame)};
