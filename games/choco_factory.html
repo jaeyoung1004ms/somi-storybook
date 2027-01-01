@@ -218,6 +218,14 @@
 
     canvas { object-fit: contain; touch-action: none; }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_choco.webp) center/cover;}
+
+.stage{background:url(art/bg_choco.webp) center/cover;}
+.factory-btn .emoji img.px{font-size:1.5em;}
+@media (max-height:520px){.factory-btn .emoji img.px{font-size:1.1em}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -230,7 +238,7 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -241,11 +249,11 @@
 
     <div class="controls">
       <button class="factory-btn btn-choco" id="chocoBtn">
-        <span class="emoji">🍫</span>
+        <span class="emoji"><img class="px" src="art/melted.webp" alt=""></span>
         <span>초코 붓기!</span>
       </button>
       <button class="factory-btn btn-topping" id="toppingBtn">
-        <span class="emoji">🍓</span>
+        <span class="emoji"><img class="px" src="art/strawberry.webp" alt=""></span>
         <span>토핑 올리기!</span>
       </button>
     </div>
@@ -274,6 +282,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -348,6 +357,16 @@
       document.getElementById('endBest').textContent = saveData.chocoFactoryBest || 0;
     }
 
+    const ART = {};
+    for (const n of ['melted', 'strawberry', 'truffle']) { ART[n] = new Image(); ART[n].onload = () => draw(); ART[n].src = `art/${n}.webp`; }
+    // 캔버스가 칸에 맞춰 늘어나도 그림은 찌그러지지 않게
+    function stamp(n, x, y, size) {
+      if (!ART[n] || !ART[n].complete || !ART[n].naturalWidth) return;
+      const k = canvas.clientWidth ? (canvas.clientHeight / canvas.height) / (canvas.clientWidth / canvas.width) : 1;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(ART[n], x - size * k / 2, y - size / 2, size * k, size);
+    }
+
     function draw() {
       const w = canvas.width;
       const h = canvas.height;
@@ -366,8 +385,8 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#000';
-      ctx.fillText('🍫', CHOCO_X, beltY - 115);
-      ctx.fillText('🍓', TOPPING_X, beltY - 115);
+      stamp('melted', CHOCO_X, beltY - 115, 70);
+      stamp('strawberry', TOPPING_X, beltY - 115, 70);
 
       ctx.fillStyle = '#6f4e37';
       ctx.font = 'bold 18px sans-serif';
@@ -396,14 +415,10 @@
         ctx.stroke();
 
         if (m.hasChoco) {
-          ctx.fillStyle = '#6f4e37';
-          ctx.beginPath();
-          ctx.roundRect(mx - 28, my - 14, 56, 32, 10);
-          ctx.fill();
+          stamp('truffle', mx, my, 64);
         }
         if (m.hasTopping) {
-          ctx.font = '28px serif';
-          ctx.fillText('🍓', mx, my + 2);
+          stamp('strawberry', mx, my - 16, 38);
         }
       });
     }

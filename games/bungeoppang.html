@@ -242,6 +242,15 @@
     .app button { touch-action: manipulation; }
     @media (max-height: 620px) and (orientation: landscape) { .grill-wrap { min-height: 0; padding: 6px; border-width: 4px; } .grill-grid { gap: 6px; min-height: 0; } .mold-btn { min-height: 0; gap: 0; padding: 2px; } .mold-emoji { font-size: 9vh; } .mold-label { font-size: 15px; } .bar-wrap { height: 7px; } .guide-bar { display: none; } .msg-bar { padding: 4px 10px; font-size: 15px; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_bungeo.webp) center/cover;}
+
+.grill-wrap{background:url(art/bg_bungeo.webp) center/cover;border-color:#a9713f;}
+.mold-btn{background:#fff8eee8;color:#3d2c22;border-color:#b98a5e;}
+.mold-emoji{font-size:clamp(60px,15vmin,120px);}
+@media (max-height:520px){.mold-emoji{font-size:46px}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -254,7 +263,7 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">75</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -271,7 +280,7 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🐟 소미의 붕어빵 타이쿤</h1>
+      <h1><img class="px" src="art/bungeo.webp" alt=""> 소미의 붕어빵 타이쿤</h1>
       <p>틀을 톡톡 눌러 <b>반죽 → 팥</b>을 넣고<br/>노릇노릇 <b>초록색</b>이 되면 꺼내주세요!<br/>너무 오래 두면 타버려요 🔥</p>
       <div class="mode-btns">
         <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (75초)</button>
@@ -292,6 +301,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -369,23 +379,23 @@
       molds.forEach((m, idx) => {
         const btn = document.createElement('button');
         btn.className = 'mold-btn';
-        let emoji = '⚪';
+        let emoji = pic('mold');
         let label = '반죽 붓기';
         if (m.state === 'batter') {
           btn.classList.add('batter');
-          emoji = '🥣';
+          emoji = pic('batter');
           label = '팥 넣기!';
         } else if (m.state === 'cooking') {
           btn.classList.add('cooking');
-          emoji = '🔥';
+          emoji = pic('redbean');
           label = '익는 중...';
         } else if (m.state === 'ready') {
           btn.classList.add('ready');
-          emoji = '🐟';
+          emoji = pic('bungeo');
           label = '지금 꺼내기!';
         } else if (m.state === 'burnt') {
           btn.classList.add('burnt');
-          emoji = '💨';
+          emoji = pic('bungeo_burnt');
           label = '탔어요 (버리기)';
         }
 

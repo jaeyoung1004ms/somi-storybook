@@ -304,6 +304,20 @@
     .app > * { min-height: 0; }
     .app button { touch-action: manipulation; }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_icecream.webp) center/cover;}
+
+.stage{background:url(art/bg_icecream.webp) center 75%/cover;}
+.customer-emoji{font-size:76px;}
+.flavor-btn img.px{font-size:min(60px,9vh);}
+.cone-stack img.cone-art{width:min(66px,9vh);height:auto;}
+.cone-stack img.scoop-art{width:min(86px,11.5vh);height:auto;margin-bottom:max(-24px,-3.2vh);position:relative;}
+@media (max-height:520px){.app{gap:5px}.customer-emoji{font-size:40px}.order-area{padding:3px 12px}.order-title{margin-bottom:2px}
+.flavor-btn{flex-direction:row;justify-content:center;padding:4px}.flavor-btn img.px{font-size:30px}.controls{gap:6px}.act-btn{padding:7px}
+.stage{padding-bottom:4px;min-height:0;overflow:hidden}.msg-banner{top:3px;left:8px;font-size:13px;max-width:34%}.cone-stack{min-height:0}
+.cone-stack img.cone-art{width:26px}.cone-stack img.scoop-art{width:36px;margin-bottom:-13px}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -316,13 +330,13 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="order-area">
       <div class="customer-wrap">
-        <div class="customer-emoji" id="customerEmoji">🐱</div>
+        <div class="customer-emoji" id="customerEmoji"><img class="px" src="art/cust_mom.webp" alt=""></div>
         <div>
           <div class="order-title">아래에서부터 순서대로 쌓아주세요!</div>
           <div class="order-list" id="orderList"></div>
@@ -333,7 +347,7 @@
     <div class="stage">
       <div class="msg-banner" id="msgBanner">맛을 톡톡 눌러 콘 위에 쌓아요!</div>
       <div class="cone-stack" id="coneStack">
-        <div class="cone"></div>
+        <img class="px cone-art" src="art/cone.webp" alt="">
       </div>
     </div>
 
@@ -369,6 +383,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -415,7 +430,7 @@
       { id: 'choco', name: '초코', color: '#8d5524', btnBg: '#f3e5d8', textLight: true },
       { id: 'mint', name: '민트', color: '#63e6be', btnBg: '#e6fcf5' }
     ];
-    const CUSTOMERS = ['🐱', '🐰', '🐻', '🐶', '🐼', '🦊', '🐯'];
+    const CUSTOMERS = ['cust_somi', 'cust_mom', 'cust_boy', 'cust_granny'];
 
     let isPlaying = false;
     let timeLeft = 90;
@@ -451,7 +466,7 @@
         const btn = document.createElement('button');
         btn.className = 'flavor-btn';
         btn.style.background = fl.btnBg;
-        btn.innerHTML = `<span class="dot" style="background:${fl.color};"></span><span>${fl.name}</span>`;
+        btn.innerHTML = `${pic('ice_' + (fl.id === 'strawberry' ? 'berry' : fl.id))}<span>${fl.name}</span>`;
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           if (!isPlaying) return;
@@ -469,7 +484,7 @@
     }
 
     function nextOrder() {
-      customerEmoji.textContent = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      customerEmoji.innerHTML = pic(CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)]);
       const count = Math.random() < 0.55 ? 2 : 3;
       order = [];
       for (let i = 0; i < count; i++) {
@@ -488,11 +503,10 @@
     }
 
     function renderCone() {
-      let html = '<div class="cone"></div>';
+      let html = pic('cone', 'cone-art');
       built.forEach(id => {
         const fl = FLAVORS.find(f => f.id === id);
-        const txtColor = fl.textLight ? '#fff' : '#3d2c35';
-        html += `<div class="scoop" style="background:${fl.color}; color:${txtColor};">${fl.name}</div>`;
+                html += `<img class="px scoop-art" src="art/scoop_${id === 'strawberry' ? 'berry' : id}.webp" alt="${fl.name}">`;
       });
       coneStack.innerHTML = html;
     }

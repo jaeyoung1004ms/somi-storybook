@@ -416,6 +416,24 @@
 
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1.4fr); } .topbar { grid-column: 1 / -1; } .order-area { grid-area: 2 / 1; padding: 6px 10px; } .bakery-stage { grid-area: 3 / 1; } .controls-panel { grid-area: 2 / 2 / 4 / 3; justify-content: center; gap: 5px; min-height: 0; } .step-row { padding: 3px 8px; } .opt-btn { padding: 7px 4px; } .act-btn { padding: 9px; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_cake.webp) center/cover;}
+
+.bakery-stage{background:url(art/bg_cake.webp) center 70%/cover;}
+.msg-banner{z-index:6;}
+@media (max-width:600px){.cake-stack{margin-top:48px}}
+.customer-emoji{font-size:76px;}
+.opt-btn img.px{font-size:1.9em;vertical-align:middle;}
+.chip img.px{font-size:1.5em;vertical-align:middle;}
+img.mintbag{filter:hue-rotate(165deg) saturate(.8);}
+.cake-stack img.cake-base{width:min(170px,20vh);height:auto;}
+.cake-cream{width:min(150px,18vh);height:min(40px,4.8vh);border-radius:50%;margin-bottom:max(-44px,-5.4vh);position:relative;}
+.cake-topping{position:relative;}
+.cake-topping img.px{font-size:1.5em;}
+img.gift{font-size:min(160px,22vh);}
+@media (max-height:520px){.customer-emoji{font-size:48px}.opt-btn img.px{font-size:1.3em}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -428,13 +446,13 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="order-area">
       <div class="customer-wrap">
-        <div class="customer-emoji" id="customerEmoji">🐰</div>
+        <div class="customer-emoji" id="customerEmoji"><img class="px" src="art/cust_somi.webp" alt=""></div>
         <div>
           <div class="order-title">이 케이크로 만들어 주세요!</div>
           <div class="order-chips" id="orderChips"></div>
@@ -495,6 +513,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -536,24 +555,24 @@
 
 
     const BASES = [
-      { id: 'vanilla', name: '바닐라빵', emoji: '🍞', color: '#ffe8a3' },
-      { id: 'choco', name: '초코빵', emoji: '🍫', color: '#8d5524' },
-      { id: 'berry', name: '딸기빵', emoji: '💗', color: '#ffb3c6' }
+      { id: 'vanilla', name: '바닐라빵', emoji: pic('sheet_vanilla'), art: 'sheet_vanilla', color: '#ffe8a3' },
+      { id: 'choco', name: '초코빵', emoji: pic('sheet_choco'), art: 'sheet_choco', color: '#8d5524' },
+      { id: 'berry', name: '딸기빵', emoji: pic('sheet_berry'), art: 'sheet_berry', color: '#ffb3c6' }
     ];
 
     const CREAMS = [
-      { id: 'white', name: '생크림', emoji: '🥛', color: '#ffffff' },
-      { id: 'pink', name: '딸기크림', emoji: '🎀', color: '#ff8fab' },
-      { id: 'mint', name: '민트크림', emoji: '🌿', color: '#96f2d7' }
+      { id: 'white', name: '생크림', emoji: pic('bag_white'), color: '#ffffff' },
+      { id: 'pink', name: '딸기크림', emoji: pic('bag_pink'), color: '#ff8fab' },
+      { id: 'mint', name: '민트크림', emoji: pic('bag_pink', 'mintbag'), color: '#96f2d7' }
     ];
 
     const TOPPINGS = [
-      { id: 'strawberry', name: '딸기', emoji: '🍓' },
-      { id: 'cherry', name: '체리', emoji: '🍒' },
-      { id: 'star', name: '별사탕', emoji: '⭐' }
+      { id: 'strawberry', name: '딸기', emoji: pic('strawberry') },
+      { id: 'cherry', name: '체리', emoji: pic('cherry') },
+      { id: 'star', name: '별사탕', emoji: pic('sprinkle') }
     ];
 
-    const CUSTOMERS = ['🐰', '🐻', '🐱', '🐶', '🐼', '🦊', '🐯'];
+    const CUSTOMERS = ['cust_somi', 'cust_mom', 'cust_boy', 'cust_granny'];
 
     let isPlaying = false;
     let timeLeft = 90;
@@ -609,7 +628,7 @@
     }
 
     function nextOrder() {
-      customerEmoji.textContent = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      customerEmoji.innerHTML = pic(CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)]);
       order = {
         base: BASES[Math.floor(Math.random() * BASES.length)],
         cream: CREAMS[Math.floor(Math.random() * CREAMS.length)],
@@ -638,7 +657,7 @@
       } else {
         if (build.base) {
           const b = BASES.find(x => x.id === build.base);
-          html += `<div class="cake-base" style="background:${b.color};">${b.name}</div>`;
+          html += pic(b.art, 'cake-base');
         }
         if (build.cream) {
           const c = CREAMS.find(x => x.id === build.cream);
@@ -671,6 +690,7 @@
         beep(659, 0.08);
         setTimeout(() => beep(880, 0.14), 80);
         msgBanner.textContent = `🎉 완벽한 케이크! +${coinGain}코인`;
+        cakeStack.innerHTML = pic('giftbox', 'gift') + '<div class="cake-plate"></div>';
         serving = true;
         setTimeout(() => {
           serving = false;

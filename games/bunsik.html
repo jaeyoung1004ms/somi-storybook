@@ -443,6 +443,16 @@
       .big-btn { padding: 12px; font-size: 19px; }
     }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_bunsik.webp) center/cover;}
+
+.customer-area{background:url(art/bg_bunsik.webp) center/cover;}
+.customer-face{font-size:clamp(90px,16vmin,140px);}
+img.dish{font-size:2.2em;vertical-align:middle;}
+img.served{font-size:2.4em;}
+@media (max-height:520px){.customer-face{font-size:60px}img.dish{font-size:1.6em}img.served{font-size:1.5em}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -455,12 +465,12 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="customer-area">
-      <div class="customer-face" id="customerFace">🐰</div>
+      <div class="customer-face" id="customerFace"><img class="px" src="art/cust_somi.webp" alt=""></div>
       <div class="order-bubble">
         <div class="order-title" id="orderTitle">김밥 주세요!</div>
         <div class="price" id="orderPrice"></div>
@@ -497,7 +507,7 @@
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🍢 소미의 분식가게</h1>
+      <h1><img class="px" src="art/pot_tteok.webp" alt=""> 소미의 분식가게</h1>
       <p>귀여운 손님들이 주문한<br/>김밥 · 떡볶이 · 어묵을 만들어 주세요!<br/>재료를 다 담고 <b>[완성!]</b> 버튼을 눌러요.</p>
       <div class="mode-btns">
         <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (90초)</button>
@@ -519,6 +529,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 다른 곳(마을, 백업)도 읽으므로 이름을 바꾸지 말 것
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
 
     function loadSave() {
@@ -568,18 +579,18 @@
       { id: 'egg', name: '계란', emoji: '🥚' },
       { id: 'tteok', name: '떡', emoji: '<svg viewBox="0 0 40 40"><g fill="#fffdf6" stroke="#c9ab84" stroke-width="2"><rect x="3" y="9" width="33" height="10" rx="5" transform="rotate(-18 20 14)"/><rect x="4" y="23" width="33" height="10" rx="5" transform="rotate(-8 20 28)"/></g></svg>' },
       { id: 'sauce', name: '소스', emoji: '🌶️' },
-      { id: 'odeng', name: '어묵', emoji: '🍢' }
+      { id: 'odeng', name: '어묵', emoji: pic('eomuk') }
     ];
 
     const MENUS = [
-      { name: '맛있는 김밥', price: 800, recipe: ['seaweed', 'rice', 'egg'] },
-      { name: '매콤 떡볶이', price: 600, recipe: ['tteok', 'sauce'] },
-      { name: '따끈 어묵탕', price: 400, recipe: ['odeng', 'odeng'] },
-      { name: '스페셜 떡볶이', price: 900, recipe: ['tteok', 'odeng', 'sauce'] },
-      { name: '계란 어묵 김밥', price: 1000, recipe: ['seaweed', 'rice', 'egg', 'odeng'] }
+      { name: '맛있는 김밥', price: 800, art: 'gimbap', recipe: ['seaweed', 'rice', 'egg'] },
+      { name: '매콤 떡볶이', price: 600, art: 'tteokbokki', recipe: ['tteok', 'sauce'] },
+      { name: '따끈 어묵탕', price: 400, art: 'eomuk', recipe: ['odeng', 'odeng'] },
+      { name: '스페셜 떡볶이', price: 900, art: 'pot_tteok', recipe: ['tteok', 'odeng', 'sauce'] },
+      { name: '계란 어묵 김밥', price: 1000, art: 'gimbap', recipe: ['seaweed', 'rice', 'egg', 'odeng'] }
     ];
 
-    const CUSTOMERS = ['🐰', '🐻', '🐱', '🐶', '🐼', '🦊', '🐯', '🐸'];
+    const CUSTOMERS = ['cust_somi', 'cust_mom', 'cust_boy', 'cust_granny'];
 
     // 게임 상태
     let timeLeft = 90;
@@ -643,9 +654,9 @@
       isBusy = false;
 
       $('orderPrice').textContent = won(randomMenu.price);
-      customerFaceEl.textContent = randomCustomer;
+      customerFaceEl.innerHTML = pic(randomCustomer);
       customerFaceEl.className = 'customer-face';
-      orderTitleEl.textContent = `${randomMenu.name} 주세요!`;
+      orderTitleEl.innerHTML = `${pic(randomMenu.art, 'dish')} ${randomMenu.name} 주세요!`;
       renderOrderRecipe();
       renderPlate();
     }
@@ -721,6 +732,7 @@
         earned += 10;
         scoreEl.textContent = score;
         earn(10, score);
+        plateEl.innerHTML = pic(currentOrder.art, 'served');
         customerFaceEl.className = 'customer-face happy';
         burst(customerFaceEl);
         beep(660, 0.08);
@@ -750,7 +762,7 @@
       for (let i = 0; i < 14; i++) {
         const e = document.createElement('i');
         e.className = 'p';
-        e.textContent = ['⭐', '💖', '✨', '💗'][i % 4];
+        if (i % 2) e.innerHTML = pic('heart'); else e.textContent = i % 4 ? '✨' : '⭐';
         e.style.cssText = `left:${x}px;top:${y}px;font-style:normal;font-size:${18 + i % 3 * 8}px`;
         document.body.append(e);
         const a = i / 14 * 6.28, d = 80 + Math.random() * 90;
