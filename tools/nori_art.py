@@ -116,18 +116,42 @@ if have('fix-cake-icecream-parts.png'):
             Image.fromarray(f).save(f'{out}/art/holder_front.webp', lossless=True)
             print('holder', im.size, 'hole', np.where(hole)[1].min(), np.where(hole)[1].max(), ys.min(), ys.max())
         print(n, im.size); im.save(f'{out}/art/{n}.webp', lossless=True)
-# 케이크 위에 뿌린 별사탕 (도형으로 찍음)
+# 케이크 위 토핑 판. 크림 덮개 윗면에 맞춘 그림: 빵 너비 = 200px, 윗면 가운데 = (100, 64)
 from PIL import ImageDraw
-def star_sprinkle():
-    im = Image.new('RGBA', (100, 46), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    col = {'y': ((255, 212, 59), (196, 127, 23)), 'p': ((255, 143, 171), (194, 70, 110)), 's': ((116, 192, 252), (40, 110, 180))}
-    for x, y, r, c in [(34, 9, 7, 'y'), (57, 8, 6, 'p'), (76, 14, 6, 's'), (18, 19, 6, 's'), (47, 21, 9, 'y'), (66, 27, 7, 'y'),
-                       (29, 30, 7, 'p'), (84, 27, 5, 'p'), (50, 37, 6, 's'), (13, 31, 4, 'y'), (71, 38, 4, 'y')]:
-        pts = [(x + np.sin(i * np.pi / 5) * (r if i % 2 == 0 else r * .5), y - np.cos(i * np.pi / 5) * (r if i % 2 == 0 else r * .5)) for i in range(10)]
-        d.polygon([(px + 1, py + 2) for px, py in pts], fill=(90, 42, 26, 60))
-        d.polygon(pts, fill=col[c][0], outline=col[c][1]); d.point((x - 1, y - 2), fill=(255, 255, 255))
+def top_layers():
+    # 딸기: 꼭지를 떼고 뾰족한 쪽을 위로 세운 모양 (작게 그려 두 배로 키운 도트)
+    W, H = 19, 21
+    yy, xx = np.mgrid[0:H, 0:W]
+    v = (yy - 1) / (H - 3)                                   # 0 = 뾰족한 끝, 1 = 평평한 밑
+    half = 8.2 * np.where(v < .72, np.sin(np.clip(v, 0, .72) / .72 * np.pi / 2) ** .8, 1 - ((v - .72) / .28) ** 2 * .3)
+    body = (v >= 0) & (v <= 1) & (np.abs(xx - 9) <= half + .35)
+    a = np.zeros((H, W, 4), np.uint8)
+    a[body] = (232, 62, 66, 255)
+    a[body & (xx - 9 > half * .45)] = (199, 40, 52, 255)                     # 그늘
+    a[body & (v > .9)] = (199, 40, 52, 255)
+    for x, y in [(7, 6), (6, 7), (6, 8), (5, 10)]:                           # 반짝임
+        a[y, x] = (255, 160, 160, 255)
+    for x, y in [(9, 4), (11, 7), (8, 10), (13, 11), (5, 14), (10, 14), (14, 15), (7, 17), (12, 18)]:  # 씨
+        a[y, x] = (255, 216, 102, 255)
+    a[ndimage.binary_dilation(body) & ~body] = (130, 30, 35, 255)
+    o = Image.fromarray(a).resize((W * 2, H * 2), Image.NEAREST)
+    im = Image.new('RGBA', (200, 132)); d = ImageDraw.Draw(im)
+    for x, y in [(100, 53), (60, 66), (140, 66), (79, 85), (121, 85)]:        # y = 딸기 바닥, 뒤부터
+        d.ellipse((x - 19, y - 6, x + 19, y + 5), fill=(90, 42, 26, 55))
+        im.alpha_composite(o, (x - o.width // 2, y - o.height))
+    im.save(f'{out}/art/strawberry_top.webp', lossless=True)
+    # 별사탕: 작은 별을 윗면 전체에 고루
+    im = Image.new('RGBA', (200, 132)); d = ImageDraw.Draw(im)
+    col = [((255, 212, 59), (196, 127, 23)), ((255, 143, 171), (194, 70, 110)), ((116, 192, 252), (40, 110, 180))]
+    for k in range(34):                                                      # 해바라기 씨 배열
+        t = k * 2.39996; q = ((k + .5) / 34) ** .5
+        x, y = 100 + np.cos(t) * q * 80, 62 + np.sin(t) * q * 36
+        rad = (5, 4, 4.5)[k % 3]
+        pts = [(x + np.sin(i * np.pi / 5) * (rad if i % 2 == 0 else rad * .5), y - np.cos(i * np.pi / 5) * (rad if i % 2 == 0 else rad * .5)) for i in range(10)]
+        d.polygon([(px + 1, py + 1) for px, py in pts], fill=(90, 42, 26, 60))
+        d.polygon(pts, fill=col[(k * 2 + k // 5) % 3][0], outline=col[(k * 2 + k // 5) % 3][1])
     im.save(f'{out}/art/sprinkle_top.webp', lossless=True)
-star_sprinkle()
+top_layers()
 # 낱개로 쓰는 것: (원래 그림, 잘라 낼 비율 왼 위 오른 아래)
 PIECES = {'one_strawberry': ('skew_strawberry', (.50, 0, 1, .46)), 'one_shine': ('skew_shine', (.42, 0, 1, .56)),
           'one_orange': ('skew_orange', (.50, 0, 1, .44)), 'one_rose': ('rose_bunch', (.28, 0, .72, .34)),

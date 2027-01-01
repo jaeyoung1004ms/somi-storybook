@@ -431,18 +431,18 @@ img.mintbag{filter:hue-rotate(165deg) saturate(.8);}
 .cake-box{--w:min(180px,21vh,58cqh);position:relative;width:var(--w);height:var(--w);margin:0 calc(var(--w)*.16);}
 .cake-box>*{position:absolute;}
 .cake-box img.cake-base{left:0;top:calc(var(--w)*.07);width:var(--w);height:auto;z-index:2;}
+.cake-box img.cake-base.under{clip-path:inset(36% 0 0 0);}
 .cake-box img.cake-cap{left:calc(var(--w)*-.02);top:calc(var(--w)*.027);width:calc(var(--w)*1.04);height:auto;z-index:3;}
 .cake-box .cake-dish{left:calc(var(--w)*-.16);top:calc(var(--w)*.76);width:calc(var(--w)*1.32);height:calc(var(--w)*.22);border-radius:50%;background:#fff;border-bottom:calc(var(--w)*.045) solid #ced4da;box-sizing:border-box;box-shadow:0 2px 0 #0001;z-index:1;}
-.cake-box .cake-topping{left:calc(var(--w)*.29);top:calc(var(--w)*.015);width:calc(var(--w)*.42);height:calc(var(--w)*.42);margin:0;z-index:4;}
-.cake-box .cake-topping::before{content:'';position:absolute;left:14%;right:14%;bottom:6%;height:16%;border-radius:50%;background:#5a2a1a;opacity:.22;}
+.cake-box img.cake-layer{left:0;top:calc(var(--w)*-.06);width:var(--w);height:calc(var(--w)*.66);z-index:4;}
+.cake-box .cake-topping{left:calc(var(--w)*.332);top:calc(var(--w)*-.03);width:calc(var(--w)*.4);height:calc(var(--w)*.4);margin:0;z-index:4;}
+.cake-box .cake-topping::before{content:'';position:absolute;left:14%;width:56%;bottom:-3%;height:14%;border-radius:50%;background:#5a2a1a;opacity:.22;}
 .cake-box .cake-topping img.px{position:relative;width:100%;height:100%;font-size:inherit;}
-.cake-box .cake-topping.strewn{left:calc(var(--w)*.14);top:calc(var(--w)*.06);width:calc(var(--w)*.72);height:calc(var(--w)*.331);}
-.cake-box .cake-topping.strewn::before{display:none;}
-.cake-box.down2 .cake-topping.strewn{top:calc(var(--w)*.55);}
 .cake-box.down1 img.cake-cap{top:calc(var(--w)*.16);}
-.cake-box.down2 .cake-topping{top:calc(var(--w)*.5);}
-img.gift{font-size:min(160px,22vh);}
-@media (max-height:520px){.customer-emoji{font-size:48px}.opt-btn img.px{font-size:1.3em}}
+.cake-box.down1 img.cake-layer{top:calc(var(--w)*.073);}
+.cake-box.down1 .cake-topping{top:calc(var(--w)*.103);}
+.cake-box.down2 img.cake-layer{top:calc(var(--w)*.42);}
+.cake-box.down2 .cake-topping{top:calc(var(--w)*.49);}
 </style>
 </head>
 <body>
@@ -668,10 +668,11 @@ img.gift{font-size:min(160px,22vh);}
         // 빵이 아직 없으면 크림과 토핑은 접시까지 내려앉음
         const down = build.base ? 0 : build.cream ? 1 : 2;
         html = `<div class="cake-box down${down}"><div class="cake-dish"></div>`;
-        if (build.base) html += pic(BASES.find(x => x.id === build.base).art, 'cake-base');
+        if (build.base) html += pic(BASES.find(x => x.id === build.base).art, build.cream ? 'cake-base under' : 'cake-base');
         if (build.cream) html += pic(CREAMS.find(x => x.id === build.cream).cap, 'cake-cap');
-        if (build.topping) html += build.topping === 'star' ? `<div class="cake-topping strewn">${pic('sprinkle_top')}</div>`
-          : `<div class="cake-topping">${TOPPINGS.find(x => x.id === build.topping).emoji}</div>`;
+        // 체리는 한 알을 한가운데에, 딸기와 별사탕은 윗면 크기에 맞춘 그림판을 얹음
+        if (build.topping === 'cherry') html += `<div class="cake-topping">${pic('cherry')}</div>`;
+        else if (build.topping) html += pic(build.topping === 'star' ? 'sprinkle_top' : 'strawberry_top', 'cake-layer');
         html += '</div>';
       }
       cakeStack.innerHTML = html;
