@@ -7,7 +7,7 @@
 nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:#f6f4ef;padding:8px 0;z-index:2}
 button,.btn,select,input,textarea{font:inherit;color:inherit;border:1px solid #cfcabc;border-radius:10px;background:#fff;padding:9px 13px}
 button{cursor:pointer;white-space:nowrap}button.on,button.main{background:#232946;border-color:#232946;color:#fff}button:disabled{opacity:.5}
-.card{background:#fff;border:1px solid #e4e0d4;border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.steps{display:flex;gap:4px;margin:8px 0}.steps span{flex:1;text-align:center;font-size:13px;padding:5px 2px;border-radius:8px;background:#eeebe2;color:#8a8d9e}.steps span.on{background:#ffd9e2;color:#a8214b;font-weight:700}.pick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.pick button{padding:7px 11px}.card{background:#fff;border:1px solid #e4e0d4;border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:120px}.sub{color:#70748a;font-size:14px}
 .bar{height:7px;border-radius:4px;background:#d9486e;margin-top:6px}
 label{display:flex;gap:8px;align-items:flex-start;padding:4px 0}summary{cursor:pointer;font-weight:700}
@@ -29,7 +29,7 @@ const el=(tag,a={},...kids)=>{const e=document.createElement(tag);for(const[k,v]
 let tt;const toast=t=>{$('#toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',2600)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('복사했어요. 클로드에게 붙여 넣으세요')}catch(e){prompt('길게 눌러 복사하세요',t)}};
 const code=()=>(js(get('somi-keep'),{}).code)||get('parent-code');
-async function rpc(fn,body){let r;try{r=await fetch(API+fn,{method:'POST',headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'})}catch(e){throw Error('offline')}if(r.ok)return r.json();throw Error((await r.json().catch(()=>({}))).message||'http '+r.status)}
+async function rpc(fn,body){let r;try{r=await fetch(API+fn,{method:'POST',headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'})}catch(e){throw Error('offline')}if(r.ok){const t=await r.text();return t?JSON.parse(t):null}throw Error((await r.json().catch(()=>({}))).message||'http '+r.status)}
 const why=e=>e.message==='offline'?'인터넷에 연결되지 않았어요':e.message==='bad code'?'가족 코드가 맞지 않아요':'불러오지 못했어요 ('+e.message+')';
 
 // 마을의 장소. 놀이 카드의 놀이들은 games/index.html에서 읽어 옴
@@ -70,8 +70,7 @@ const views={
  ask(){if(!code())return[connect()];if(!reqs)return[el('p',{className:'sub'},reqErr||'불러오는 중…'),reqErr&&el('button',{onclick:asks},'다시')];
   const S={new:'✉️ 새 부탁',making:'✂️ 만드는 중',done:'🎁 선물 보냄',skip:'넘김'};
   return[el('div',{className:'row'},el('span',{className:'grow sub'},'디자인 공방에서 소미가 보낸 옷'),el('button',{onclick:asks},'새로 고침')),
-   reqs.length?reqs.map(r=>el('div',{className:'card'},el('div',{className:'row'},el('b',{className:'grow'},r.title||'이름 없는 옷'),el('span',{className:'sub'},S[r.status]||r.status)),el('div',{className:'sub'},new Date(r.at).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})+'에 보냄'),
-     picture(r),r.status==='new'&&el('button',{className:'main',onclick:()=>copy(`소미 옷 부탁 확인해 줘. '${r.title}' (부탁 번호 ${r.id.slice(0,8)})`)},'만들어 달라고 복사'))):el('div',{className:'card'},'아직 받은 부탁이 없어요.')]},
+   reqs.length?reqs.map(letter):el('div',{className:'card'},'아직 받은 부탁이 없어요.')]},
  open(){if(!sch)return[el('p',{className:'sub'},schErr||'불러오는 중…')];const tok=get(TK),today=day(0);
   const t=el('input',{type:'password',placeholder:'github_pat_…',autocomplete:'off'});
   return[el('p',{className:'sub'},'정한 날 아침 6시에 열리고 우체통에 소식이 가요. 비우면 닫혀요. 저장하면 1~2분 뒤 태블릿에 반영돼요.'),
@@ -81,6 +80,27 @@ const views={
   return[el('div',{className:'card'},a,el('p',{},el('button',{className:'main',onclick:()=>{if(a.value.trim())put([{t:a.value.trim(),d:day(0)},...L])}},'적어 두기'))),
    L.map((x,i)=>el('div',{className:'card'},el('div',{style:'white-space:pre-wrap'},x.t),el('div',{className:'row'},el('span',{className:'sub grow'},x.d),el('button',{onclick:()=>copy('소미의 놀이터 아이디어야. 같이 다듬어 줘.\n\n'+x.t)},'복사'),el('button',{onclick:()=>{if(confirm('이 메모를 지울까요?'))put(L.filter((_,j)=>j!==i))}},'지우기')))),
    L.length>1&&el('button',{onclick:()=>copy('소미의 놀이터 아이디어 모음이야. 먼저 할 것을 같이 정해 줘.\n\n- '+L.map(x=>x.t).join('\n- '))},'모두 복사'),el('p',{className:'sub'},'메모는 이 기기에만 저장돼요.')]}};
+
+// ---- 부탁 편지 한 장: 단계, 답장(소미 우체통으로 감), 만드는 방법(클로드에게 알려 줌). 아직 안 보낸 고름은 drafts에 ----
+const STEP=['받았어','만드는 중','선물 도착'],STK=['💖','👍','🌟','🎀','😍','✂️'],PLAN={as:'그린 그대로',pickle:'피클이 예쁘게',later:'다음에'},drafts={};
+const stepOf=r=>r.status==='done'?2:r.status==='making'||(r.reply||{}).stage==='making'?1:r.reply?0:-1;
+function letter(r){const d=drafts[r.id]||(drafts[r.id]={stage:stepOf(r)>0?'making':'got',plan:'',sticker:'💖',msg:'',...r.reply}),done=r.status==='done',now=stepOf(r);
+  const pick=(L,key)=>el('div',{className:'pick'},L.map(([v,t])=>el('button',{className:d[key]===v?'on':'','aria-pressed':String(d[key]===v),onclick:e=>{d[key]=d[key]===v&&key==='plan'?'':v;render()}},t)));
+  return el('div',{className:'card'},el('div',{className:'row'},el('b',{className:'grow'},r.title||'이름 없는 옷'),r.status==='skip'&&el('span',{className:'sub'},'넘김')),
+    el('div',{className:'sub'},when(r.at)+'에 보냄'),picture(r),
+    el('div',{className:'steps'},STEP.map((t,i)=>el('span',{className:i<=now?'on':''},t))),
+    r.reply&&el('div',{className:'sub'},`보낸 답장 ${r.reply.sticker} ${r.reply.msg} (${when(r.reply.at)})`),
+    !done&&[el('div',{className:'sub'},'지금 단계'),pick([['got',STEP[0]],['making',STEP[1]]],'stage')],
+    el('div',{className:'sub'},'소미에게 답장'),pick(STK.map(t=>[t,t]),'sticker'),
+    el('input',{type:'text',maxLength:60,value:d.msg,placeholder:done?'마음에 들어?':'멋지다! 아빠가 만들어 볼게',oninput:e=>d.msg=e.target.value}),
+    !done&&[el('div',{className:'sub'},'어떻게 만들까요? (소미에게는 안 보여요)'),pick(Object.entries(PLAN),'plan')],
+    el('div',{className:'row'},el('button',{className:'main',onclick:e=>send(r,d,e.target)},'소미에게 보내기'),
+      !done&&d.plan!=='later'&&el('button',{onclick:()=>copy(`소미 옷 부탁 확인해 줘. '${r.title}' (부탁 번호 ${r.id.slice(0,8)})${d.plan?'\n만드는 방법: '+PLAN[d.plan]:''}`)},'클로드에게 만들어 달라고 복사')));}
+const when=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+async function send(r,d,btn){btn.disabled=true;const x={stage:r.status==='making'?'making':d.stage,plan:d.plan,sticker:d.sticker,msg:d.msg.trim()};
+  try{await rpc('somi_reply',{p_code:code(),p_id:r.id,p_stage:x.stage,p_plan:x.plan,p_sticker:x.sticker,p_msg:x.msg});
+    const same=r.reply&&['stage','sticker','msg'].every(k=>r.reply[k]===x[k]);r.reply={...x,at:same?r.reply.at:new Date().toISOString()};delete drafts[r.id];toast(same?'저장했어요':'보냈어요. 소미가 놀이터를 열면 우체통에 가요')}
+  catch(e){toast(why(e))}render()}
 
 // ---- 부탁 그림: 끝낸 것은 옷 그림, 아직인 것은 옷장의 디자인 공방으로 다시 그림 ----
 let reqs=null,reqErr='',studio=null;const pics={};

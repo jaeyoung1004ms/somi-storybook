@@ -50,6 +50,7 @@ GitHub Pages로 배포되는 아이용 전자 동화책 PWA. 빌드 과정 없�
 ## 아빠 관리실 (`parent/`, 2027-01-01 만듦)
 - 주소 `/parent/`(마을에서는 이어지지 않음). 자주·덜 가는 곳, 소미의 옷 부탁, 여는 날, 아이디어 메모. 가족 코드는 `parent-code`, 메모는 `parent-notes`(`somi-`가 아니라 백업 안 함).
 - 방문 횟수 `somi-visits`는 `play/index.html`의 `countVisit()`(마을에서 들어갈 때)와 `games/index.html`이 적음. 새 장소를 더하면 `parent/index.html`의 `PLACES`에 한 줄.
+- 답장(2027-01-01): 관리실의 부탁 편지에서 단계·스티커·한 줄·만드는 방법을 고르면 `somi.reply`에 적힘(함수 `somi_reply`). 마을 우체통이 `somi_requests`로 받아 `somi-dad`에 두고 '아빠의 답장' 편지로 보여 줌(기록 지키기에 연결한 기기만). '선물 도착'은 `closet.requests.status='done'`이면 저절로.
 - 부탁 목록은 Supabase 함수 `public.somi_requests(p_code)`(가족 코드 확인 뒤 `closet.requests` 읽기만). 여는 날은 GitHub API로 `play/new.js`(패션 배틀은 `battle.js`도)를 main에 바로 고침 → **작업 전에 main을 새로 받을 것.**
 
 ## 확장 마스터 플랜 (2026-12-31)

@@ -24,6 +24,10 @@ function letters(P,books,peek){
     for(const d in by){const n=by[d].filter(i=>!nws.s.includes(i)).length;A.push({id:'n:'+d,d,ic:'closet',t:`새 옷 ${n||by[d].length}개`,s:'옷장에 신상이 들어왔어요!',go:'../closet/',b:'보러 가기',un:n>0,set:cl(by[d])})}
   }
   if(P.books)for(const b of books)A.push({id:'b:'+b.id,d:b.added||'',img:'../'+b.cover.replace(/^\.\//,''),t:b.title,s:'도서관에 새 책이 왔어요!',go:'book',b:'읽으러 가기',un:!has('books',b.id),set:mark('books',[b.id])});
+  // 아빠의 답장(아빠 관리실에서 보냄, 서버에서 받아 somi-dad에 둠). 단계가 바뀌거나 새 답장이 오면 다시 새 편지
+  for(const r of get('somi-dad',[])){const y=r.reply;if(!y)continue;const n=r.status==='done'?2:r.status==='making'||y.stage==='making'?1:0,key=`${r.id}|${n}|${y.at}`,id='r:'+r.id;
+    const say=y.msg||['네 그림 잘 받았어!','지금 열심히 만들고 있어!','선물이 도착했어! 옷장을 열어 봐'][n];
+    A.push({id,d:day(Date.parse(y.at)),em:y.sticker||'💌',t:`아빠의 답장: ${r.title||'네가 그린 옷'}`,s:`<span class="msg">${esc(say)}</span><span class="steps">${['받았어','만드는 중','선물 도착'].map((t,i)=>`<i class="${i<=n?'on':''}">${t}</i>`).join('')}</span>`,say,stay:true,b:'확인',un:!has('dad',key),set:mark('dad',[key])});}
   const pg=new Map(PAGES),used=new Set,add=(d,i)=>{i=i.filter(k=>pg.has(k)&&!used.has(k));if(!i.length)return;i.forEach(k=>used.add(k));A.push({id:'c:'+d+i[0],d,img:`../paint/img/${i[0]}.webp`,t:i.slice(0,3).map(k=>pg.get(k)).join(', ')+(i.length>3?` 등 ${i.length}장`:''),s:'새 색칠 그림이 왔어요!',go:'../paint/',b:'칠하러 가기',un:i.some(k=>!has('pages',k)),set:mark('pages',i)})};
   for(const d in PAGE_OLD)add(d,PAGE_OLD[d].split(' '));for(const x of P.pb||[])add(x.d,x.i);
   const left=PAGES.map(p=>p[0]).filter(k=>!used.has(k));if(left.length){const x={d:day(Date.now()),i:left};(P.pb=P.pb||[]).push(x);add(x.d,left)}
