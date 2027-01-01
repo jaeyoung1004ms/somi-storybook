@@ -191,6 +191,12 @@ GitHub Pages로 배포되는 아이용 전자 동화책 PWA. 빌드 과정 없�
 - **토큰 아끼기**: 좌표를 눈으로 재는 확대 그림은 자동 맞춤이 틀렸을 때만. `preview`는 기본이 작은 그림, 자세히 볼 때만 `--big`. 여러 가지를 한 장에 모아 한 번만 보기. 시험·배포를 새로 짜지 말고 `ship`. `index.html`은 `META`가 길어서 `cut -c1-300`으로 볼 것. 같은 일을 두 번 넘게 손으로 하면 도구로 만들기.
 - 사용자 의견: 옷장 꾸미기가 방보다 먼저, 동작·상호작용은 꺼 둠, 아이콘은 단순한 파스텔, 모자는 머리에 맞게(크기 기준 NOTES), 어린이 옷은 배와 엉덩이를 덮게.
 
+## 소미 병원 (`hospital/`, 2027-01-01 1차 버전, 마을 입구는 아직 없음)
+- 바로 열기 `/hospital/`. 동물 병원과 어린이 병원, 하루 환자 3~5명, 도구 9가지, 칭찬 스티커, 소품 꾸미기, 진료 일기. 지는 것·시간 제한·주사·피 없음. 약은 '의사 선생님이 정해 준 만큼', 아기에게는 간식을 먹이지 않음(그대로 둘 것).
+- 내용은 `data.js`(환자 `P`, 증상 `SICK`, 단계 `STEP`), 본체 `game.js`. 기록 `somi-hospital`. 시험은 `window.HOSP`.
+- 그림은 `python3 tools/hospital_art.py 폴더`(pickle-closet `inbox/hospital-*.png`). 스티커 시트 `hospital-stickers.png`(1행 열·반창고·배 아이콘, 2행 별·하트·왕관, 3행 화분·곰인형·풍선)가 아직 없어 **임시 그림**. 오면 폴더에 넣고 다시 돌린 뒤 `hospital/sw.js` VERSION 올리기.
+- 마을 건물 그림은 보관함의 `build07.png`. 여는 날은 사용자가 정함. 마을에 이을 때 `parent/index.html`의 `PLACES`와 방문 횟수도.
+
 ## 놀이 카드 (`games/`, 2027-01-01 만듦)
 - 한 파일짜리 작은 놀이 34개(목록과 갈래 탭은 `games/index.html`). 새 놀이는 카드 한 줄, `sw.js`의 FILES, 횟수 기록이면 `keep.js`의 `COUNT`에도. 모음 화면은 `games/index.html`, 마을 왼쪽 아래 '놀이 카드' 단추(`play/index.html`의 `#minis`)로 들어가고 각 놀이의 '나가기'는 `../play/`. 서비스 워커 `games/sw.js`(고치면 VERSION 올리기).
 - 기록 `somi_playground_save` {coins, bunsikBest, magicPuzzleBest, fruitPeelBest, fishingBest, jumpRopeBest, escapeClears}(사용자가 정한 이름. `somi-`가 아니라서 `keep.js`의 `mine`에 따로 넣음). 저장할 때는 다시 읽어서 더함(다른 놀이의 값을 덮어쓰지 않게). 합치기는 `*Best`는 큰 값, `coins`와 `*Clears`는 `COUNT`.

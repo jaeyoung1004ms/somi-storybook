@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fdf3e4">
+<title>소미 병원</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../icons/play-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a id="home" href="../play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.500V20h-6v-5H9v5H3z" fill="#ff8fa8" stroke="#7a4a3a" stroke-width="1.600" stroke-linejoin="round"/></svg>놀이터</a>
+
+<section id="start" class="screen">
+  <h1>소미 병원</h1>
+  <p class="lead">어느 병원에서 일할까요?</p>
+  <div class="modes">
+    <button class="mode" data-m="a"><img src="art/bg_animal.webp" alt=""><img class="face" src="art/dog.webp" alt=""><b>동물 병원</b></button>
+    <button class="mode" data-m="k"><img src="art/bg_kid.webp" alt=""><img class="face" src="art/girl2.webp" alt=""><b>어린이 병원</b></button>
+  </div>
+</section>
+
+<section id="clinic" class="screen" hidden>
+  <header>
+    <button id="toStart" class="pill">병원 바꾸기</button>
+    <span id="queue" class="pill"></span>
+    <button id="decoBtn" class="pill">꾸미기</button>
+    <button id="diaryBtn" class="pill">진료 일기</button>
+    <button id="muteBtn" class="pill" aria-label="소리"></button>
+  </header>
+  <p id="say" aria-live="polite"></p>
+  <div id="main">
+    <div id="view"><div id="room">
+      <img id="bg" alt="">
+      <div id="decos"></div>
+      <div id="patient"><div id="shadow"></div><img id="who" alt=""><div id="fx"></div></div>
+      <div id="bubble"></div>
+      <button id="next" class="big" hidden></button>
+    </div></div>
+    <div id="tray"></div>
+  </div>
+</section>
+
+<div id="modal" hidden><div class="card"><div id="modalBody"></div></div></div>
+
+<script src="../lib/sound.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
