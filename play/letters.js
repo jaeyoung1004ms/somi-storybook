@@ -10,6 +10,7 @@ const PAGE_OLD={
 };
 // 이사 소식: [이름, 온 날, 그림, 제목, 설명, 갈 곳, 동네(home 반짝이 거리, plaza 광장, alley 배움 골목)]. 건물을 옮기면 한 줄 더할 것
 const MOVES=[
+  ['arcade','2027-01-01','img/th_winter_arcade.webp','게임장이 새로 생겼어요!','놀이 카드가 반짝이 거리의 게임장으로 이사했어요','../games/','home'],
   ['studio','2026-12-30','img/th_winter_studio.webp','디자인 공방이 이사했어요!','이제 반짝이 거리에 있어요. 네일 가게와 패션쇼장 옆집이에요','../closet/?go=design','home'],
   ['tower','2026-12-30','img/tower.webp','계산 탑이 이사했어요!','소미가 말한 대로 배움 골목으로 옮겼어요','../tower/','alley']
 ];
