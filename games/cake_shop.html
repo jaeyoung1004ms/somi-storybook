@@ -422,15 +422,22 @@ body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_cake.webp) cente
 
 .bakery-stage{background:url(art/bg_cake.webp) center 70%/cover;}
 .msg-banner{z-index:6;}
-@media (max-width:600px){.cake-stack{margin-top:48px}}
+@media (max-width:600px){.cake-stack{margin-top:48px}.opt-btn{min-width:0;padding-left:2px;padding-right:2px;font-size:14px}.step-label{width:48px}}
 .customer-emoji{font-size:76px;}
 .opt-btn img.px{font-size:1.9em;vertical-align:middle;}
 .chip img.px{font-size:1.5em;vertical-align:middle;}
 img.mintbag{filter:hue-rotate(165deg) saturate(.8);}
-.cake-stack img.cake-base{width:min(170px,20vh);height:auto;}
-.cake-cream{width:min(150px,18vh);height:min(40px,4.8vh);border-radius:50%;margin-bottom:max(-44px,-5.4vh);position:relative;}
-.cake-topping{position:relative;}
-.cake-topping img.px{font-size:1.5em;}
+.bakery-stage{container-type:size;}
+.cake-box{--w:min(180px,21vh,58cqh);position:relative;width:var(--w);height:var(--w);margin:0 calc(var(--w)*.16);}
+.cake-box>*{position:absolute;}
+.cake-box img.cake-base{left:0;top:calc(var(--w)*.07);width:var(--w);height:auto;z-index:2;}
+.cake-box img.cake-cap{left:calc(var(--w)*-.02);top:calc(var(--w)*.027);width:calc(var(--w)*1.04);height:auto;z-index:3;}
+.cake-box .cake-dish{left:calc(var(--w)*-.16);top:calc(var(--w)*.76);width:calc(var(--w)*1.32);height:calc(var(--w)*.22);border-radius:50%;background:#fff;border-bottom:calc(var(--w)*.045) solid #ced4da;box-sizing:border-box;box-shadow:0 2px 0 #0001;z-index:1;}
+.cake-box .cake-topping{left:calc(var(--w)*.29);top:calc(var(--w)*.015);width:calc(var(--w)*.42);height:calc(var(--w)*.42);margin:0;z-index:4;}
+.cake-box .cake-topping::before{content:'';position:absolute;left:14%;right:14%;bottom:6%;height:16%;border-radius:50%;background:#5a2a1a;opacity:.22;}
+.cake-box .cake-topping img.px{position:relative;width:100%;height:100%;font-size:inherit;}
+.cake-box.down1 img.cake-cap{top:calc(var(--w)*.16);}
+.cake-box.down2 .cake-topping{top:calc(var(--w)*.5);}
 img.gift{font-size:min(160px,22vh);}
 @media (max-height:520px){.customer-emoji{font-size:48px}.opt-btn img.px{font-size:1.3em}}
 </style>
@@ -561,9 +568,9 @@ img.gift{font-size:min(160px,22vh);}
     ];
 
     const CREAMS = [
-      { id: 'white', name: '생크림', emoji: pic('bag_white'), color: '#ffffff' },
-      { id: 'pink', name: '딸기크림', emoji: pic('bag_pink'), color: '#ff8fab' },
-      { id: 'mint', name: '민트크림', emoji: pic('bag_pink', 'mintbag'), color: '#96f2d7' }
+      { id: 'white', name: '생크림', emoji: pic('bag_white'), cap: 'cap_white', color: '#ffffff' },
+      { id: 'pink', name: '딸기크림', emoji: pic('bag_pink'), cap: 'cap_pink', color: '#ff8fab' },
+      { id: 'mint', name: '민트크림', emoji: pic('bag_pink', 'mintbag'), cap: 'cap_mint', color: '#96f2d7' }
     ];
 
     const TOPPINGS = [
@@ -651,22 +658,17 @@ img.gift{font-size:min(160px,22vh);}
     }
 
     function renderCake() {
-      let html = '<div class="cake-plate"></div>';
+      let html = '';
       if (!build.base && !build.cream && !build.topping) {
-        html += '<div class="cake-placeholder">아래 버튼으로 케이크를 꾸며주세요 🍰</div>';
+        html = '<div class="cake-plate"></div><div class="cake-placeholder">아래 버튼으로 케이크를 꾸며주세요 🍰</div>';
       } else {
-        if (build.base) {
-          const b = BASES.find(x => x.id === build.base);
-          html += pic(b.art, 'cake-base');
-        }
-        if (build.cream) {
-          const c = CREAMS.find(x => x.id === build.cream);
-          html += `<div class="cake-cream" style="background:${c.color};"></div>`;
-        }
-        if (build.topping) {
-          const t = TOPPINGS.find(x => x.id === build.topping);
-          html += `<div class="cake-topping">${t.emoji}</div>`;
-        }
+        // 빵이 아직 없으면 크림과 토핑은 접시까지 내려앉음
+        const down = build.base ? 0 : build.cream ? 1 : 2;
+        html = `<div class="cake-box down${down}"><div class="cake-dish"></div>`;
+        if (build.base) html += pic(BASES.find(x => x.id === build.base).art, 'cake-base');
+        if (build.cream) html += pic(CREAMS.find(x => x.id === build.cream).cap, 'cake-cap');
+        if (build.topping) html += `<div class="cake-topping">${TOPPINGS.find(x => x.id === build.topping).emoji}</div>`;
+        html += '</div>';
       }
       cakeStack.innerHTML = html;
     }

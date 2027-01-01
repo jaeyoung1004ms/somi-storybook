@@ -310,13 +310,27 @@ body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_icecream.webp) c
 
 .stage{background:url(art/bg_icecream.webp) center 75%/cover;}
 .customer-emoji{font-size:76px;}
-.flavor-btn img.px{font-size:min(60px,9vh);}
-.cone-stack img.cone-art{width:min(66px,9vh);height:auto;}
-.cone-stack img.scoop-art{width:min(86px,11.5vh);height:auto;margin-bottom:max(-24px,-3.2vh);position:relative;}
+.flavor-btn{min-width:0;}
+.flavor-btn img.px{font-size:min(60px,9vh);width:min(1.2em,100%);}
+.stage{container-type:size;}
+.cone-stack{--u:min(96px,19cqh);}
+.cone-seat{position:relative;width:var(--u);height:calc(var(--u)*1.7);z-index:1;flex:none;}
+.cone-seat img.px{position:absolute;height:auto;left:calc(var(--u)*.1);width:calc(var(--u)*.8);}
+.cone-seat img.holder-art,.cone-seat img.holder-front{bottom:0;}
+.cone-seat img.holder-art{z-index:1;}
+.cone-seat img.cone-art{top:0;z-index:2;}
+.cone-seat img.holder-front{z-index:3;}
+.cone-stack img.scoop-art{width:var(--u);height:auto;flex:none;margin-bottom:calc(var(--u)*-.3);position:relative;z-index:4;}
+.cone-stack img.scoop-art:nth-child(2){margin-bottom:calc(var(--u)*-.23);}
 @media (max-height:520px){.app{gap:5px}.customer-emoji{font-size:40px}.order-area{padding:3px 12px}.order-title{margin-bottom:2px}
 .flavor-btn{flex-direction:row;justify-content:center;padding:4px}.flavor-btn img.px{font-size:30px}.controls{gap:6px}.act-btn{padding:7px}
 .stage{padding-bottom:4px;min-height:0;overflow:hidden}.msg-banner{top:3px;left:8px;font-size:13px;max-width:34%}.cone-stack{min-height:0}
-.cone-stack img.cone-art{width:26px}.cone-stack img.scoop-art{width:36px;margin-bottom:-13px}}
+.cone-stack{--u:min(40px,21cqh)}}
+/* 콘 받침이 카운터 위에 놓이게: 배경의 카운터 윗면(위에서 66.8%)을 진열대 아래에서 10% 높이에 맞춤 */
+.stage{background:none;padding-bottom:0;overflow:hidden;}
+.stage::before{content:'';position:absolute;inset:0;background:url(art/bg_icecream.webp) no-repeat;
+  background-size:auto max(135cqh,56.25cqw);background-position:center calc(90cqh - .668 * max(135cqh,56.25cqw));}
+.cone-stack{margin-bottom:10cqh;}
 </style>
 </head>
 <body>
@@ -347,7 +361,7 @@ body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_icecream.webp) c
     <div class="stage">
       <div class="msg-banner" id="msgBanner">맛을 톡톡 눌러 콘 위에 쌓아요!</div>
       <div class="cone-stack" id="coneStack">
-        <img class="px cone-art" src="art/cone.webp" alt="">
+        <div class="cone-seat"><img class="px holder-art" src="art/holder.webp" alt=""><img class="px cone-art" src="art/cone.webp" alt=""><img class="px holder-front" src="art/holder_front.webp" alt=""></div>
       </div>
     </div>
 
@@ -466,7 +480,7 @@ body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_icecream.webp) c
         const btn = document.createElement('button');
         btn.className = 'flavor-btn';
         btn.style.background = fl.btnBg;
-        btn.innerHTML = `${pic('ice_' + (fl.id === 'strawberry' ? 'berry' : fl.id))}<span>${fl.name}</span>`;
+        btn.innerHTML = `${pic('scoop_' + (fl.id === 'strawberry' ? 'berry' : fl.id))}<span>${fl.name}</span>`;
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           if (!isPlaying) return;
@@ -503,7 +517,7 @@ body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_icecream.webp) c
     }
 
     function renderCone() {
-      let html = pic('cone', 'cone-art');
+      let html = '<div class="cone-seat">' + pic('holder', 'holder-art') + pic('cone', 'cone-art') + pic('holder_front', 'holder-front') + '</div>';
       built.forEach(id => {
         const fl = FLAVORS.find(f => f.id === id);
                 html += `<img class="px scoop-art" src="art/scoop_${id === 'strawberry' ? 'berry' : id}.webp" alt="${fl.name}">`;

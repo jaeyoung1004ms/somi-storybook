@@ -81,7 +81,7 @@ ART = [('game01-bunsik-food.png', 3, 3, 'tteokbokki tteokkochi eomuk sundae gimb
        ('game32-basket-items.png', 3, 3, 'i_basket i_apple i_berry i_orange i_pear i_cherry i_gold i_worm i_leaf'),
        ('game33-escape-items.png', 3, 3, 'x_key x_lock x_chest x_lantern x_scroll x_orb x_scope x_glass x_star'),
        ('game34-treasure-items.png', 3, 3, 'y_teddy y_tiara y_locket y_watch y_box y_cup y_diamond y_coins y_lens')]
-USE = set('tteokbokki gimbap eomuk pot_tteok cust_somi cust_mom cust_boy cust_granny coin heart sheet_vanilla sheet_berry sheet_choco giftbox bag_white bag_pink strawberry sprinkle cherry cone ice_vanilla ice_berry ice_mint ice_choco melted truffle heartmold mold batter redbean bungeo bungeo_burnt candy_mix sugarpot sunflower tulip basket wrapping ribbon tiara comb scissors dryer dough sauce cheese pepperoni pizza peel pizzabox gem_ruby gem_sapphire gem_emerald gem_star gem_amethyst gem_shell wand chest '
+USE = set('tteokbokki gimbap eomuk pot_tteok cust_somi cust_mom cust_boy cust_granny coin heart sheet_vanilla sheet_berry sheet_choco giftbox bag_white bag_pink strawberry sprinkle cherry melted truffle heartmold mold batter redbean bungeo bungeo_burnt candy_mix sugarpot sunflower tulip basket wrapping ribbon tiara comb scissors dryer dough sauce cheese pepperoni pizza peel pizzabox gem_ruby gem_sapphire gem_emerald gem_star gem_amethyst gem_shell wand chest '
           'm_back m_rabbit m_cat m_moon m_mushroom m_heart m_owl z_rabbit z_bush z_flag z_compass z_crown '
           'blk_coral blk_sky blk_yellow blk_mint blk_lavender blk_peach blk_rainbow '
           'scale weight_s weight_l apple pineapple watermelon s_star s_shield '
@@ -98,14 +98,24 @@ for name, c, r, ids in [a for a in ART if have(a[0])]:
         if i not in USE: continue
         if i[:2] in ('b_', 't_', 'w_') and i != 'w_wstar':   # 풍선·돌·구름은 여백 없이
             im.save(f'{out}/art/{i}.webp', lossless=True); continue
-        if i.startswith('ice_'):      # 콘 위의 아이스크림 덩어리만
-            im = im.crop((0, 0, im.width, int(im.height * .52))); im = im.crop(im.getbbox())
-            im.save(f'{out}/art/scoop_{i[4:]}.webp', lossless=True)
-            im = cut(name, c, r)[ids.split().index(i)]
-        if i.startswith('sheet_') or i in ('cone', 'dough', 'pizza', 'm_back', 'scale'):   # 겹쳐 쌓는 그림은 여백 없이
+        if i.startswith('sheet_') or i in ('dough', 'pizza', 'm_back', 'scale'):   # 겹쳐 쌓는 그림은 여백 없이
             im.save(f'{out}/art/{i}.webp', lossless=True)
         else:
             square(im, 192).save(f'{out}/art/{i}.webp', quality=92)
+# 케이크 크림 덮개, 아이스크림 스쿱, 빈 콘, 콘 받침대(뒤)와 콘을 감싸는 앞 테(holder_front)
+if have('fix-cake-icecream-parts.png'):
+    P = cut('fix-cake-icecream-parts.png', 3, 3)
+    for n, im in zip('cap_white cap_pink cap_mint scoop_berry scoop_vanilla scoop_choco scoop_mint cone holder'.split(), P):
+        if n == 'holder':
+            a = np.array(im); bg = np.array(Image.open(os.path.join(src, 'fix-cake-icecream-parts.png')).convert('RGB').getpixel((2, 2))).astype(int)
+            lab, k = ndimage.label(np.abs(a[:, :, :3].astype(int) - bg).max(axis=2) <= 12)   # 고리 구멍
+            big = 1 + np.argmax(ndimage.sum(np.ones_like(lab), lab, range(1, k + 1)))
+            hole = ndimage.binary_dilation(lab == big) & (np.abs(a[:, :, :3].astype(int) - bg).max(axis=2) <= 40)
+            a[:, :, 3][hole] = 0; im = Image.fromarray(a)
+            f = a.copy(); ys = np.where(hole)[0]; f[:int(ys.mean()), :, 3] = 0; f[int(ys.max() + (ys.max() - ys.min()) * .9):, :, 3] = 0
+            Image.fromarray(f).save(f'{out}/art/holder_front.webp', lossless=True)
+            print('holder', im.size, 'hole', np.where(hole)[1].min(), np.where(hole)[1].max(), ys.min(), ys.max())
+        print(n, im.size); im.save(f'{out}/art/{n}.webp', lossless=True)
 # 낱개로 쓰는 것: (원래 그림, 잘라 낼 비율 왼 위 오른 아래)
 PIECES = {'one_strawberry': ('skew_strawberry', (.50, 0, 1, .46)), 'one_shine': ('skew_shine', (.42, 0, 1, .56)),
           'one_orange': ('skew_orange', (.50, 0, 1, .44)), 'one_rose': ('rose_bunch', (.28, 0, .72, .34)),
