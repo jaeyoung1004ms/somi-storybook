@@ -436,6 +436,9 @@ img.mintbag{filter:hue-rotate(165deg) saturate(.8);}
 .cake-box .cake-topping{left:calc(var(--w)*.29);top:calc(var(--w)*.015);width:calc(var(--w)*.42);height:calc(var(--w)*.42);margin:0;z-index:4;}
 .cake-box .cake-topping::before{content:'';position:absolute;left:14%;right:14%;bottom:6%;height:16%;border-radius:50%;background:#5a2a1a;opacity:.22;}
 .cake-box .cake-topping img.px{position:relative;width:100%;height:100%;font-size:inherit;}
+.cake-box .cake-topping.strewn{left:calc(var(--w)*.14);top:calc(var(--w)*.06);width:calc(var(--w)*.72);height:calc(var(--w)*.331);}
+.cake-box .cake-topping.strewn::before{display:none;}
+.cake-box.down2 .cake-topping.strewn{top:calc(var(--w)*.55);}
 .cake-box.down1 img.cake-cap{top:calc(var(--w)*.16);}
 .cake-box.down2 .cake-topping{top:calc(var(--w)*.5);}
 img.gift{font-size:min(160px,22vh);}
@@ -667,7 +670,8 @@ img.gift{font-size:min(160px,22vh);}
         html = `<div class="cake-box down${down}"><div class="cake-dish"></div>`;
         if (build.base) html += pic(BASES.find(x => x.id === build.base).art, 'cake-base');
         if (build.cream) html += pic(CREAMS.find(x => x.id === build.cream).cap, 'cake-cap');
-        if (build.topping) html += `<div class="cake-topping">${TOPPINGS.find(x => x.id === build.topping).emoji}</div>`;
+        if (build.topping) html += build.topping === 'star' ? `<div class="cake-topping strewn">${pic('sprinkle_top')}</div>`
+          : `<div class="cake-topping">${TOPPINGS.find(x => x.id === build.topping).emoji}</div>`;
         html += '</div>';
       }
       cakeStack.innerHTML = html;

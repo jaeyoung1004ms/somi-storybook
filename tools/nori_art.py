@@ -116,6 +116,18 @@ if have('fix-cake-icecream-parts.png'):
             Image.fromarray(f).save(f'{out}/art/holder_front.webp', lossless=True)
             print('holder', im.size, 'hole', np.where(hole)[1].min(), np.where(hole)[1].max(), ys.min(), ys.max())
         print(n, im.size); im.save(f'{out}/art/{n}.webp', lossless=True)
+# 케이크 위에 뿌린 별사탕 (도형으로 찍음)
+from PIL import ImageDraw
+def star_sprinkle():
+    im = Image.new('RGBA', (100, 46), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    col = {'y': ((255, 212, 59), (196, 127, 23)), 'p': ((255, 143, 171), (194, 70, 110)), 's': ((116, 192, 252), (40, 110, 180))}
+    for x, y, r, c in [(34, 9, 7, 'y'), (57, 8, 6, 'p'), (76, 14, 6, 's'), (18, 19, 6, 's'), (47, 21, 9, 'y'), (66, 27, 7, 'y'),
+                       (29, 30, 7, 'p'), (84, 27, 5, 'p'), (50, 37, 6, 's'), (13, 31, 4, 'y'), (71, 38, 4, 'y')]:
+        pts = [(x + np.sin(i * np.pi / 5) * (r if i % 2 == 0 else r * .5), y - np.cos(i * np.pi / 5) * (r if i % 2 == 0 else r * .5)) for i in range(10)]
+        d.polygon([(px + 1, py + 2) for px, py in pts], fill=(90, 42, 26, 60))
+        d.polygon(pts, fill=col[c][0], outline=col[c][1]); d.point((x - 1, y - 2), fill=(255, 255, 255))
+    im.save(f'{out}/art/sprinkle_top.webp', lossless=True)
+star_sprinkle()
 # 낱개로 쓰는 것: (원래 그림, 잘라 낼 비율 왼 위 오른 아래)
 PIECES = {'one_strawberry': ('skew_strawberry', (.50, 0, 1, .46)), 'one_shine': ('skew_shine', (.42, 0, 1, .56)),
           'one_orange': ('skew_orange', (.50, 0, 1, .44)), 'one_rose': ('rose_bunch', (.28, 0, .72, .34)),
