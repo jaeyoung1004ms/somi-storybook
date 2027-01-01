@@ -4,56 +4,100 @@
 <style>
 @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100dvh;background:#f7d9c4;color:#4a3a42;font:18px/1.35 Jua,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 10px 6px;max-width:900px;margin:auto}nav button{font:inherit;min-height:46px;padding:0 15px;border:0;border-radius:23px;background:#fff9;color:inherit;box-shadow:0 2px 0 #0001}nav button[aria-pressed=true]{background:#d9486e;color:#fff}main a[hidden]{display:none}
-header{display:flex;align-items:center;gap:10px;padding:10px;max-width:900px;margin:auto}h1{flex:1;font-weight:400;font-size:24px;margin:0}
-header a,#coins{display:inline-flex;align-items:center;min-height:50px;padding:0 17px;border-radius:25px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 2px 0 #0002;white-space:nowrap}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;padding:8px 14px 20px;max-width:900px;margin:auto}
-main a{display:grid;justify-items:center;gap:6px;padding:22px 8px;border-radius:26px;background:#fffaf1;border:4px solid #fff;color:inherit;text-decoration:none;text-align:center;box-shadow:0 5px 0 #0001}main a:active{transform:scale(.97);border-color:#f3a5b4}
-main i{font-style:normal;font-size:clamp(46px,10vmin,76px);line-height:1.1}main b{font-weight:400;font-size:clamp(17px,3vmin,23px)}main small{font-size:15px;color:#8a5a34}
-@media(max-width:560px){main{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:40px;padding:0 11px;font-size:15px}h1{font-size:20px}}
-@media(max-height:500px){main a{padding:8px;gap:2px}main i{font-size:40px}}
-</style></head><body>
-<header><a href="../play/">🏠 나가기</a><h1>놀이 카드</h1><span id="coins"></span></header>
-<nav><button data-t="all">전체</button><button data-t="cook">🍳 요리·가게·꾸미기</button><button data-t="brain">🧩 퍼즐·두뇌·교육</button><button data-t="move">🎮 액션·아케이드</button><button data-t="find">🔍 탐색</button></nav>
+body{margin:0;min-height:100dvh;background:#f7d9c4 radial-gradient(#fff6 3px,#0000 4px) 0 0/36px 36px;color:#4a3a42;font:18px/1.3 Jua,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.wrap{max-width:1180px;margin:auto;padding:10px 14px 26px}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+img{image-rendering:pixelated;-webkit-user-drag:none}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.home,.stat{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:24px;background:#fff;box-shadow:0 3px 0 #0002;white-space:nowrap}
+.home{justify-self:start}.stats{justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.stat{background:#fff4c7}
+h1{margin:0;font-weight:400;font-size:clamp(23px,4vw,38px);color:#fff;text-align:center;background:#e4607f;border:5px solid #fff;border-radius:24px;padding:6px 26px;box-shadow:0 6px 0 #b9405f;text-shadow:0 3px 0 #b9405f;white-space:nowrap}
+.quick{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:12px;margin:16px 0 12px}
+#today{display:flex;align-items:center;gap:12px;padding:8px 22px 8px 14px;border:4px solid #fff;border-radius:28px;background:#ffd45c;box-shadow:0 7px 0 #d59f2c;text-align:left}
+#today img{width:72px;height:72px}#today small{display:block;font-size:15px;color:#7a5310}#today b{display:block;font-weight:400;font-size:24px}
+#today:active{transform:translateY(5px);box-shadow:0 2px 0 #d59f2c}
+#recent{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:28px;background:#fff9}#recent[hidden]{display:none}
+#recent>span{font-size:15px;max-width:3.6em}
+#recent a{display:grid;justify-items:center;width:78px;padding:5px 2px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #0001;font-size:12px;text-align:center}
+#recent a img{width:44px;height:44px}#recent a b{font-weight:400;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:12px}
+nav button{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 15px;border:3px solid #fff;border-radius:24px;background:#fffaf1;box-shadow:0 4px 0 #0002}
+nav svg{width:21px;height:21px;fill:currentColor}
+nav button[aria-pressed=true]{background:#d9486e;color:#fff;box-shadow:0 4px 0 #a92f50}
+main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 14px}
+@media(max-width:1099px){main{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:860px){main{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{--bg:#ffe3d3;--line:#f5b394;display:grid;justify-items:center;align-content:start;gap:5px;padding:12px 6px 10px;border-radius:28px;background:var(--bg);border:5px solid var(--line);box-shadow:0 7px 0 color-mix(in srgb,var(--line),#000 18%),inset 0 3px 0 #fff8;text-align:center;transition:transform .15s}
+.card[data-c=brain]{--bg:#ece2ff;--line:#bfa6ee}.card[data-c=pop]{--bg:#d9f5e6;--line:#8fd6b3}.card[data-c=run]{--bg:#e4f7d8;--line:#a8d68a}.card[data-c=find]{--bg:#dcefff;--line:#98c8ef}
+.card[hidden]{display:none}
+.card img{width:min(100%,108px);aspect-ratio:1}
+.card b{font-weight:400;font-size:19px;min-height:2.6em;display:grid;place-items:center}
+.card small{font-size:14px;padding:3px 11px;border-radius:12px;background:#fff;color:#8a5a34}
+.card small.new{background:#e4607f;color:#fff}.card small.play{background:#3f9e79;color:#fff}
+@media(hover:hover){.card:hover{transform:translateY(-4px)}.card:hover img{animation:hop .5s}}
+.card:active{transform:translateY(5px) scale(.97);box-shadow:0 2px 0 color-mix(in srgb,var(--line),#000 18%)}
+.card.boing img,.card:focus-visible img{animation:hop .4s}
+@keyframes hop{30%{transform:translateY(-10px) scale(1.08)}60%{transform:translateY(0) scale(.95)}}
+@media(max-width:640px){.wrap{padding:8px 10px 24px}header{grid-template-columns:auto 1fr}h1{grid-column:1/-1;grid-row:2;justify-self:center}.home,.stat{min-height:44px;padding:0 12px;font-size:16px}nav button{min-height:42px;padding:0 11px;font-size:15px}#recent>span{display:none}.card img{width:92px}.card b{font-size:18px}}
+@media(max-height:500px){h1{font-size:22px;padding:3px 18px}.home,.stat{min-height:40px}.quick{margin:10px 0 8px}#today img{width:46px;height:46px}#today b{font-size:19px}#recent a{width:68px}#recent a img{width:30px;height:30px}nav{margin-bottom:8px}nav button{min-height:38px;font-size:15px}.card{padding:6px 4px}.card img{width:64px}.card b{font-size:16px;min-height:1.4em}}
+</style></head><body><div class="wrap">
+<header><a class="home" href="../play/">🏠 나가기</a><h1>소미의 놀이 상자</h1><div class="stats"><span class="stat" id="tried"></span><span class="stat" id="coins"></span></div></header>
+<div class="quick"><button type="button" id="today"><img alt=""><span><small>오늘의 랜덤 게임</small><b></b></span></button><div id="recent" hidden><span>최근에 한 게임</span></div></div>
+<nav><button type="button" data-t="all"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg><span>전체</span></button><button type="button" data-t="cook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11.5a4.2 4.2 0 0 1-.6-8.3A5.6 5.6 0 0 1 12 1.6a5.6 5.6 0 0 1 5.6 1.6 4.2 4.2 0 0 1-.6 8.3V16H7z"/><rect x="7" y="18" width="10" height="4" rx="1.5"/></svg><span>요리·가게</span></button><button type="button" data-t="brain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4.3a2.8 2.8 0 1 1 5.4 0H18v4.3a2.8 2.8 0 1 1 0 5.4V21H4v-4.4a2.8 2.8 0 1 0 0-5.4z"/></svg><span>퍼즐·탐색</span></button><button type="button" data-t="pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l11-3v12.5a3.2 3.2 0 1 1-2-3V6.2L11 8.1v11.4a3.5 3.5 0 1 1-2-2z"/></svg><span>톡톡·슈팅·리듬</span></button><button type="button" data-t="run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h2.5v20H5zM9 3.5c4-2 6 2 11 0v10c-5 2-7-2-11 0z"/></svg><span>달리기·놀이</span></button></nav>
 <main>
-<a data-c="cook" href="./bunsik.html"><i aria-hidden="true">🍢</i><b>분식가게</b><small data-k="bunsikBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="cook" href="./cake_shop.html"><i aria-hidden="true">🍰</i><b>케이크 공방</b><small data-k="cakeShopBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="cook" href="./ice_cream_shop.html"><i aria-hidden="true">🍦</i><b>아이스크림 가게</b><small data-k="iceCreamBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="cook" href="./choco_factory.html"><i aria-hidden="true">🍫</i><b>초코공장</b><small data-k="chocoFactoryBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="cook" href="./bungeoppang.html"><i aria-hidden="true">🐟</i><b>붕어빵 타이쿤</b><small data-k="bungeoppangBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="cook" href="./tanghulu_shop.html"><i aria-hidden="true">🍓</i><b>탕후루 가게</b><small data-k="tanghuluBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="cook" href="./flower_shop.html"><i aria-hidden="true">💐</i><b>꽃집 배달</b><small data-k="flowerShopBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="cook" href="./hair_salon.html"><i aria-hidden="true">💇</i><b>쥬니버 마법 미용실</b><small data-k="hairSalonBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="cook" href="./pizza_oven.html"><i aria-hidden="true">🍕</i><b>피자 오븐 타이쿤</b><small data-k="pizzaBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="brain" href="./magic_puzzle.html"><i aria-hidden="true">🔮</i><b>마법 보석 퍼즐</b><small data-k="magicPuzzleBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="brain" href="./memory_cards.html"><i aria-hidden="true">🃏</i><b>마법 기억력 카드</b><small data-k="memoryCardClears" data-p="" data-u="번 성공"></small></a>
-<a data-c="brain" href="./reverse_maze.html"><i aria-hidden="true">🐰</i><b>거꾸로 미로 탈출</b><small data-k="mazeClears" data-p="" data-u="번 성공"></small></a>
-<a data-c="brain" href="./block_puzzle.html"><i aria-hidden="true">🧱</i><b>블록 톡톡 퍼즐</b><small data-k="blockPuzzleBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="brain" href="./math_scale.html"><i aria-hidden="true">⚖️</i><b>마법 저울</b><small data-k="mathScaleBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="brain" href="./gugudan_meteor.html"><i aria-hidden="true">🌠</i><b>구구단 별똥별</b><small data-k="gugudanBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="brain" href="./spot_diff.html"><i aria-hidden="true">🔎</i><b>틀린 그림 찾기</b><small data-k="spotDiffClears" data-p="" data-u="번 성공"></small></a>
-<a data-c="move" href="./fruit_peel.html"><i aria-hidden="true">🍎</i><b>과일 톡톡 깎기</b><small data-k="fruitPeelBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./fishing.html"><i aria-hidden="true">🎣</i><b>동물농장 낚시</b><small data-k="fishingBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./jump_rope.html"><i aria-hidden="true">🦊</i><b>족제비 줄넘기</b><small data-k="jumpRopeBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./post_office.html"><i aria-hidden="true">📮</i><b>우체국 분류</b><small data-k="postOfficeBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./snowball_roll.html"><i aria-hidden="true">⛄</i><b>눈굴리기</b><small data-k="snowballBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./treasure_mole.html"><i aria-hidden="true">👑</i><b>보물 두더지</b><small data-k="treasureMoleBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./snack_time.html"><i aria-hidden="true">🍪</i><b>몰래 간식 시간</b><small data-k="snackTimeBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./balloon_pop.html"><i aria-hidden="true">🎈</i><b>풍선 팡팡</b><small data-k="balloonBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./stepping_stones.html"><i aria-hidden="true">🐸</i><b>숲속 징검다리</b><small data-k="steppingBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./starlight_piano.html"><i aria-hidden="true">🎹</i><b>별빛 피아노</b><small data-k="pianoBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./bubble_shooter.html"><i aria-hidden="true">🔵</i><b>버블 슈터</b><small data-k="bubbleBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./cup_shuffle.html"><i aria-hidden="true">💎</i><b>빙글빙글 컵</b><small data-k="cupShuffleBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./cloud_jump.html"><i aria-hidden="true">☁️</i><b>구름 여행</b><small data-k="cloudJumpBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./bubble_bath.html"><i aria-hidden="true">🛁</i><b>비눗방울 목욕탕</b><small data-k="bubbleBathBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./animal_relay.html"><i aria-hidden="true">🏃</i><b>동물 이어달리기</b><small data-k="relayBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="move" href="./fruit_basket.html"><i aria-hidden="true">🧺</i><b>과일 바구니</b><small data-k="fruitBasketBest" data-p="최고 " data-u="점"></small></a>
-<a data-c="find" href="./starlight_escape.html"><i aria-hidden="true">🗝️</i><b>별빛 방탈출</b><small data-k="escapeClears" data-p="" data-u="번 탈출"></small></a>
-<a data-c="find" href="./panihouse_treasure.html"><i aria-hidden="true">🔍</i><b>파니하우스 보물찾기</b><small data-k="treasureClears" data-p="" data-u="번 성공"></small></a>
-</main>
+<a class="card" data-c="cook" data-id="bunsik" data-k="bunsikBest" data-u="점" href="./bunsik.html"><img src="./icons/bunsik.png" alt="" draggable="false"><b>분식가게</b><small></small></a>
+<a class="card" data-c="cook" data-id="cake_shop" data-k="cakeShopBest" data-u="점" href="./cake_shop.html"><img src="./icons/cake_shop.png" alt="" draggable="false"><b>케이크 공방</b><small></small></a>
+<a class="card" data-c="cook" data-id="ice_cream_shop" data-k="iceCreamBest" data-u="점" href="./ice_cream_shop.html"><img src="./icons/ice_cream_shop.png" alt="" draggable="false"><b>아이스크림 가게</b><small></small></a>
+<a class="card" data-c="cook" data-id="choco_factory" data-k="chocoFactoryBest" data-u="점" href="./choco_factory.html"><img src="./icons/choco_factory.png" alt="" draggable="false"><b>초코공장</b><small></small></a>
+<a class="card" data-c="cook" data-id="bungeoppang" data-k="bungeoppangBest" data-u="점" href="./bungeoppang.html"><img src="./icons/bungeoppang.png" alt="" draggable="false"><b>붕어빵 타이쿤</b><small></small></a>
+<a class="card" data-c="cook" data-id="tanghulu_shop" data-k="tanghuluBest" data-u="점" href="./tanghulu_shop.html"><img src="./icons/tanghulu_shop.png" alt="" draggable="false"><b>탕후루 가게</b><small></small></a>
+<a class="card" data-c="cook" data-id="flower_shop" data-k="flowerShopBest" data-u="점" href="./flower_shop.html"><img src="./icons/flower_shop.png" alt="" draggable="false"><b>꽃집 배달</b><small></small></a>
+<a class="card" data-c="cook" data-id="hair_salon" data-k="hairSalonBest" data-u="점" href="./hair_salon.html"><img src="./icons/hair_salon.png" alt="" draggable="false"><b>쥬니버 마법 미용실</b><small></small></a>
+<a class="card" data-c="cook" data-id="pizza_oven" data-k="pizzaBest" data-u="점" href="./pizza_oven.html"><img src="./icons/pizza_oven.png" alt="" draggable="false"><b>피자 오븐 타이쿤</b><small></small></a>
+<a class="card" data-c="brain" data-id="magic_puzzle" data-k="magicPuzzleBest" data-u="점" href="./magic_puzzle.html"><img src="./icons/magic_puzzle.png" alt="" draggable="false"><b>마법 보석 퍼즐</b><small></small></a>
+<a class="card" data-c="brain" data-id="memory_cards" data-k="memoryCardClears" data-u="번 성공" href="./memory_cards.html"><img src="./icons/memory_cards.png" alt="" draggable="false"><b>마법 기억력 카드</b><small></small></a>
+<a class="card" data-c="brain" data-id="reverse_maze" data-k="mazeClears" data-u="번 성공" href="./reverse_maze.html"><img src="./icons/reverse_maze.png" alt="" draggable="false"><b>거꾸로 미로 탈출</b><small></small></a>
+<a class="card" data-c="brain" data-id="block_puzzle" data-k="blockPuzzleBest" data-u="점" href="./block_puzzle.html"><img src="./icons/block_puzzle.png" alt="" draggable="false"><b>블록 톡톡 퍼즐</b><small></small></a>
+<a class="card" data-c="brain" data-id="math_scale" data-k="mathScaleBest" data-u="점" href="./math_scale.html"><img src="./icons/math_scale.png" alt="" draggable="false"><b>마법 저울</b><small></small></a>
+<a class="card" data-c="brain" data-id="gugudan_meteor" data-k="gugudanBest" data-u="점" href="./gugudan_meteor.html"><img src="./icons/gugudan_meteor.png" alt="" draggable="false"><b>구구단 별똥별</b><small></small></a>
+<a class="card" data-c="brain" data-id="spot_diff" data-k="spotDiffClears" data-u="번 성공" href="./spot_diff.html"><img src="./icons/spot_diff.png" alt="" draggable="false"><b>틀린 그림 찾기</b><small></small></a>
+<a class="card" data-c="pop" data-id="fruit_peel" data-k="fruitPeelBest" data-u="점" href="./fruit_peel.html"><img src="./icons/fruit_peel.png" alt="" draggable="false"><b>과일 톡톡 깎기</b><small></small></a>
+<a class="card" data-c="run" data-id="fishing" data-k="fishingBest" data-u="점" href="./fishing.html"><img src="./icons/fishing.png" alt="" draggable="false"><b>동물농장 낚시</b><small></small></a>
+<a class="card" data-c="pop" data-id="jump_rope" data-k="jumpRopeBest" data-u="점" href="./jump_rope.html"><img src="./icons/jump_rope.png" alt="" draggable="false"><b>족제비 줄넘기</b><small></small></a>
+<a class="card" data-c="run" data-id="post_office" data-k="postOfficeBest" data-u="점" href="./post_office.html"><img src="./icons/post_office.png" alt="" draggable="false"><b>우체국 분류</b><small></small></a>
+<a class="card" data-c="run" data-id="snowball_roll" data-k="snowballBest" data-u="점" href="./snowball_roll.html"><img src="./icons/snowball_roll.png" alt="" draggable="false"><b>눈굴리기</b><small></small></a>
+<a class="card" data-c="pop" data-id="treasure_mole" data-k="treasureMoleBest" data-u="점" href="./treasure_mole.html"><img src="./icons/treasure_mole.png" alt="" draggable="false"><b>보물 두더지</b><small></small></a>
+<a class="card" data-c="run" data-id="snack_time" data-k="snackTimeBest" data-u="점" href="./snack_time.html"><img src="./icons/snack_time.png" alt="" draggable="false"><b>몰래 간식 시간</b><small></small></a>
+<a class="card" data-c="pop" data-id="balloon_pop" data-k="balloonBest" data-u="점" href="./balloon_pop.html"><img src="./icons/balloon_pop.png" alt="" draggable="false"><b>풍선 팡팡</b><small></small></a>
+<a class="card" data-c="run" data-id="stepping_stones" data-k="steppingBest" data-u="점" href="./stepping_stones.html"><img src="./icons/stepping_stones.png" alt="" draggable="false"><b>숲속 징검다리</b><small></small></a>
+<a class="card" data-c="pop" data-id="starlight_piano" data-k="pianoBest" data-u="점" href="./starlight_piano.html"><img src="./icons/starlight_piano.png" alt="" draggable="false"><b>별빛 피아노</b><small></small></a>
+<a class="card" data-c="pop" data-id="bubble_shooter" data-k="bubbleBest" data-u="점" href="./bubble_shooter.html"><img src="./icons/bubble_shooter.png" alt="" draggable="false"><b>버블 슈터</b><small></small></a>
+<a class="card" data-c="run" data-id="cup_shuffle" data-k="cupShuffleBest" data-u="점" href="./cup_shuffle.html"><img src="./icons/cup_shuffle.png" alt="" draggable="false"><b>빙글빙글 컵</b><small></small></a>
+<a class="card" data-c="run" data-id="cloud_jump" data-k="cloudJumpBest" data-u="점" href="./cloud_jump.html"><img src="./icons/cloud_jump.png" alt="" draggable="false"><b>구름 여행</b><small></small></a>
+<a class="card" data-c="pop" data-id="bubble_bath" data-k="bubbleBathBest" data-u="점" href="./bubble_bath.html"><img src="./icons/bubble_bath.png" alt="" draggable="false"><b>비눗방울 목욕탕</b><small></small></a>
+<a class="card" data-c="run" data-id="animal_relay" data-k="relayBest" data-u="점" href="./animal_relay.html"><img src="./icons/animal_relay.png" alt="" draggable="false"><b>동물 이어달리기</b><small></small></a>
+<a class="card" data-c="run" data-id="fruit_basket" data-k="fruitBasketBest" data-u="점" href="./fruit_basket.html"><img src="./icons/fruit_basket.png" alt="" draggable="false"><b>과일 바구니</b><small></small></a>
+<a class="card" data-c="find" data-id="starlight_escape" data-k="escapeClears" data-u="번 탈출" href="./starlight_escape.html"><img src="./icons/starlight_escape.png" alt="" draggable="false"><b>별빛 방탈출</b><small></small></a>
+<a class="card" data-c="find" data-id="panihouse_treasure" data-k="treasureClears" data-u="번 성공" href="./panihouse_treasure.html"><img src="./icons/panihouse_treasure.png" alt="" draggable="false"><b>파니하우스 보물찾기</b><small></small></a>
+</main></div>
 <script>
-const show=()=>{let v={};try{v=JSON.parse(localStorage.getItem('somi_playground_save'))||{}}catch(e){}document.getElementById('coins').textContent=`🪙 ${+v.coins||0}`;document.querySelectorAll('small[data-k]').forEach(e=>e.textContent=e.dataset.p+(+v[e.dataset.k]||0)+e.dataset.u)};
-show();const pick=t=>{document.querySelectorAll('main a').forEach(a=>a.hidden=t!=='all'&&a.dataset.c!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));try{sessionStorage.setItem('somi-games-tab',t)}catch(e){}};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>pick(b.dataset.t));let tab='all';try{tab=sessionStorage.getItem('somi-games-tab')||'all'}catch(e){}pick(tab);addEventListener('storage',show);addEventListener('pageshow',show);
+const $=s=>document.querySelector(s),cards=[...document.querySelectorAll('.card')],RK='somi-games-recent';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const title=a=>a.querySelector('b').textContent;
+const show=()=>{const v=load('somi_playground_save'),r=load(RK);let n=0;$('#coins').textContent=`🪙 ${+v.coins||0}`;
+  for(const a of cards){const best=+v[a.dataset.k]||0,done=best>0||!!r[a.dataset.id],s=a.querySelector('small');if(done)n++;
+    s.className=best?'':done?'play':'new';s.textContent=best?`★ ${a.dataset.u==='점'?'최고 ':''}${best}${a.dataset.u}`:done?'PLAY':'NEW'}
+  $('#tried').textContent=`${cards.length}개 중 ${n}개 도전!`;
+  const box=$('#recent'),last=cards.filter(a=>r[a.dataset.id]).sort((a,b)=>r[b.dataset.id]-r[a.dataset.id]).slice(0,3);
+  box.querySelectorAll('a').forEach(e=>e.remove());box.hidden=!last.length;
+  for(const c of last){const a=document.createElement('a');a.href=c.getAttribute('href');a.innerHTML=c.querySelector('img').outerHTML+`<b>${title(c)}</b>`;a.onclick=e=>{e.preventDefault();c.click()};box.append(a)}};
+for(const a of cards)a.addEventListener('click',()=>{a.classList.add('boing');setTimeout(()=>a.classList.remove('boing'),400);const r=load(RK);r[a.dataset.id]=Date.now();try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}});
+// 오늘의 게임: 날마다 하나, 하루 동안은 같은 게임
+const d=new Date(),day=Math.floor((d-d.getTimezoneOffset()*6e4)/864e5),pickOne=cards[(day*13+5)%cards.length];
+$('#today img').src=pickOne.querySelector('img').getAttribute('src');$('#today b').textContent=title(pickOne);$('#today').onclick=()=>pickOne.click();
+const pick=t=>{if(!document.querySelector(`nav button[data-t="${t}"]`))t='all';cards.forEach(a=>a.hidden=t!=='all'&&a.dataset.c!==t&&!(t==='brain'&&a.dataset.c==='find'));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));try{sessionStorage.setItem('somi-games-tab',t)}catch(e){}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>pick(b.dataset.t));let tab='all';try{tab=sessionStorage.getItem('somi-games-tab')||'all'}catch(e){}
+show();pick(tab);addEventListener('storage',show);addEventListener('pageshow',show);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
