@@ -286,6 +286,16 @@
     .app button { touch-action: manipulation; }
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1.3fr); } .topbar { grid-column: 1 / -1; } .order-area { grid-area: 2 / 1; padding: 6px 10px; } .stage { grid-area: 3 / 1; min-height: 0; overflow: hidden; padding: 4px; } .controls { grid-area: 2 / 2 / 4 / 3; justify-content: center; gap: 5px; min-height: 0; } .row { padding: 4px 8px; } .opt-btn { padding: 8px 4px; } .act-btn { padding: 9px; } .avatar-wrap { zoom: .8; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_salon.webp) center/cover;}
+
+.stage{background:url(art/bg_salon.webp) center 40%/cover;}
+.opt-btn img.px,.chip img.px{font-size:1.7em;vertical-align:middle;}
+.acc-emoji img.px{font-size:1.5em;}
+.stage img.tool{position:absolute;font-size:min(72px,10vh);}
+.stage img.t1{left:5%;bottom:8%;}.stage img.t2{right:5%;bottom:10%;}.stage img.t3{right:8%;top:24%;}
+</style>
 </head>
 <body>
   <div class="app">
@@ -298,7 +308,7 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -309,6 +319,7 @@
 
     <div class="stage">
       <div class="msg-banner" id="msgBanner">머리 색깔과 장식을 주문대로 바꿔주세요!</div>
+      <img class="px tool t1" src="art/scissors.webp" alt=""><img class="px tool t2" src="art/dryer.webp" alt=""><img class="px tool t3" src="art/comb.webp" alt="">
       <div class="avatar-wrap">
         <div class="hair-back" id="hairBack"></div>
         <div class="acc-emoji" id="accEmoji"></div>
@@ -355,6 +366,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -402,9 +414,9 @@
       { id: 'brown', name: '갈색', hex: '#8d5524' }
     ];
     const ACCS = [
-      { id: 'ribbon', name: '리본', emoji: '🎀' },
-      { id: 'crown', name: '왕관', emoji: '👑' },
-      { id: 'star', name: '별핀', emoji: '⭐' }
+      { id: 'ribbon', name: '리본', emoji: pic('ribbon') },
+      { id: 'crown', name: '왕관', emoji: pic('tiara') },
+      { id: 'star', name: '별핀', emoji: pic('gem_star') }
     ];
 
     let isPlaying = false;
@@ -460,7 +472,7 @@
       ACCS.forEach(a => {
         const btn = document.createElement('button');
         btn.className = 'opt-btn' + (built.acc === a.id ? ' selected' : '');
-        btn.textContent = `${a.emoji} ${a.name}`;
+        btn.innerHTML = `${a.emoji} ${a.name}`;
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           if (!isPlaying) return;
@@ -497,7 +509,7 @@
       const c = HAIR_COLORS.find(x => x.id === built.color);
       hairBack.style.background = c ? c.hex : '#3d2c35';
       const a = ACCS.find(x => x.id === built.acc);
-      accEmoji.textContent = a ? a.emoji : '';
+      accEmoji.innerHTML = a ? a.emoji : '';
     }
 
     let serving = false;

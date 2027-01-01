@@ -313,6 +313,20 @@
     .app button { touch-action: manipulation; }
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1.3fr); } .topbar { grid-column: 1 / -1; } .order-area { grid-area: 2 / 1; padding: 6px 10px; } .stage { grid-area: 3 / 1; min-height: 0; overflow: hidden; padding: 4px; } .controls { grid-area: 2 / 2 / 4 / 3; justify-content: center; gap: 5px; min-height: 0; } .row { padding: 4px 8px; } .opt-btn { padding: 8px 4px; } .act-btn { padding: 9px; } .fruit-btn { padding: 6px 4px; } .skewer-wrap { zoom: .75; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_tanghulu.webp) center/cover;}
+
+.stage{background:url(art/bg_tanghulu.webp) center 75%/cover;}
+.customer-emoji{font-size:76px;}
+.fruit-btn .emoji img.px{font-size:1.6em;border-radius:40%;}
+.chip img.px{font-size:1.5em;vertical-align:middle;border-radius:50%;}
+.skewered-fruit img.px{font-size:1.25em;border-radius:50%;}
+.btn-coat img.px{font-size:1.6em;vertical-align:middle;}
+img.done{font-size:min(190px,26vh);}
+.skewer-wrap:has(img.done) .stick{visibility:hidden;}
+@media (max-height:520px){.customer-emoji{font-size:48px}.fruit-btn .emoji img.px{font-size:1.1em}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -325,12 +339,12 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="order-area">
-      <div class="customer-emoji" id="customerEmoji">🐼</div>
+      <div class="customer-emoji" id="customerEmoji"><img class="px" src="art/cust_somi.webp" alt=""></div>
       <div>
         <div class="order-title">순서대로 꽂고 설탕 코팅까지!</div>
         <div class="order-chips" id="orderChips"></div>
@@ -351,7 +365,7 @@
       <div class="fruits-grid" id="fruitsGrid"></div>
       <div class="action-row">
         <button class="act-btn btn-clear" id="clearBtn">🧹 다시</button>
-        <button class="act-btn btn-coat" id="coatBtn">✨ 설탕 코팅!</button>
+        <button class="act-btn btn-coat" id="coatBtn"><img class="px" src="art/sugarpot.webp" alt="✨"> 설탕 코팅!</button>
         <button class="act-btn btn-serve" id="serveBtn">🛎️ 완성!</button>
       </div>
     </div>
@@ -380,6 +394,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -421,12 +436,12 @@
 
 
     const FRUITS = [
-      { id: 'strawberry', name: '딸기', emoji: '🍓' },
-      { id: 'grape', name: '포도', emoji: '🍇' },
-      { id: 'orange', name: '귤', emoji: '🍊' },
-      { id: 'shine', name: '청포도', emoji: '🍈' }
+      { id: 'strawberry', name: '딸기', emoji: pic('one_strawberry') },
+      { id: 'grape', name: '포도', emoji: pic('one_grape') },
+      { id: 'orange', name: '귤', emoji: pic('one_orange') },
+      { id: 'shine', name: '청포도', emoji: pic('one_shine') }
     ];
-    const CUSTOMERS = ['🐼', '🐰', '🐻', '🐱', '🐶', '🦊', '🐯'];
+    const CUSTOMERS = ['cust_somi', 'cust_mom', 'cust_boy', 'cust_granny'];
 
     let isPlaying = false;
     let timeLeft = 90;
@@ -481,7 +496,7 @@
     }
 
     function nextOrder() {
-      customerEmoji.textContent = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      customerEmoji.innerHTML = pic(CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)]);
       order = [
         FRUITS[Math.floor(Math.random() * FRUITS.length)],
         FRUITS[Math.floor(Math.random() * FRUITS.length)],
@@ -545,6 +560,7 @@
         beep(660, 0.08);
         setTimeout(() => beep(988, 0.14), 75);
         msgBanner.textContent = `🎉 바삭바삭 탕후루 완성! +${coinGain}코인`;
+        fruitsRow.innerHTML = pic('candy_mix', 'done');
         serving = true;
         setTimeout(() => {
           serving = false;

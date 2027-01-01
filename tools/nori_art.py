@@ -51,22 +51,51 @@ ART = [('game01-bunsik-food.png', 3, 3, 'tteokbokki tteokkochi eomuk sundae gimb
        ('game02-cake-decor.png', 3, 3, 'bag_white bag_pink strawberry blueberry candle sprinkle cherry macaron rollingpin'),
        ('game03-icecream-menu.png', 3, 3, 'cone cup ice_vanilla ice_berry ice_mint ice_choco sundae_ice soda waffle'),
        ('game04-choco-items.png', 3, 3, 'cacao melted heartmold chocobar truffle bear whiteberry cocoa chocobox'),
-       ('game05-bungeo-items.png', 3, 3, 'mold batter redbean custard bungeo bungeo_burnt paperbag yuzu bcoin')]
-USE = set('tteokbokki gimbap eomuk pot_tteok cust_somi cust_mom cust_boy cust_granny coin heart sheet_vanilla sheet_berry sheet_choco giftbox bag_white bag_pink strawberry sprinkle cherry cone ice_vanilla ice_berry ice_mint ice_choco melted truffle heartmold mold batter redbean bungeo bungeo_burnt'.split())
+       ('game05-bungeo-items.png', 3, 3, 'mold batter redbean custard bungeo bungeo_burnt paperbag yuzu bcoin'),
+       ('game06-tanghulu-items.png', 3, 3, 'skew_strawberry skew_shine skew_orange candy_strawberry candy_shine candy_mix sugarpot candycup tcoin'),
+       ('game07-flower-items.png', 3, 3, 'tulip sunflower lavender rose_bunch daisy_bunch lilac_bunch basket wrapping letter'),
+       ('game08-salon-items.png', 3, 3, 'scissors comb dryer shampoo dye iron ribbon tiara pin'),
+       ('game09-pizza-items.png', 3, 3, 'dough sauce cheese pepperoni veggie pizza peel pizzabox cola'),
+       ('game10-gem-items.png', 3, 3, 'gem_ruby gem_sapphire gem_emerald gem_star gem_amethyst gem_shell gem_rainbow wand chest')]
+USE = set('tteokbokki gimbap eomuk pot_tteok cust_somi cust_mom cust_boy cust_granny coin heart sheet_vanilla sheet_berry sheet_choco giftbox bag_white bag_pink strawberry sprinkle cherry cone ice_vanilla ice_berry ice_mint ice_choco melted truffle heartmold mold batter redbean bungeo bungeo_burnt candy_mix sugarpot sunflower tulip basket wrapping ribbon tiara comb scissors dryer dough sauce cheese pepperoni pizza peel pizzabox gem_ruby gem_sapphire gem_emerald gem_star gem_amethyst gem_shell wand chest'.split())
 
-for name, c, r, ids in ICONS:
+have = lambda n: os.path.exists(os.path.join(src, n))   # 폴더에 있는 시트만 자름
+for name, c, r, ids in [a for a in ICONS if have(a[0])]:
     for i, im in zip(ids.split(), cut(name, c, r)):
         square(im, 216).save(f'{out}/icons/{i}.png', optimize=True)
-for name, c, r, ids in ART:
+for name, c, r, ids in [a for a in ART if have(a[0])]:
     for i, im in zip(ids.split(), cut(name, c, r)):
         if i not in USE: continue
         if i.startswith('ice_'):      # 콘 위의 아이스크림 덩어리만
             im = im.crop((0, 0, im.width, int(im.height * .52))); im = im.crop(im.getbbox())
             im.save(f'{out}/art/scoop_{i[4:]}.webp', lossless=True)
             im = cut(name, c, r)[ids.split().index(i)]
-        if i.startswith('sheet_') or i == 'cone':   # 겹쳐 쌓는 그림은 여백 없이
+        if i.startswith('sheet_') or i in ('cone', 'dough', 'pizza'):   # 겹쳐 쌓는 그림은 여백 없이
             im.save(f'{out}/art/{i}.webp', lossless=True)
         else:
             square(im, 192).save(f'{out}/art/{i}.webp', quality=92)
-for n, k in [('game01-bunsik-bg', 'bunsik'), ('game02-cake-bg', 'cake'), ('game03-icecream-bg', 'icecream'), ('game04-choco-bg', 'choco'), ('game05-bungeo-bg', 'bungeo')]:
-    Image.open(os.path.join(src, n + '.png')).convert('RGB').save(f'{out}/art/bg_{k}.webp', quality=82)
+# 낱개로 쓰는 것: (원래 그림, 잘라 낼 비율 왼 위 오른 아래)
+PIECES = {'one_strawberry': ('skew_strawberry', (.50, 0, 1, .46)), 'one_shine': ('skew_shine', (.42, 0, 1, .56)),
+          'one_orange': ('skew_orange', (.50, 0, 1, .44)), 'one_rose': ('rose_bunch', (.28, 0, .72, .34)),
+          'mushroom': ('veggie', (0, 0, .56, 1))}
+for new, (old, box) in PIECES.items():
+    for name, c, r, ids in ART:
+        if old not in ids.split() or not have(name): continue
+        im = cut(name, c, r)[ids.split().index(old)]
+        im = im.crop(tuple(int(v * im.size[i % 2]) for i, v in enumerate(box)))
+        a = np.array(im)
+        lab, n = ndimage.label(a[:, :, 3] > 0)                  # 가장 큰 덩어리만
+        big = 1 + np.argmax(ndimage.sum(np.ones_like(lab), lab, range(1, n + 1)))
+        a[:, :, 3] = np.where(lab == big, a[:, :, 3], 0)
+        im = Image.fromarray(a)
+        square(im.crop(im.getbbox()), 192).save(f'{out}/art/{new}.webp', quality=92)
+if have('game06-tanghulu-items.png'):                           # 청포도 색을 돌려 보라 포도
+    g = np.array(Image.open(f'{out}/art/one_shine.webp').convert('RGBA'))
+    hsv = np.array(Image.fromarray(g[:, :, :3]).convert('HSV'))
+    hsv[:, :, 0] = (hsv[:, :, 0].astype(int) + 150) % 256
+    rgb = np.array(Image.fromarray(hsv, 'HSV').convert('RGB'))
+    Image.fromarray(np.dstack([rgb, g[:, :, 3]])).save(f'{out}/art/one_grape.webp', quality=92)
+
+for n, k in [('game01-bunsik-bg', 'bunsik'), ('game02-cake-bg', 'cake'), ('game03-icecream-bg', 'icecream'), ('game04-choco-bg', 'choco'), ('game05-bungeo-bg', 'bungeo'), ('game06-tanghulu-bg', 'tanghulu'),
+             ('game07-flower-bg', 'flower'), ('game08-salon-bg', 'salon'), ('game09-pizza-bg', 'pizza'), ('game10-gem-bg', 'gem')]:
+    if have(n + '.png'): Image.open(os.path.join(src, n + '.png')).convert('RGB').save(f'{out}/art/bg_{k}.webp', quality=82)

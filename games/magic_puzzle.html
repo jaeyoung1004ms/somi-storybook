@@ -303,6 +303,15 @@
       .big-btn { padding: 12px; font-size: 18px; }
     }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_gem.webp) center/cover;}
+
+.board-wrap{background:url(art/bg_gem.webp) center/cover;}
+.cell img.px{font-size:1.25em;vertical-align:middle;}
+.tool-btn img.px{font-size:1.5em;vertical-align:middle;}
+.modal h1 img.px{font-size:1.6em;}
+</style>
 </head>
 <body>
   <div class="app">
@@ -315,7 +324,7 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -325,7 +334,7 @@
     </div>
 
     <div class="bottom-bar">
-      <button class="tool-btn shuffle" id="shuffleBtn">🔀 섞기</button>
+      <button class="tool-btn shuffle" id="shuffleBtn"><img class="px" src="art/wand.webp" alt="🔀"> 섞기</button>
       <button class="tool-btn" id="restartTopBtn">🔄 다시 시작</button>
     </div>
   </div>
@@ -346,7 +355,7 @@
   <!-- 종료 화면 -->
   <div class="overlay hidden" id="endOverlay">
     <div class="modal">
-      <h1>✨ 마법 수업 끝!</h1>
+      <h1><img class="px" src="art/chest.webp" alt="✨"> 마법 수업 끝!</h1>
       <p id="endSummary">오늘 점수: 0점</p>
       <button class="big-btn mint" id="restartBtn">🔄 다시 하기</button>
       <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
@@ -355,6 +364,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 분식가게와 함께 쓰므로 다른 값은 그대로 두고 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -394,7 +404,7 @@
     }
 
     const SIZE = 6;
-    const GEMS = ['💎', '⭐', '🧪', '🌙', '🎩', '💖'];
+    const GEMS = ['gem_sapphire', 'gem_star', 'gem_emerald', 'gem_shell', 'gem_amethyst', 'gem_ruby'];
 
     let grid = [];
     let selected = null;
@@ -467,7 +477,7 @@
           if (popSet && popSet.has(key)) {
             cell.classList.add('pop-in');
           }
-          cell.textContent = grid[r][c] === null ? '' : GEMS[grid[r][c]];
+          cell.innerHTML = grid[r][c] === null ? '' : pic(GEMS[grid[r][c]]);
           cell.dataset.r = r;
           cell.dataset.c = c;
 

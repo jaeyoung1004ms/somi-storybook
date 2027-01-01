@@ -298,6 +298,25 @@
     .app button { touch-action: manipulation; }
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1.3fr); } .topbar { grid-column: 1 / -1; } .order-area { grid-area: 2 / 1; padding: 6px 10px; } .stage { grid-area: 3 / 1; min-height: 0; overflow: hidden; padding: 4px; } .controls { grid-area: 2 / 2 / 4 / 3; justify-content: center; gap: 5px; min-height: 0; } .row { padding: 4px 8px; } .opt-btn { padding: 8px 4px; } .act-btn { padding: 9px; } .pizza-pan { width: 30vh; height: 30vh; margin-top: 30px; border-width: 7px; } .pizza-toppings { font-size: 22px; width: 70%; } .ing-btn { padding: 4px; } .ing-btn .emoji { font-size: 22px; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_pizza.webp) center/cover;}
+
+.stage{background:url(art/bg_pizza.webp) center 75%/cover;}
+.customer-emoji{font-size:72px;}
+.ing-btn .emoji img.px{font-size:1.6em;}
+.chip img.px{font-size:1.5em;vertical-align:middle;}
+.btn-bake img.px{font-size:1.6em;vertical-align:middle;}
+.pizza-pan{width:min(270px,36vh);height:min(180px,24vh);border:0;border-radius:50%;box-shadow:none;background:url(art/dough.webp) center/100% 100%;image-rendering:pixelated;}
+.pizza-sauce{inset:11% 10%;}.pizza-cheese{inset:16% 15%;}
+.pizza-toppings{font-size:min(48px,7vh);width:80%;flex-wrap:nowrap;}
+.pizza-pan.baked{box-shadow:0 0 24px rgba(245,158,11,.85);filter:saturate(1.25) brightness(.97);}
+.pizza-pan.full{background-image:url(art/pizza.webp);}
+.pizza-pan.full>div{visibility:hidden;}
+.pizza-pan.boxed{background-image:url(art/pizzabox.webp);background-size:contain;background-repeat:no-repeat;box-shadow:none;filter:none;}
+.pizza-pan.boxed>div{visibility:hidden;}
+@media (max-height:520px){.customer-emoji{font-size:44px}.pizza-pan{width:42vh;height:28vh;margin-top:26px}.ing-btn .emoji img.px{font-size:1.2em}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -310,12 +329,12 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="order-area">
-      <div class="customer-emoji" id="customerEmoji">🐯</div>
+      <div class="customer-emoji" id="customerEmoji"><img class="px" src="art/cust_boy.webp" alt=""></div>
       <div>
         <div class="order-title">소스 → 치즈 → 토핑 올리고 굽기!</div>
         <div class="order-chips" id="orderChips"></div>
@@ -335,7 +354,7 @@
       <div class="step-grid" id="stepGrid"></div>
       <div class="action-row">
         <button class="act-btn btn-clear" id="clearBtn">🧹 다시</button>
-        <button class="act-btn btn-bake" id="bakeBtn">🔥 오븐 굽기</button>
+        <button class="act-btn btn-bake" id="bakeBtn"><img class="px" src="art/peel.webp" alt="🔥"> 오븐 굽기</button>
         <button class="act-btn btn-serve" id="serveBtn">🛎️ 완성!</button>
       </div>
     </div>
@@ -364,6 +383,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -405,12 +425,12 @@
 
 
     const TOPPINGS = [
-      { id: 'pepperoni', name: '햄', emoji: '🥓' },
-      { id: 'mushroom', name: '버섯', emoji: '🍄' },
+      { id: 'pepperoni', name: '햄', emoji: pic('pepperoni') },
+      { id: 'mushroom', name: '버섯', emoji: pic('mushroom') },
       { id: 'corn', name: '옥수수', emoji: '🌽' },
       { id: 'pineapple', name: '파인애플', emoji: '🍍' }
     ];
-    const CUSTOMERS = ['🐯', '🐰', '🐻', '🐱', '🐶', '🐼', '🦊'];
+    const CUSTOMERS = ['cust_somi', 'cust_mom', 'cust_boy', 'cust_granny'];
 
     let isPlaying = false;
     let timeLeft = 90;
@@ -448,8 +468,8 @@
     function renderButtons() {
       const grid = document.getElementById('stepGrid');
       const items = [
-        { id: 'sauce', name: '소스', emoji: '🍅', active: hasSauce, onClick: () => { hasSauce = true; beep(420, 0.06, 'triangle'); } },
-        { id: 'cheese', name: '치즈', emoji: '🧀', active: hasCheese, onClick: () => { hasCheese = true; beep(520, 0.06, 'triangle'); } },
+        { id: 'sauce', name: '소스', emoji: pic('sauce'), active: hasSauce, onClick: () => { hasSauce = true; beep(420, 0.06, 'triangle'); } },
+        { id: 'cheese', name: '치즈', emoji: pic('cheese'), active: hasCheese, onClick: () => { hasCheese = true; beep(520, 0.06, 'triangle'); } },
         ...TOPPINGS.map(t => ({
           id: t.id, name: t.name, emoji: t.emoji, active: chosenTopping === t.id,
           onClick: () => { chosenTopping = t.id; beep(620, 0.06, 'triangle'); }
@@ -474,7 +494,7 @@
     }
 
     function nextOrder() {
-      customerEmoji.textContent = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      customerEmoji.innerHTML = pic(CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)]);
       order = { topping: TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)] };
       hasSauce = false;
       hasCheese = false;
@@ -491,19 +511,21 @@
       const tOk = chosenTopping === order.topping.id ? ' ok' : '';
       const bOk = isBaked ? ' ok' : '';
       orderChips.innerHTML =
-        `<span class="chip${sOk}">🍅 소스</span>` +
-        `<span class="chip${cOk}">🧀 치즈</span>` +
+        `<span class="chip${sOk}">${pic('sauce')} 소스</span>` +
+        `<span class="chip${cOk}">${pic('cheese')} 치즈</span>` +
         `<span class="chip${tOk}">${order.topping.emoji} ${order.topping.name}</span>` +
         `<span class="chip${bOk}">🔥 굽기</span>`;
     }
 
     function renderPizza() {
+      pizzaPan.classList.remove('boxed');
       pizzaSauce.classList.toggle('on', hasSauce);
       pizzaCheese.classList.toggle('on', hasCheese);
       pizzaPan.classList.toggle('baked', isBaked);
+      pizzaPan.classList.toggle('full', isBaked && chosenTopping === 'pepperoni');
       if (chosenTopping) {
         const t = TOPPINGS.find(x => x.id === chosenTopping);
-        pizzaToppings.textContent = `${t.emoji}${t.emoji}${t.emoji}`;
+        pizzaToppings.innerHTML = `${t.emoji}${t.emoji}${t.emoji}`;
       } else {
         pizzaToppings.textContent = '';
       }
@@ -543,6 +565,7 @@
         beep(660, 0.08);
         setTimeout(() => beep(880, 0.14), 75);
         msgBanner.textContent = `🎉 맛있는 피자 완성! +${coinGain}코인`;
+        pizzaPan.classList.add('boxed');
         serving = true;
         setTimeout(() => {
           serving = false;

@@ -194,5 +194,5 @@ GitHub Pages로 배포되는 아이용 전자 동화책 PWA. 빌드 과정 없�
 - 한 파일짜리 작은 놀이 34개(목록과 갈래 탭은 `games/index.html`). 새 놀이는 카드 한 줄, `sw.js`의 FILES, 횟수 기록이면 `keep.js`의 `COUNT`에도. 모음 화면은 `games/index.html`, 마을 왼쪽 아래 '놀이 카드' 단추(`play/index.html`의 `#minis`)로 들어가고 각 놀이의 '나가기'는 `../play/`. 서비스 워커 `games/sw.js`(고치면 VERSION 올리기).
 - 기록 `somi_playground_save` {coins, bunsikBest, magicPuzzleBest, fruitPeelBest, fishingBest, jumpRopeBest, escapeClears}(사용자가 정한 이름. `somi-`가 아니라서 `keep.js`의 `mine`에 따로 넣음). 저장할 때는 다시 읽어서 더함(다른 놀이의 값을 덮어쓰지 않게). 합치기는 `*Best`는 큰 값, `coins`와 `*Clears`는 `COUNT`.
 - 첫 화면 이름은 '소미의 놀이 상자'(2027-01-01). 아이콘은 `games/icons/놀이이름.png`(도트 그림, 새 놀이는 아이콘도 넣고 `sw.js`의 FILES에). 갈래는 요리·가게 / 퍼즐·탐색 / 톡톡·슈팅·리듬 / 달리기·놀이. 한 놀이를 누른 때는 `somi-games-recent`(최근 3개와 도전 수).
-- 1~5번 놀이의 그림은 `games/art/`(배경·손님·물건), 아이콘은 `games/icons/`. 피클의 시트를 `python3 tools/nori_art.py 폴더`가 자름(원본은 `originals` 브랜치의 `nori/`). 그림을 바꾸면 `games/sw.js` VERSION 올리기. 분식가게의 남는 음식(떡꼬치·순대·튀김·라면·주스·단무지)처럼 아직 안 쓴 그림은 원본에 있음.
+- 1~10번 놀이의 그림은 `games/art/`(배경·손님·물건), 아이콘은 `games/icons/`. 피클의 시트를 `python3 tools/nori_art.py 폴더`가 자름(원본은 `originals` 브랜치의 `nori/`). 그림을 바꾸면 `games/sw.js` VERSION 올리기. 분식가게의 남는 음식(떡꼬치·순대·튀김·라면·주스·단무지)처럼 아직 안 쓴 그림은 원본에 있음.
 - 소리 끄기는 `somi-closet-mute`. 분식가게 값은 100원 단위, 손님 두 명마다 보너스 셈(틀려도 줄지 않음).

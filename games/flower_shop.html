@@ -286,6 +286,19 @@
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1.3fr); } .topbar { grid-column: 1 / -1; } .order-area { grid-area: 2 / 1; padding: 6px 10px; } .stage { grid-area: 3 / 1; min-height: 0; overflow: hidden; padding: 4px; } .controls { grid-area: 2 / 2 / 4 / 3; justify-content: center; gap: 5px; min-height: 0; } .row { padding: 4px 8px; } .opt-btn { padding: 8px 4px; } .act-btn { padding: 9px; } .bouquet-box { zoom: .75; } }
     @media (max-width: 500px) { .row { padding: 5px 6px; gap: 4px; } .row-label { font-size: 12px; } .row-btns { gap: 4px; min-width: 0; } .opt-btn { min-width: 0; padding: 8px 1px; font-size: 13px; gap: 2px; flex-direction: column; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8eeb8,#fff8eeb8),url(art/bg_flower.webp) center/cover;}
+
+.stage{background:url(art/bg_flower.webp) center 80%/cover;}
+.customer-emoji{font-size:76px;}
+.opt-btn img.px{font-size:1.9em;vertical-align:middle;}
+.chip img.px{font-size:1.5em;vertical-align:middle;}
+.flowers-cluster img.px{font-size:min(84px,12vh);}
+.flowers-cluster img[src$="one_rose.webp"]{border-radius:50%;}
+.wrap-cone img.px{font-size:1.7em;}
+.flowers-cluster img.done{font-size:min(190px,26vh);}
+</style>
 </head>
 <body>
   <div class="app">
@@ -298,12 +311,12 @@
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="order-area">
-      <div class="customer-emoji" id="customerEmoji">🐻</div>
+      <div class="customer-emoji" id="customerEmoji"><img class="px" src="art/cust_mom.webp" alt=""></div>
       <div>
         <div class="order-title">예쁜 꽃다발을 만들어 주세요!</div>
         <div class="order-chips" id="orderChips"></div>
@@ -314,7 +327,7 @@
       <div class="msg-banner" id="msgBanner">꽃 2송이와 포장지 색깔을 골라요!</div>
       <div class="bouquet-box">
         <div class="flowers-cluster" id="flowersCluster"></div>
-        <div class="wrap-cone" id="wrapCone">🎀</div>
+        <div class="wrap-cone" id="wrapCone"><img class="px" src="art/ribbon.webp" alt=""></div>
       </div>
     </div>
 
@@ -357,6 +370,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -398,9 +412,9 @@
 
 
     const FLOWERS = [
-      { id: 'rose', name: '장미', emoji: '🌹' },
-      { id: 'tulip', name: '튤립', emoji: '🌷' },
-      { id: 'sun', name: '해바라기', emoji: '🌻' },
+      { id: 'rose', name: '장미', emoji: pic('one_rose') },
+      { id: 'tulip', name: '튤립', emoji: pic('tulip') },
+      { id: 'sun', name: '해바라기', emoji: pic('sunflower') },
       { id: 'sakura', name: '벚꽃', emoji: '🌸' }
     ];
     const WRAPS = [
@@ -408,7 +422,7 @@
       { id: 'mint', name: '민트', color: '#63e6be' },
       { id: 'yellow', name: '노랑', color: '#ffd43b' }
     ];
-    const CUSTOMERS = ['🐻', '🐰', '🐱', '🐶', '🐼', '🦊'];
+    const CUSTOMERS = ['cust_somi', 'cust_mom', 'cust_boy', 'cust_granny'];
 
     let isPlaying = false;
     let timeLeft = 90;
@@ -481,7 +495,7 @@
     }
 
     function nextOrder() {
-      customerEmoji.textContent = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      customerEmoji.innerHTML = pic(CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)]);
       order = {
         flowers: [
           FLOWERS[Math.floor(Math.random() * FLOWERS.length)],
@@ -504,11 +518,12 @@
         return `<span class="chip${ok}">${f.emoji} ${f.name}</span>`;
       }).join('');
       const wOk = built.wrap === order.wrap.id ? ' ok' : '';
-      orderChips.innerHTML = fChips + `<span class="chip${wOk}">🎀 ${order.wrap.name} 포장</span>`;
+      orderChips.innerHTML = fChips + `<span class="chip${wOk}">${pic('wrapping')} ${order.wrap.name} 포장</span>`;
     }
 
     function renderBouquet() {
-      flowersCluster.textContent = built.flowers.length
+      wrapCone.style.display = '';
+      flowersCluster.innerHTML = built.flowers.length
         ? built.flowers.map(id => FLOWERS.find(x => x.id === id).emoji).join('')
         : '✨';
       const w = WRAPS.find(x => x.id === built.wrap);
@@ -531,6 +546,8 @@
         beep(660, 0.08);
         setTimeout(() => beep(880, 0.14), 75);
         msgBanner.textContent = `🎉 예쁜 꽃다발 배달 완료! +${coinGain}코인`;
+        flowersCluster.innerHTML = pic('basket', 'done');
+        wrapCone.style.display = 'none';
         serving = true;
         setTimeout(() => {
           serving = false;
