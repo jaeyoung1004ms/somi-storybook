@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>별빛 피아노 리듬</title>
+  <style>
+    :root {
+      --bg1: #1e1b4b;
+      --bg2: #312e81;
+      --card: rgba(255, 255, 255, 0.95);
+      --primary: #8b5cf6;
+      --primary-dark: #5b21b6;
+      --mint: #10b981;
+      --mint-dark: #047857;
+      --text: #1e1b4b;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .btn-home {
+      background: #e0e7ff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.time { background: #d1fae5; }
+    .pill.score { background: #ede9fe; }
+
+    .stage {
+      flex: 1.4;
+      background: rgba(255, 255, 255, 0.1);
+      border: 4px solid rgba(255, 255, 255, 0.35);
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .lane {
+      border-right: 2px dashed rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+    .lane:last-child { border-right: none; }
+
+    .hit-line {
+      position: absolute;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: rgba(253, 224, 71, 0.45);
+      border-top: 3px solid #fde047;
+      border-bottom: 3px solid #fde047;
+      pointer-events: none;
+    }
+
+    .note {
+      position: absolute;
+      left: 10%;
+      width: 80%;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+      border: 3px solid rgba(255,255,255,0.75);
+      pointer-events: none;
+    }
+
+    .keys-row {
+      flex: 0.48;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .piano-key {
+      border: none;
+      border-radius: 22px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .piano-key.k0 { background: #ff6b6b; box-shadow: 0 8px 0 #c92a2a; }
+    .piano-key.k1 { background: #ffd43b; color: #3d342e; box-shadow: 0 8px 0 #d97706; }
+    .piano-key.k2 { background: #51cf66; box-shadow: 0 8px 0 #2b8a3e; }
+    .piano-key.k3 { background: #4dabf7; box-shadow: 0 8px 0 #1864ab; }
+    .piano-key:active { transform: translateY(5px); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 40, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.3);
+    }
+    .modal h1 { margin: 0 0 8px; font-size: 28px; color: var(--primary-dark); }
+    .modal p { margin: 8px 0 22px; font-size: 17px; line-height: 1.5; color: #475569; font-weight: 600; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+      cursor: pointer;
+    }
+    .big-btn:active { transform: translateY(4px); }
+    .save-info { margin-top: 14px; font-size: 15px; color: #64748b; font-weight: 700; }
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🎹 별빛 피아노</span>
+      </div>
+      <div class="stats">
+        <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="lane" id="lane0"></div>
+      <div class="lane" id="lane1"></div>
+      <div class="lane" id="lane2"></div>
+      <div class="lane" id="lane3"></div>
+      <div class="hit-line"></div>
+    </div>
+
+    <div class="keys-row">
+      <button class="piano-key k0" data-lane="0"><span>도</span><span style="font-size:16px;">♪</span></button>
+      <button class="piano-key k1" data-lane="1"><span>레</span><span style="font-size:16px;">♫</span></button>
+      <button class="piano-key k2" data-lane="2"><span>미</span><span style="font-size:16px;">♪</span></button>
+      <button class="piano-key k3" data-lane="3"><span>솔</span><span style="font-size:16px;">♫</span></button>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🎹 별빛 피아노 리듬</h1>
+      <p>위에서 내려오는 <b>별빛 음표</b>가<br/>아래 <b>노란 선</b>에 올 때 건반을 톡! 눌러요.<br/>예쁜 소리와 함께 코인이 쌓여요! 🪙</p>
+      <button class="big-btn" id="startBtn">🎵 연주 시작하기!</button>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 연주 끝!</h1>
+      <p id="endSummary">음표 0개를 맞췄어요!</p>
+      <button class="big-btn" id="restartBtn">🔄 다시 연주하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const FREQS = [261.63, 293.66, 329.63, 392.00]; // 도 레 미 솔
+    const COLORS = ['#ff6b6b', '#ffd43b', '#51cf66', '#4dabf7'];
+
+    function playNote(freq, duration = 0.22) {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const stage = document.getElementById('stage');
+    const timeEl = document.getElementById('timeLeft');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    let isPlaying = false;
+    let timeLeft = 60;
+    let score = 0;
+    let hitCount = 0;
+    let earnedCoinsRun = 0;
+    let notes = [];
+    let speed = 175;
+    let timerId = null;
+    let spawnId = null;
+    let rafId = null;
+    let lastTime = 0;
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.pianoBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.pianoBest || 0;
+    }
+
+    function spawnNote() {
+      if (!isPlaying) return;
+      if (document.hidden) { spawnId = setTimeout(spawnNote, 700); return; }
+      const laneIdx = Math.floor(Math.random() * 4);
+      const laneEl = document.getElementById(`lane${laneIdx}`);
+      const el = document.createElement('div');
+      el.className = 'note';
+      el.style.background = COLORS[laneIdx];
+      el.style.top = '-60px';
+      el.textContent = '⭐';
+      laneEl.appendChild(el);
+      notes.push({ lane: laneIdx, el, y: -60 });
+      spawnId = setTimeout(spawnNote, 680 + Math.random() * 260);
+    }
+
+    function pressKey(laneIdx) {
+      if (!isPlaying) return;
+      playNote(FREQS[laneIdx]);
+      const stageH = stage.clientHeight || 400;
+      const targetY = stageH - 54;
+
+      const idx = notes.findIndex(n => n.lane === laneIdx && Math.abs(n.y - targetY) <= 78);
+      if (idx !== -1) {
+        const n = notes[idx];
+        n.el.remove();
+        notes.splice(idx, 1);
+
+        hitCount++;
+        score += 30;
+        const coinGain = hitCount % 3 === 0 ? 4 : 2;
+        earnedCoinsRun += coinGain;
+        record(coinGain, 'pianoBest', score);
+        scoreEl.textContent = score;
+        updateSaveUI();
+      }
+    }
+
+    function loop(now) {
+      if (!isPlaying) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const stageH = stage.clientHeight || 400;
+
+      for (let i = notes.length - 1; i >= 0; i--) {
+        const n = notes[i];
+        n.y += speed * dt;
+        n.el.style.top = `${n.y}px`;
+        if (n.y > stageH + 40) {
+          n.el.remove();
+          notes.splice(i, 1);
+        }
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startGame() {
+      timeLeft = 60;
+      score = 0;
+      hitCount = 0;
+      earnedCoinsRun = 0;
+      notes.forEach(n => n.el.remove());
+      notes = [];
+      isPlaying = true;
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      updateSaveUI();
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+
+      if (timerId) clearInterval(timerId);
+      if (spawnId) clearTimeout(spawnId);
+      if (rafId) cancelAnimationFrame(rafId);
+
+      timerId = setInterval(() => {
+        if (document.hidden) return;
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+
+      lastTime = performance.now();
+      spawnNote();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(timerId);
+      clearTimeout(spawnId);
+      if (rafId) cancelAnimationFrame(rafId);
+      document.getElementById('endSummary').innerHTML =
+        `음표 <b>${hitCount}개</b>를 연주했어요!<br/>오늘 점수: <b>${score}점</b> · 코인 <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.piano-key').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        pressKey(Number(btn.dataset.lane));
+      });
+    });
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startGame();
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    updateSaveUI();
+  </script>
+</body>
+</html>

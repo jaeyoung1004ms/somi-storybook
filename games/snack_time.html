@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>두근두근 수업시간 간식 먹기</title>
+  <style>
+    :root {
+      --bg1: #fff8e1;
+      --bg2: #ffecb3;
+      --card: rgba(255, 255, 255, 0.96);
+      --board: #2f5233;
+      --primary: #ff7b54;
+      --primary-dark: #e55f38;
+      --mint: #12b886;
+      --mint-dark: #087f5b;
+      --text: #3d342e;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .btn-home {
+      background: #fff3e0;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.hearts { background: #ffe4e6; }
+    .pill.score { background: #d1fae5; }
+
+    /* 교실 칠판 무대 */
+    .classroom {
+      flex: 1.3;
+      background: var(--card);
+      border-radius: 26px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .blackboard {
+      width: 100%;
+      flex: 1;
+      background: var(--board);
+      border: 8px solid #8d5524;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      padding: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .blackboard.warning { background: #b45309; }
+    .blackboard.watching { background: #991b1b; }
+
+    .teacher-emoji { font-size: 74px; line-height: 1; }
+    .teacher-status { font-size: 22px; font-weight: 900; text-align: center; }
+
+    .progress-wrap {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 20px;
+      background: #f1e5d6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9f1c, #ff6b6b);
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 48px;
+    }
+
+    /* 액션 버튼 */
+    .action-area {
+      flex: 0.45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eat-btn {
+      width: 100%;
+      max-width: 460px;
+      height: 92px;
+      border: none;
+      border-radius: 26px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 8px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .eat-btn.eating {
+      background: var(--mint);
+      box-shadow: 0 4px 0 var(--mint-dark);
+      transform: translateY(4px);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 52, 46, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.26);
+    }
+
+    .modal h1 { margin: 0 0 8px; font-size: 28px; color: var(--primary-dark); }
+    .modal p { margin: 8px 0 22px; font-size: 17px; line-height: 1.5; color: #5c524a; font-weight: 600; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+      cursor: pointer;
+    }
+    .big-btn:active { transform: translateY(4px); }
+    .save-info { margin-top: 14px; font-size: 15px; color: #8c7f75; font-weight: 700; }
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+
+    .eat-btn, .app .eat-btn { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar { grid-column: 1 / -1; } .classroom { padding: 8px; } .blackboard { border-width: 4px; min-height: 0; } .teacher-emoji { font-size: 12vh; } .student-row { font-size: 9vh; margin-top: 2px; } .eat-btn { height: 40vh; font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🍪 몰래 간식 먹기</span>
+      </div>
+      <div class="stats">
+        <div class="pill hearts" id="hearts">❤️❤️❤️</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="classroom">
+      <div class="blackboard" id="blackboard">
+        <div class="teacher-emoji" id="teacherEmoji">👩‍🏫</div>
+        <div class="teacher-status" id="teacherStatus">칠판을 보고 계세요! (지금 먹기!)</div>
+      </div>
+
+      <div class="student-row">
+        <span id="studentEmoji">😋</span>
+        <span id="snackEmoji">🍪</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>간식 먹은 양</span>
+          <span><span id="eatPct">0</span>%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-area">
+      <button class="eat-btn" id="eatBtn">🍪 꾹 눌러서 간식 먹기!</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🍪 두근두근 간식 먹기</h1>
+      <p>선생님이 <b>칠판</b>을 볼 때만 버튼을 꾹 눌러<br/>간식을 몰래 다 먹어 보세요!<br/><b>뒤돌아보기 전</b>에 손을 떼야 해요! 👀</p>
+      <button class="big-btn" id="startBtn">🤭 수업 시작하기!</button>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🔔 수업 끝!</h1>
+      <p id="endSummary">간식 0개를 몰래 먹었어요!</p>
+      <button class="big-btn" id="restartBtn">🔄 다시 도전하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+
+    const SNACKS = ['🍪', '🍩', '🧁', '🍫', '🍓', '🍭'];
+    // teacherState: safe | warning | watching
+    let teacherState = 'safe';
+    let isPlaying = false;
+    let isEating = false;
+    let progress = 0;
+    let score = 0;
+    let snacksDone = 0;
+    let hearts = 3;
+    let earnedCoinsRun = 0;
+    let stateTimer = null;
+    let loopTimer = null;
+    let caughtCooldown = false;
+
+    const blackboard = document.getElementById('blackboard');
+    const teacherEmoji = document.getElementById('teacherEmoji');
+    const teacherStatus = document.getElementById('teacherStatus');
+    const studentEmoji = document.getElementById('studentEmoji');
+    const snackEmoji = document.getElementById('snackEmoji');
+    const eatPct = document.getElementById('eatPct');
+    const progressFill = document.getElementById('progressFill');
+    const heartsEl = document.getElementById('hearts');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const eatBtn = document.getElementById('eatBtn');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.snackTimeBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.snackTimeBest || 0;
+    }
+
+    function updateHeartsUI() {
+      heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts));
+    }
+
+    function setTeacherState(next) {
+      if (!isPlaying) return;
+      teacherState = next;
+      caughtCooldown = false;
+      if (next === 'safe') {
+        blackboard.className = 'blackboard';
+        teacherEmoji.textContent = '👩‍🏫';
+        teacherStatus.textContent = '칠판 쓰시는 중... 지금 먹어요! 😋';
+        stateTimer = setTimeout(() => setTeacherState('warning'), 1800 + Math.random() * 1800);
+      } else if (next === 'warning') {
+        blackboard.className = 'blackboard warning';
+        teacherEmoji.textContent = '🤔';
+        teacherStatus.textContent = '어라...? 뒤돌아볼 것 같아요! ✋';
+        beep(520, 0.08, 'triangle');
+        stateTimer = setTimeout(() => setTeacherState('watching'), 750);
+      } else if (next === 'watching') {
+        blackboard.className = 'blackboard watching';
+        teacherEmoji.textContent = '👀';
+        teacherStatus.textContent = '선생님이 보고 있어요!! 멈춰요! 🤫';
+        stateTimer = setTimeout(() => setTeacherState('safe'), 1200 + Math.random() * 800);
+      }
+    }
+
+    function startEating(e) {
+      e.preventDefault();
+      try { eatBtn.setPointerCapture(e.pointerId); } catch (x) {}
+      if (!isPlaying) return;
+      isEating = true;
+      eatBtn.classList.add('eating');
+      eatBtn.textContent = '😋 오물오물 먹는 중...';
+    }
+
+    function stopEating(e) {
+      if (e) e.preventDefault();
+      isEating = false;
+      eatBtn.classList.remove('eating');
+      eatBtn.textContent = '🍪 꾹 눌러서 간식 먹기!';
+      if (!isPlaying) return;
+      studentEmoji.textContent = '😇';
+    }
+
+    function tick() {
+      if (!isPlaying) return;
+      if (isEating) {
+        if (teacherState === 'watching' && !caughtCooldown) {
+          caughtCooldown = true;
+          hearts--;
+          updateHeartsUI();
+                    beep(200, 0.2, 'sawtooth');
+          teacherStatus.textContent = '앗! 들켰어요! 조심해요! 🙈';
+          stopEating();
+          studentEmoji.textContent = '😱';
+          if (hearts <= 0) {
+            endGame();
+            return;
+          }
+        } else if (teacherState !== 'watching') {
+          studentEmoji.textContent = '😋';
+          progress = Math.min(100, progress + 2.4);
+          if (Math.random() < 0.2) beep(480, 0.04, 'triangle');
+          if (progress >= 100) {
+            progress = 0;
+            snacksDone++;
+            score += 100;
+            const coinGain = 10;
+            earnedCoinsRun += coinGain;
+            record(coinGain, 'snackTimeBest', score);
+            scoreEl.textContent = score;
+            updateSaveUI();
+            snackEmoji.textContent = SNACKS[Math.floor(Math.random() * SNACKS.length)];
+            beep(660, 0.08);
+            setTimeout(() => beep(880, 0.14), 70);
+          }
+          eatPct.textContent = Math.floor(progress);
+          progressFill.style.width = `${progress}%`;
+        }
+      }
+    }
+
+    function startGame() {
+      isPlaying = true;
+      isEating = false;
+      progress = 0;
+      score = 0;
+      snacksDone = 0;
+      hearts = 3;
+      earnedCoinsRun = 0;
+      eatPct.textContent = '0';
+      progressFill.style.width = '0%';
+      scoreEl.textContent = score;
+      snackEmoji.textContent = SNACKS[0];
+      updateHeartsUI();
+      updateSaveUI();
+
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+
+      if (stateTimer) clearTimeout(stateTimer);
+      if (loopTimer) clearInterval(loopTimer);
+      setTeacherState('safe');
+      loopTimer = setInterval(tick, 50);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      stopEating();
+      clearTimeout(stateTimer);
+      clearInterval(loopTimer);
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+
+      document.getElementById('endSummary').innerHTML =
+        `간식 <b>${snacksDone}개</b>를 몰래 먹었어요!<br/>오늘 점수: <b>${score}점</b> · 코인 <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    eatBtn.addEventListener('pointerdown', startEating);
+    eatBtn.addEventListener('pointerup', stopEating);
+    eatBtn.addEventListener('pointerleave', stopEating);
+    eatBtn.addEventListener('pointercancel', stopEating);
+    eatBtn.addEventListener('lostpointercapture', stopEating);
+    // 안드로이드에서 길게 누를 때 메뉴가 떠서 끊기지 않게
+    eatBtn.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('visibilitychange', () => { if (document.hidden && isEating) stopEating(); });
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startGame();
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    updateSaveUI();
+  </script>
+</body>
+</html>

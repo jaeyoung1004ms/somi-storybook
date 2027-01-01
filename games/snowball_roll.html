@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>스릴만점 눈굴리기</title>
+  <style>
+    :root {
+      --bg1: #e0f2fe;
+      --bg2: #bae6fd;
+      --card: rgba(255, 255, 255, 0.94);
+      --primary: #0ea5e9;
+      --primary-dark: #0369a1;
+      --mint: #10b981;
+      --mint-dark: #047857;
+      --text: #0f172a;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+      z-index: 5;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-home {
+      background: #e0f2fe;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.hearts { background: #ffe4e6; }
+    .pill.score { background: #e0f2fe; }
+
+    .stage {
+      flex: 1.5;
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+      border: 4px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .size-badge {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+      pointer-events: none;
+    }
+
+    .controls {
+      flex: 0.45;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .move-btn {
+      flex: 1;
+      max-width: 260px;
+      height: 82px;
+      border: none;
+      border-radius: 24px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 8px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .move-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 var(--primary-dark);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.28);
+    }
+
+    .modal h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      color: var(--primary-dark);
+    }
+
+    .modal p {
+      margin: 8px 0 22px;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .mode-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 6px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .big-btn.mint {
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+    }
+
+    .big-btn:active {
+      transform: translateY(4px);
+    }
+
+    .save-info {
+      margin-top: 14px;
+      font-size: 15px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+
+    canvas { object-fit: contain; touch-action: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">⛄ 스릴만점 눈굴리기</span>
+      </div>
+      <div class="stats">
+        <div class="pill hearts" id="hearts">❤️❤️❤️</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="size-badge" id="sizeBadge">눈덩이 크기: 1단계 ⛄</div>
+      <canvas id="gameCanvas" width="720" height="480"></canvas>
+    </div>
+
+    <div class="controls">
+      <button class="move-btn" id="leftBtn">⬅️ 왼쪽</button>
+      <button class="move-btn" id="rightBtn">오른쪽 ➡️</button>
+    </div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>⛄ 스릴만점 눈굴리기</h1>
+      <p><b>바위(🪨) · 나무(🌲)</b>를 피하면서<br/><b>별(⭐) · 눈송이(❄️)</b>를 모아 눈덩이를 크게 키워요!<br/>좌우 버튼이나 화면 터치로 움직여요.</p>
+      <div class="mode-btns">
+        <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (느긋함)</button>
+        <button class="big-btn" id="startChallengeBtn">🔥 도전 (빠름)</button>
+      </div>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <!-- 종료 화면 -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 눈굴리기 끝!</h1>
+      <p id="endSummary">오늘 점수: 0점</p>
+      <button class="big-btn mint" id="restartBtn">🔄 다시 하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const heartsEl = document.getElementById('hearts');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const sizeBadge = document.getElementById('sizeBadge');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    const LANES = [140, 290, 440, 580];
+    let playerLane = 1;
+    let playerX = LANES[1];
+    let snowballRadius = 24;
+    let isPlaying = false;
+    let score = 0;
+    let hearts = 3;
+    let earnedCoinsRun = 0;
+    let baseSpeed = 240;
+    let speed = 240;
+    let items = [];
+    let spawnTimer = 0;
+    let lastTime = 0;
+    let rafId = null;
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.snowballBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.snowballBest || 0;
+    }
+
+    function updateHeartsUI() {
+      heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts));
+    }
+
+    function move(dir) {
+      if (!isPlaying) return;
+      playerLane = Math.max(0, Math.min(LANES.length - 1, playerLane + dir));
+      beep(420, 0.04, 'triangle');
+    }
+
+    function spawnItem() {
+      const lane = Math.floor(Math.random() * LANES.length);
+      const r = Math.random();
+      let type = 'obstacle';
+      let emoji = '🪨';
+      if (r < 0.34) {
+        type = 'star';
+        emoji = '⭐';
+      } else if (r < 0.56) {
+        type = 'snow';
+        emoji = '❄️';
+      } else if (r < 0.78) {
+        type = 'obstacle';
+        emoji = '🌲';
+      }
+      items.push({ lane, x: LANES[lane], y: -40, type, emoji });
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // 슬로프 레인 가이드선
+      ctx.strokeStyle = 'rgba(14, 165, 233, 0.12)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([16, 16]);
+      [215, 365, 510].forEach(lx => {
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, h);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // 떨어지는 오브젝트
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '50px serif';
+      items.forEach(it => {
+        ctx.fillText(it.emoji, it.x, it.y);
+      });
+
+      // 눈덩이 (플레이어)
+      const py = h - 78;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+      ctx.beginPath();
+      ctx.ellipse(playerX, py + snowballRadius * 0.75, snowballRadius * 0.9, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const grad = ctx.createRadialGradient(
+        playerX - snowballRadius * 0.3, py - snowballRadius * 0.3, 4,
+        playerX, py, snowballRadius
+      );
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(playerX, py, snowballRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.stroke();
+
+      // 귀여운 눈/볼
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(playerX - 7, py - 4, 3.2, 0, Math.PI * 2);
+      ctx.arc(playerX + 7, py - 4, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(playerX - 13, py + 3, 3.5, 0, Math.PI * 2);
+      ctx.arc(playerX + 13, py + 3, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function update(dt) {
+      // 부드러운 이동
+      const targetX = LANES[playerLane];
+      playerX += (targetX - playerX) * Math.min(1, dt * 16);
+
+      spawnTimer += dt;
+      const interval = Math.max(0.48, 0.95 - (speed - baseSpeed) / 500);
+      if (spawnTimer >= interval) {
+        spawnTimer = 0;
+        spawnItem();
+      }
+
+      const py = canvas.height - 78;
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += speed * dt;
+
+        const dist = Math.hypot(it.x - playerX, it.y - py);
+        if (dist < snowballRadius + 24) {
+          if (it.type === 'obstacle') {
+            hearts--;
+            updateHeartsUI();
+            snowballRadius = Math.max(22, snowballRadius - 4);
+            beep(210, 0.16, 'sawtooth');
+            items.splice(i, 1);
+            if (hearts <= 0) {
+              endGame();
+              return;
+            }
+          } else {
+            const isStar = it.type === 'star';
+            const pts = isStar ? 30 : 20;
+            const coinGain = isStar ? 3 : 2;
+            score += pts;
+            earnedCoinsRun += coinGain;
+            snowballRadius = Math.min(48, snowballRadius + (isStar ? 1.5 : 2));
+            speed = Math.min(baseSpeed + 180, speed + 4);
+            record(coinGain, 'snowballBest', score);
+            scoreEl.textContent = score;
+            updateSaveUI();
+            const level = Math.floor((snowballRadius - 22) / 5) + 1;
+            sizeBadge.textContent = `눈덩이 크기: ${level}단계 ⛄`;
+            beep(isStar ? 784 : 620, 0.07, 'triangle');
+            items.splice(i, 1);
+          }
+          continue;
+        }
+
+        if (it.y > canvas.height + 50) {
+          items.splice(i, 1);
+        }
+      }
+    }
+
+    function loop(now) {
+      if (!isPlaying) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startGame(spd) {
+      baseSpeed = spd;
+      speed = spd;
+      playerLane = 1;
+      playerX = LANES[1];
+      snowballRadius = 24;
+      score = 0;
+      hearts = 3;
+      earnedCoinsRun = 0;
+      items = [];
+      spawnTimer = 0;
+      isPlaying = true;
+
+      scoreEl.textContent = score;
+      sizeBadge.textContent = '눈덩이 크기: 1단계 ⛄';
+      updateHeartsUI();
+      updateSaveUI();
+
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+
+      lastTime = performance.now();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+
+      document.getElementById('endSummary').innerHTML =
+        `오늘 점수: <b>${score}점</b><br/>모은 코인: <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    document.getElementById('leftBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); move(-1); });
+    document.getElementById('rightBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); move(1); });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') move(-1);
+      else if (e.key === 'ArrowRight') move(1);
+    });
+
+    document.getElementById('startEasyBtn').addEventListener('click', () => startGame(230));
+    document.getElementById('startChallengeBtn').addEventListener('click', () => startGame(310));
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    updateSaveUI();
+    draw();
+  </script>
+</body>
+</html>

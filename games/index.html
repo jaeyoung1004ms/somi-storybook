@@ -5,25 +5,39 @@
 @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100dvh;background:#f7d9c4;color:#4a3a42;font:18px/1.35 Jua,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 10px 6px;max-width:900px;margin:auto}nav button{font:inherit;min-height:46px;padding:0 15px;border:0;border-radius:23px;background:#fff9;color:inherit;box-shadow:0 2px 0 #0001}nav button[aria-pressed=true]{background:#d9486e;color:#fff}main a[hidden]{display:none}
 header{display:flex;align-items:center;gap:10px;padding:10px;max-width:900px;margin:auto}h1{flex:1;font-weight:400;font-size:24px;margin:0}
 header a,#coins{display:inline-flex;align-items:center;min-height:50px;padding:0 17px;border-radius:25px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 2px 0 #0002;white-space:nowrap}
-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:8px 14px 20px;max-width:900px;margin:auto}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;padding:8px 14px 20px;max-width:900px;margin:auto}
 main a{display:grid;justify-items:center;gap:6px;padding:22px 8px;border-radius:26px;background:#fffaf1;border:4px solid #fff;color:inherit;text-decoration:none;text-align:center;box-shadow:0 5px 0 #0001}main a:active{transform:scale(.97);border-color:#f3a5b4}
 main i{font-style:normal;font-size:clamp(46px,10vmin,76px);line-height:1.1}main b{font-weight:400;font-size:clamp(17px,3vmin,23px)}main small{font-size:15px;color:#8a5a34}
-@media(max-width:560px){main{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:20px}}
+@media(max-width:560px){main{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:40px;padding:0 11px;font-size:15px}h1{font-size:20px}}
 @media(max-height:500px){main a{padding:8px;gap:2px}main i{font-size:40px}}
 </style></head><body>
 <header><a href="../play/">🏠 나가기</a><h1>놀이 카드</h1><span id="coins"></span></header>
+<nav><button data-t="all">전체</button><button data-t="cook">🍳 요리·가게</button><button data-t="brain">🧩 퍼즐·기억</button><button data-t="move">🎵 액션·리듬</button><button data-t="find">🔍 탐색</button></nav>
 <main>
-<a href="./bunsik.html"><i aria-hidden="true">🍢</i><b>분식가게</b><small data-k="bunsikBest" data-u="점"></small></a>
-<a href="./magic_puzzle.html"><i aria-hidden="true">🔮</i><b>마법 보석 퍼즐</b><small data-k="magicPuzzleBest" data-u="점"></small></a>
-<a href="./fruit_peel.html"><i aria-hidden="true">🍎</i><b>과일 톡톡 깎기</b><small data-k="fruitPeelBest" data-u="점"></small></a>
-<a href="./fishing.html"><i aria-hidden="true">🎣</i><b>동물농장 낚시</b><small data-k="fishingBest" data-u="점"></small></a>
-<a href="./jump_rope.html"><i aria-hidden="true">🦊</i><b>족제비 줄넘기</b><small data-k="jumpRopeBest" data-u="점"></small></a>
-<a href="./starlight_escape.html"><i aria-hidden="true">🗝️</i><b>별빛 방탈출</b><small data-k="escapeClears" data-u="번 탈출"></small></a>
+<a data-c="cook" href="./bunsik.html"><i aria-hidden="true">🍢</i><b>분식가게</b><small data-k="bunsikBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="cook" href="./cake_shop.html"><i aria-hidden="true">🍰</i><b>케이크 공방</b><small data-k="cakeShopBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="cook" href="./ice_cream_shop.html"><i aria-hidden="true">🍦</i><b>아이스크림 가게</b><small data-k="iceCreamBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="cook" href="./choco_factory.html"><i aria-hidden="true">🍫</i><b>초코공장</b><small data-k="chocoFactoryBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="brain" href="./magic_puzzle.html"><i aria-hidden="true">🔮</i><b>마법 보석 퍼즐</b><small data-k="magicPuzzleBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="brain" href="./memory_cards.html"><i aria-hidden="true">🃏</i><b>마법 기억력 카드</b><small data-k="memoryCardClears" data-p="" data-u="번 성공"></small></a>
+<a data-c="move" href="./fruit_peel.html"><i aria-hidden="true">🍎</i><b>과일 톡톡 깎기</b><small data-k="fruitPeelBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="move" href="./fishing.html"><i aria-hidden="true">🎣</i><b>동물농장 낚시</b><small data-k="fishingBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="move" href="./jump_rope.html"><i aria-hidden="true">🦊</i><b>족제비 줄넘기</b><small data-k="jumpRopeBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="move" href="./post_office.html"><i aria-hidden="true">📮</i><b>우체국 분류</b><small data-k="postOfficeBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="move" href="./snowball_roll.html"><i aria-hidden="true">⛄</i><b>눈굴리기</b><small data-k="snowballBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="move" href="./treasure_mole.html"><i aria-hidden="true">👑</i><b>보물 두더지</b><small data-k="treasureMoleBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="move" href="./snack_time.html"><i aria-hidden="true">🍪</i><b>몰래 간식 시간</b><small data-k="snackTimeBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="move" href="./balloon_pop.html"><i aria-hidden="true">🎈</i><b>풍선 팡팡</b><small data-k="balloonBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="move" href="./stepping_stones.html"><i aria-hidden="true">🐸</i><b>숲속 징검다리</b><small data-k="steppingBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="move" href="./starlight_piano.html"><i aria-hidden="true">🎹</i><b>별빛 피아노</b><small data-k="pianoBest" data-p="최고 " data-u="점"></small></a>
+<a data-c="find" href="./starlight_escape.html"><i aria-hidden="true">🗝️</i><b>별빛 방탈출</b><small data-k="escapeClears" data-p="" data-u="번 탈출"></small></a>
+<a data-c="find" href="./panihouse_treasure.html"><i aria-hidden="true">🔍</i><b>파니하우스 보물찾기</b><small data-k="treasureClears" data-p="" data-u="번 성공"></small></a>
 </main>
 <script>
-const show=()=>{let v={};try{v=JSON.parse(localStorage.getItem('somi_playground_save'))||{}}catch(e){}document.getElementById('coins').textContent=`🪙 ${+v.coins||0}`;document.querySelectorAll('small[data-k]').forEach(e=>e.textContent=(e.dataset.k==='escapeClears'?'':'최고 ')+(+v[e.dataset.k]||0)+e.dataset.u)};
-show();addEventListener('storage',show);addEventListener('pageshow',show);
+const show=()=>{let v={};try{v=JSON.parse(localStorage.getItem('somi_playground_save'))||{}}catch(e){}document.getElementById('coins').textContent=`🪙 ${+v.coins||0}`;document.querySelectorAll('small[data-k]').forEach(e=>e.textContent=e.dataset.p+(+v[e.dataset.k]||0)+e.dataset.u)};
+show();const pick=t=>{document.querySelectorAll('main a').forEach(a=>a.hidden=t!=='all'&&a.dataset.c!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));try{sessionStorage.setItem('somi-games-tab',t)}catch(e){}};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>pick(b.dataset.t));let tab='all';try{tab=sessionStorage.getItem('somi-games-tab')||'all'}catch(e){}pick(tab);addEventListener('storage',show);addEventListener('pageshow',show);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

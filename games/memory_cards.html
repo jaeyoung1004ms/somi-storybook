@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>마법 물약 기억력 카드</title>
+  <style>
+    :root {
+      --bg1: #312e81;
+      --bg2: #581c87;
+      --card: rgba(255, 255, 255, 0.95);
+      --primary: #8b5cf6;
+      --primary-dark: #6d28d9;
+      --mint: #10b981;
+      --mint-dark: #047857;
+      --text: #2e2545;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .btn-home {
+      background: #ede9fe;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.moves { background: #ede9fe; }
+    .pill.pairs { background: #d1fae5; }
+
+    .msg-bar {
+      text-align: center;
+      color: #fde68a;
+      font-size: 19px;
+      font-weight: 900;
+      min-height: 28px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .grid-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cards-grid {
+      width: 100%;
+      max-width: 580px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .card-btn {
+      aspect-ratio: 1 / 1.08;
+      border: 4px solid rgba(255, 255, 255, 0.7);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #a78bfa 0%, #7c3aed 100%);
+      color: #fff;
+      font-size: clamp(32px, 8vw, 52px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.22);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .card-btn:active { transform: scale(0.95); }
+
+    .card-btn.flipped {
+      background: #fff;
+      border-color: #fde047;
+      color: var(--text);
+    }
+
+    .card-btn.matched {
+      background: #d1fae5;
+      border-color: #34d399;
+      opacity: 0.85;
+      cursor: default;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 40, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.3);
+    }
+
+    .modal h1 { margin: 0 0 8px; font-size: 29px; color: var(--primary-dark); }
+    .modal p { margin: 8px 0 22px; font-size: 17px; line-height: 1.5; color: #5b4f78; font-weight: 600; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+      cursor: pointer;
+    }
+    .big-btn:active { transform: translateY(4px); }
+    .save-info { margin-top: 14px; font-size: 15px; color: #7c6f99; font-weight: 700; }
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+
+    @media (max-height: 620px) { .grid-wrap { min-height: 0; } .cards-grid { max-width: calc((100dvh - 150px) * 1.18); gap: 6px; } .card-btn { font-size: 7vh; border-radius: 12px; border-width: 2px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🧪 마법 기억력 카드</span>
+      </div>
+      <div class="stats">
+        <div class="pill pairs">✨ <span id="pairs">0</span> / 6</div>
+        <div class="pill moves">🔄 <span id="moves">0</span>번</div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="msg-bar" id="msgBar">카드를 2장씩 뒤집어 같은 짝을 찾아보세요!</div>
+
+    <div class="grid-wrap">
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🧪 마법 물약 기억력 카드</h1>
+      <p>뒤집어진 <b>12장의 마법 카드</b>에서<br/>같은 그림 <b>6짝</b>을 모두 찾아보세요!<br/>다 찾으면 <b>+25 코인</b>을 받아요 🪙</p>
+      <button class="big-btn" id="startBtn">✨ 카드 짝 맞추기 시작!</button>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 성공 횟수: 🏆 <span id="startClears">0</span>회</div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 모두 찾았어요!</h1>
+      <p id="endSummary">0번 만에 6짝을 모두 맞췄어요!</p>
+      <button class="big-btn" id="restartBtn">🔄 다시 섞기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 성공 횟수: 🏆 <span id="endClears">0</span>회</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+
+    const SYMBOLS = ['🧪', '💎', '🌙', '🎩', '⭐', '🦄'];
+    let deck = [];
+    let firstIdx = null;
+    let secondIdx = null;
+    let isLocked = false;
+    let matchedCount = 0;
+    let moves = 0;
+
+    const cardsGrid = document.getElementById('cardsGrid');
+    const pairsEl = document.getElementById('pairs');
+    const movesEl = document.getElementById('moves');
+    const coinsEl = document.getElementById('coins');
+    const msgBar = document.getElementById('msgBar');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startClears').textContent = saveData.memoryCardClears || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endClears').textContent = saveData.memoryCardClears || 0;
+    }
+
+    function setupGame() {
+      const doubled = [...SYMBOLS, ...SYMBOLS].sort(() => Math.random() - 0.5);
+      deck = doubled.map(sym => ({ sym, flipped: false, matched: false }));
+      firstIdx = null;
+      secondIdx = null;
+      isLocked = false;
+      matchedCount = 0;
+      moves = 0;
+      pairsEl.textContent = matchedCount;
+      movesEl.textContent = moves;
+      msgBar.textContent = '카드를 2장씩 뒤집어 같은 짝을 찾아보세요!';
+      renderDeck();
+    }
+
+    function renderDeck() {
+      cardsGrid.innerHTML = '';
+      deck.forEach((card, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'card-btn';
+        if (card.matched) {
+          btn.classList.add('matched');
+          btn.textContent = card.sym;
+        } else if (card.flipped) {
+          btn.classList.add('flipped');
+          btn.textContent = card.sym;
+        } else {
+          btn.textContent = '❓';
+        }
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          flipCard(idx);
+        });
+        cardsGrid.appendChild(btn);
+      });
+    }
+
+    function flipCard(idx) {
+      if (isLocked) return;
+      const card = deck[idx];
+      if (card.flipped || card.matched) return;
+
+      card.flipped = true;
+      beep(480, 0.06, 'triangle');
+      renderDeck();
+
+      if (firstIdx === null) {
+        firstIdx = idx;
+        return;
+      }
+
+      secondIdx = idx;
+      moves++;
+      movesEl.textContent = moves;
+      isLocked = true;
+
+      if (deck[firstIdx].sym === deck[secondIdx].sym) {
+        deck[firstIdx].matched = true;
+        deck[secondIdx].matched = true;
+        matchedCount++;
+        pairsEl.textContent = matchedCount;
+        firstIdx = null;
+        secondIdx = null;
+        isLocked = false;
+        beep(660, 0.08);
+        setTimeout(() => beep(880, 0.12), 70);
+        msgBar.textContent = `🎉 ${matchedCount}짝 성공! 대단해요!`;
+        renderDeck();
+
+        if (matchedCount === SYMBOLS.length) {
+          record(25, null, 0, 'memoryCardClears');
+          updateSaveUI();
+          setTimeout(() => {
+            document.getElementById('endSummary').innerHTML =
+              `<b>${moves}번</b> 만에 6짝을 모두 찾았어요!<br/>보상: <b>+25 코인</b> 🪙`;
+            endOverlay.classList.remove('hidden');
+          }, 420);
+        }
+      } else {
+        beep(240, 0.1, 'sawtooth');
+        msgBar.textContent = '조금 달라요! 잘 기억해 두세요 😊';
+        setTimeout(() => {
+          deck[firstIdx].flipped = false;
+          deck[secondIdx].flipped = false;
+          firstIdx = null;
+          secondIdx = null;
+          isLocked = false;
+          renderDeck();
+        }, 700);
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      startOverlay.classList.add('hidden');
+      setupGame();
+      beep(580, 0.08);
+    });
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      setupGame();
+      beep(580, 0.08);
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    updateSaveUI();
+  </script>
+</body>
+</html>

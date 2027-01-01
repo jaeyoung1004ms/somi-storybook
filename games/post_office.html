@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>우체국 분류 대작전</title>
+  <style>
+    :root {
+      --bg1: #fff3e0;
+      --bg2: #ffe0b2;
+      --card: rgba(255, 255, 255, 0.96);
+      --red: #ff595e;
+      --red-dark: #c92a2a;
+      --blue: #1982c4;
+      --blue-dark: #105a8a;
+      --green: #52b788;
+      --green-dark: #2d6a4f;
+      --yellow: #ffca3a;
+      --yellow-dark: #d99b00;
+      --text: #3d342e;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-home {
+      background: #fff3e0;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.time { background: #d1fae5; }
+    .pill.score { background: #ffe4e6; }
+
+    /* 우편물 작업대 */
+    .desk {
+      flex: 1.25;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .combo-text {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--blue-dark);
+      min-height: 28px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .parcel-card {
+      width: min(76%, 270px);
+      height: 180px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 0 rgba(0,0,0,0.1);
+      border: 5px solid #fff;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .parcel-card.red { background: linear-gradient(180deg, #ff8589 0%, #ff595e 100%); color: #fff; }
+    .parcel-card.blue { background: linear-gradient(180deg, #56a8dc 0%, #1982c4 100%); color: #fff; }
+    .parcel-card.green { background: linear-gradient(180deg, #74c69d 0%, #40916c 100%); color: #fff; }
+    .parcel-card.yellow { background: linear-gradient(180deg, #ffe066 0%, #ffca3a 100%); color: #3d342e; }
+
+    .parcel-card.pop {
+      animation: popParcel 0.18s ease-out;
+    }
+
+    @keyframes popParcel {
+      from { transform: scale(0.75) translateY(-16px); opacity: 0.5; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .parcel-emoji {
+      font-size: 68px;
+      line-height: 1;
+      filter: drop-shadow(0 5px 0 rgba(0,0,0,0.12));
+    }
+
+    .parcel-label {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .next-preview {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #7c6f64;
+    }
+
+    .next-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+    }
+
+    /* 분류함 버튼 (4개) */
+    .bins-grid {
+      flex: 0.85;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .bin-btn {
+      border: none;
+      border-radius: 24px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.06s ease;
+    }
+
+    .bin-btn .icon {
+      font-size: 40px;
+      line-height: 1.1;
+    }
+
+    .bin-btn.red { background: var(--red); box-shadow: 0 7px 0 var(--red-dark); }
+    .bin-btn.blue { background: var(--blue); box-shadow: 0 7px 0 var(--blue-dark); }
+    .bin-btn.green { background: var(--green); box-shadow: 0 7px 0 var(--green-dark); }
+    .bin-btn.yellow { background: var(--yellow); color: #3d342e; box-shadow: 0 7px 0 var(--yellow-dark); }
+
+    .bin-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+
+    /* 오버레이 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 52, 46, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.24);
+    }
+
+    .modal h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      color: var(--red);
+    }
+
+    .modal p {
+      margin: 8px 0 22px;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #5c524a;
+      font-weight: 600;
+    }
+
+    .mode-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--red);
+      box-shadow: 0 6px 0 var(--red-dark);
+      cursor: pointer;
+    }
+
+    .big-btn.mint {
+      background: var(--green);
+      box-shadow: 0 6px 0 var(--green-dark);
+    }
+
+    .big-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+
+    .save-info {
+      margin-top: 14px;
+      font-size: 15px;
+      color: #8c7f75;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+
+    @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar { grid-column: 1 / -1; } .desk { padding: 8px; } .parcel-card { height: 36vh; } .parcel-emoji { font-size: 13vh; } .bin-btn { min-height: 0; padding: 4px; } .bins-grid { grid-template-rows: repeat(2, minmax(0,1fr)); } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">📮 우체국 분류</span>
+      </div>
+      <div class="stats">
+        <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="desk">
+      <div class="combo-text" id="comboText">우편물 색깔에 맞는 우체통을 톡! 눌러요</div>
+      <div class="parcel-card red" id="parcelCard">
+        <div class="parcel-emoji" id="parcelEmoji">💌</div>
+        <div class="parcel-label" id="parcelLabel">빨간 편지</div>
+      </div>
+      <div class="next-preview">
+        <span>다음 우편물:</span>
+        <span class="next-dot" id="nextDot1" style="background:#1982c4;"></span>
+        <span class="next-dot" id="nextDot2" style="background:#52b788;"></span>
+      </div>
+    </div>
+
+    <div class="bins-grid">
+      <button class="bin-btn red" data-color="red">
+        <span class="icon">📮</span>
+        <span>빨강 우체통</span>
+      </button>
+      <button class="bin-btn blue" data-color="blue">
+        <span class="icon">📫</span>
+        <span>파랑 우체통</span>
+      </button>
+      <button class="bin-btn green" data-color="green">
+        <span class="icon">📦</span>
+        <span>초록 택배함</span>
+      </button>
+      <button class="bin-btn yellow" data-color="yellow">
+        <span class="icon">🎁</span>
+        <span>노랑 선물함</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>📮 우체국 분류 대작전</h1>
+      <p>가운데 나오는 <b>편지 · 택배 · 선물</b>의 색깔을 보고<br/>알맞은 우체통 버튼을 톡톡 눌러 분류해요!<br/>연속으로 맞히면 콤보 코인이 팡! 🪙</p>
+      <div class="mode-btns">
+        <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (60초)</button>
+        <button class="big-btn" id="startChallengeBtn">🔥 도전 (45초)</button>
+      </div>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <!-- 종료 화면 -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 배달 준비 끝!</h1>
+      <p id="endSummary">우편물 0개를 분류했어요!</p>
+      <button class="big-btn mint" id="restartBtn">🔄 다시 하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+
+    const ITEMS = [
+      { color: 'red', hex: '#ff595e', emoji: '💌', label: '빨간 편지' },
+      { color: 'blue', hex: '#1982c4', emoji: '✉️', label: '파란 엽서' },
+      { color: 'green', hex: '#52b788', emoji: '📦', label: '초록 택배' },
+      { color: 'yellow', hex: '#ffca3a', emoji: '🎁', label: '노랑 선물' }
+    ];
+
+    let isPlaying = false;
+    let timeLeft = 60;
+    let score = 0;
+    let combo = 0;
+    let sortedCount = 0;
+    let earnedCoinsRun = 0;
+    let queue = [];
+    let timerId = null;
+
+    const timeEl = document.getElementById('timeLeft');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const comboTextEl = document.getElementById('comboText');
+    const parcelCardEl = document.getElementById('parcelCard');
+    const parcelEmojiEl = document.getElementById('parcelEmoji');
+    const parcelLabelEl = document.getElementById('parcelLabel');
+    const nextDot1 = document.getElementById('nextDot1');
+    const nextDot2 = document.getElementById('nextDot2');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.postOfficeBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.postOfficeBest || 0;
+    }
+
+    function randomItem() {
+      return ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    }
+
+    function renderParcel() {
+      const cur = queue[0];
+      parcelCardEl.className = `parcel-card ${cur.color}`;
+      void parcelCardEl.offsetWidth;
+      parcelCardEl.classList.add('pop');
+      parcelEmojiEl.textContent = cur.emoji;
+      parcelLabelEl.textContent = cur.label;
+
+      nextDot1.style.background = queue[1].hex;
+      nextDot2.style.background = queue[2].hex;
+    }
+
+    function handleSort(color) {
+      if (!isPlaying) return;
+      const cur = queue[0];
+      if (color === cur.color) {
+        combo++;
+        sortedCount++;
+        const pts = 20 + Math.min(combo, 10) * 3;
+        const coinGain = combo % 5 === 0 ? 5 : 2;
+        score += pts;
+        earnedCoinsRun += coinGain;
+        record(coinGain, 'postOfficeBest', score);
+
+        scoreEl.textContent = score;
+        updateSaveUI();
+        beep(520 + Math.min(combo, 10) * 40, 0.06, 'triangle');
+
+        comboTextEl.textContent = combo >= 5 && combo % 5 === 0
+          ? `🔥 ${combo}콤보 보너스! +${coinGain}코인`
+          : `✨ 정확해요! +${pts}점`;
+
+        queue.shift();
+        queue.push(randomItem());
+        renderParcel();
+      } else {
+        combo = 0;
+        beep(220, 0.12, 'sawtooth');
+        comboTextEl.textContent = '앗! 우편물 색깔을 다시 확인해요 😊';
+      }
+    }
+
+    function startGame(seconds) {
+      timeLeft = seconds;
+      score = 0;
+      combo = 0;
+      sortedCount = 0;
+      earnedCoinsRun = 0;
+      isPlaying = true;
+      queue = [randomItem(), randomItem(), randomItem()];
+
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      comboTextEl.textContent = '우편물 색깔에 맞는 우체통을 톡! 눌러요';
+      updateSaveUI();
+
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+      renderParcel();
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (document.hidden) return;
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(timerId);
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+
+      document.getElementById('endSummary').innerHTML =
+        `우편물 <b>${sortedCount}개</b>를 분류했어요!<br/>오늘 점수: <b>${score}점</b> · 코인 <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.bin-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleSort(btn.dataset.color);
+      });
+    });
+
+    document.getElementById('startEasyBtn').addEventListener('click', () => startGame(60));
+    document.getElementById('startChallengeBtn').addEventListener('click', () => startGame(45));
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    updateSaveUI();
+  </script>
+</body>
+</html>
