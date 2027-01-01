@@ -121,7 +121,9 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const v=$('snow'),c=v
 // ---- 가기 ----
 // 고른 건물이 환해지고(0.6초) 문 안으로 들어감(0.85초)
 const DOOR={'../castle/':'crown','../shop/':'door','../write/':'page','../clock/':'jingle','../puzzle/':'right','../nail/':'sparkle','../duel/':'jingle','../tower/':'crown','../world/':'whoosh','../island/':'splat','../house/':'door','../closet/?go=battle':'crown',book:'page','../closet/':'door','../closet/?go=design':'sew','../paint/':'splat','../quiz/':'school'};
-let going=false;function go(to,b){if(going)return;going=true;$('talk')?.remove();try{area!=='plaza'?sessionStorage.setItem('somi-area',area):sessionStorage.removeItem('somi-area')}catch(e){}const W=$('world'),T=$('stage'),r=b.getBoundingClientRect(),q=T.getBoundingClientRect(),X=r.left+r.width/2-q.left,Y=r.top+r.height*.72-q.top;b.classList.add('sel');T.classList.add('pick');Fx.play(DOOR[to]);Fx.play('sparkle');
+// 아빠 관리실(parent/)에 보여 줄 방문 횟수. 날짜별은 60일만
+const countVisit=k=>{try{const v=JSON.parse(localStorage.getItem('somi-visits'))||{},e=v[k]||(v[k]={n:0,d:{}}),d=new Date().toLocaleDateString('sv');e.n++;e.at=Date.now();e.d[d]=(e.d[d]||0)+1;for(const x of Object.keys(e.d).sort().slice(0,-60))delete e.d[x];localStorage.setItem('somi-visits',JSON.stringify(v))}catch(x){}};
+let going=false;function go(to,b){if(going)return;going=true;countVisit(to==='book'?'book':(/go=(\w+)/.exec(to)||/(\w+)\/$/.exec(to)||[])[1]);$('talk')?.remove();try{area!=='plaza'?sessionStorage.setItem('somi-area',area):sessionStorage.removeItem('somi-area')}catch(e){}const W=$('world'),T=$('stage'),r=b.getBoundingClientRect(),q=T.getBoundingClientRect(),X=r.left+r.width/2-q.left,Y=r.top+r.height*.72-q.top;b.classList.add('sel');T.classList.add('pick');Fx.play(DOOR[to]);Fx.play('sparkle');
   for(let i=0;i<16;i++){const e=document.createElement('i');e.className='sp';e.style.left=X+'px';e.style.top=r.top+r.height*.5-q.top+'px';T.append(e);const a=i/16*6.28,d=r.width*(.5+Math.random()*.45),t=(k,z,o)=>`translate(calc(-50% + ${Math.cos(a)*d*k}px),calc(-50% + ${Math.sin(a)*d*k}px)) scale(${z}) rotate(${o}deg)`;e.animate([{transform:t(0,.2,0),opacity:1},{transform:t(1,1.1,90),opacity:1,offset:.6},{transform:t(1.15,.1,160),opacity:0}],{duration:900+Math.random()*400,easing:'ease-out'}).onfinish=()=>e.remove()}
   setTimeout(()=>{W.style.overflow='hidden';T.style.transformOrigin=X+'px '+Y+'px';T.classList.add('enter');$('light').classList.add('on');Fx.play('whoosh')},620);
   setTimeout(()=>{if(to==='book'){const s=shell();if(s){Fx.stop();s.close();setTimeout(clean,300)}else location.href='../index.html?book=1'}else location.href=to},1480)}
@@ -130,7 +132,7 @@ const clean=()=>{going=false;$('stage')?.classList.remove('pick','enter');$('wor
 // 내용은 live.js
 // 작은 놀이(games/) 모음으로 가는 단추. 코인은 놀이들이 함께 모음
 const minis=()=>{const v=get('somi_playground_save',null)||{};$('minis').querySelector('small').textContent=`코인 ${+v.coins||0}`};minis();addEventListener('storage',minis);addEventListener('pageshow',minis);
-$('minis').onclick=()=>{if(going)return;Fx.play('door');try{area!=='plaza'?sessionStorage.setItem('somi-area',area):sessionStorage.removeItem('somi-area')}catch(x){}location.href='../games/'};
+$('minis').onclick=()=>{if(going)return;countVisit('games');Fx.play('door');try{area!=='plaza'?sessionStorage.setItem('somi-area',area):sessionStorage.removeItem('somi-area')}catch(x){}location.href='../games/'};
 setTimeout(sky,7000);setInterval(sky,40000);
 addEventListener('pointerdown',e=>{const b=!going&&lotAt(e);if(b&&b.classList.contains('lot')&&b.id!=='me')b.classList.add('hit')});for(const k of['pointerup','pointercancel'])addEventListener(k,()=>document.querySelectorAll('.hit').forEach(b=>b.classList.remove('hit')));
 // 뛰고 난 뒤에는 다시 숨쉬기로

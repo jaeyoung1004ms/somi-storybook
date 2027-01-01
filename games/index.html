@@ -92,7 +92,7 @@ const show=()=>{const v=load('somi_playground_save'),r=load(RK);let n=0;$('#coin
   const box=$('#recent'),last=cards.filter(a=>r[a.dataset.id]).sort((a,b)=>r[b.dataset.id]-r[a.dataset.id]).slice(0,3);
   box.querySelectorAll('a').forEach(e=>e.remove());box.hidden=!last.length;
   for(const c of last){const a=document.createElement('a');a.href=c.getAttribute('href');a.innerHTML=c.querySelector('img').outerHTML+`<b>${title(c)}</b>`;a.onclick=e=>{e.preventDefault();c.click()};box.append(a)}};
-for(const a of cards)a.addEventListener('click',()=>{a.classList.add('boing');setTimeout(()=>a.classList.remove('boing'),400);const r=load(RK);r[a.dataset.id]=Date.now();try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}});
+for(const a of cards)a.addEventListener('click',()=>{a.classList.add('boing');setTimeout(()=>a.classList.remove('boing'),400);const r=load(RK);r[a.dataset.id]=Date.now();try{const v=load('somi-visits'),k='g:'+a.dataset.id,e=v[k]||(v[k]={n:0,d:{}}),d=new Date().toLocaleDateString('sv');e.n++;e.at=Date.now();e.d[d]=(e.d[d]||0)+1;for(const x of Object.keys(e.d).sort().slice(0,-60))delete e.d[x];localStorage.setItem('somi-visits',JSON.stringify(v))}catch(x){}try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}});
 // 오늘의 게임: 날마다 하나, 하루 동안은 같은 게임
 const d=new Date(),day=Math.floor((d-d.getTimezoneOffset()*6e4)/864e5),pickOne=cards[(day*13+5)%cards.length];
 $('#today img').src=pickOne.querySelector('img').getAttribute('src');$('#today b').textContent=title(pickOne);$('#today').onclick=()=>pickOne.click();

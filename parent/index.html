@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>아빠 관리실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#232946"><link rel="icon" href="../icons/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ef;color:#222639;font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+.wrap{max-width:720px;margin:auto;padding:14px 14px 90px}h1{font-size:21px;margin:4px 0 10px}h2{font-size:16px;margin:20px 0 8px}
+nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:#f6f4ef;padding:8px 0;z-index:2}
+button,.btn,select,input,textarea{font:inherit;color:inherit;border:1px solid #cfcabc;border-radius:10px;background:#fff;padding:9px 13px}
+button{cursor:pointer;white-space:nowrap}button.on,button.main{background:#232946;border-color:#232946;color:#fff}button:disabled{opacity:.5}
+.card{background:#fff;border:1px solid #e4e0d4;border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:120px}.sub{color:#70748a;font-size:14px}
+.bar{height:7px;border-radius:4px;background:#d9486e;margin-top:6px}
+label{display:flex;gap:8px;align-items:flex-start;padding:4px 0}summary{cursor:pointer;font-weight:700}
+textarea{width:100%;min-height:80px}input[type=text],input[type=password]{width:100%}
+canvas,.pic{display:block;max-width:190px;max-height:250px;margin:8px auto}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232946;color:#fff;border-radius:20px;padding:9px 18px;max-width:90%;z-index:9}#toast:empty{display:none}
+iframe{position:fixed;left:-2000px;top:0;width:800px;height:600px;border:0}[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<h1>아빠 관리실</h1>
+<nav></nav>
+<main></main>
+</div><div id="toast" role="status"></div>
+<script>
+const API='https://yqzyfesyiyqjatxmkrcm.supabase.co/rest/v1/rpc/',PUB='sb_publishable_juMG2x50pBAZMZC3JmX31w_tlwGU04J'; // 읽기는 가족 코드가 맞아야 함
+const REPO='https://api.github.com/repos/jaeyoung1004ms/somi-storybook/contents/',TK='somi-admin-token';
+const $=s=>document.querySelector(s),get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const js=(v,d)=>{try{return JSON.parse(v)??d}catch(e){return d}};
+const el=(tag,a={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(a))k.startsWith('on')?e[k]=v:k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
+let tt;const toast=t=>{$('#toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',2600)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('복사했어요. 클로드에게 붙여 넣으세요')}catch(e){prompt('길게 눌러 복사하세요',t)}};
+const code=()=>(js(get('somi-keep'),{}).code)||get('parent-code');
+async function rpc(fn,body){let r;try{r=await fetch(API+fn,{method:'POST',headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'})}catch(e){throw Error('offline')}if(r.ok)return r.json();throw Error((await r.json().catch(()=>({}))).message||'http '+r.status)}
+const why=e=>e.message==='offline'?'인터넷에 연결되지 않았어요':e.message==='bad code'?'가족 코드가 맞지 않아요':'불러오지 못했어요 ('+e.message+')';
+
+// 마을의 장소. 놀이 카드의 놀이들은 games/index.html에서 읽어 옴
+const PLACES={closet:['옷장',['새 옷 미션: 오늘의 주제에 맞춰 입기','계절마다 새 옷 몇 벌 선물','꾸민 모습 사진첩']],battle:['패션쇼장',['새 주제와 상대 더하기','아빠랑 하기','이기면 받는 옷 늘리기']],design:['디자인 공방',['새 옷본 더하기','부탁한 옷을 빨리 선물하기','새 스티커']],paint:['색칠 놀이방',['소미가 좋아하는 새 도안','새 색과 반짝이 붓','전시회에 아빠 칭찬 도장']],book:['동화책',['소미가 주인공인 새 책','읽으면 받는 스티커','읽어 주는 목소리']],quiz:['초성 퀴즈',['그림 힌트','가족 이름·여행지 문제','하루 3문제 도장']],castle:['보물의 성',['새 보물 방','보물마다 짧은 이야기','보물로 소미네 집 꾸미기']],shop:['소미네 가게',['새 물건과 손님','번 돈으로 가게 꾸미기','아빠 손님의 특별 주문']],write:['작가의 방',['새 이야기 틀','다 만든 책을 책장에 꽂기','아빠가 답장 책 쓰기']],clock:['시계탑',['하루 일과를 소미 것으로','맞히면 하늘에 새 장면','짧은 문제 묶음']],puzzle:['퍼즐 놀이관',['짝 맞추기·블록 더하기','더 쉬운 첫 판','다 풀면 그림 조각']],world:['세계 여행 기차역',['새 나라 열기','다녀온 곳 사진 넣기','기념품 늘리기']],tower:['계산 탑',['3D로 뛰어오르기','새 친구','아빠 기록과 견주기']],nail:['네일 가게',['새 색과 장식','새 손님 주문','꾸민 손 사진첩']],house:['소미네 집',['친구 초대','이층 위 다락','새 가구']],duel:['아빠 대 소미',['새 종목','전적판','이긴 사람 소원권']],island:['소미섬',['새 이웃과 생일 잔치','아빠와 함께 짓기','새 탈것']],games:['놀이 카드',['잘 안 하는 놀이 정리','새 놀이 더하기','코인으로 받는 선물']]};
+const GAME_IDEAS={cook:['새 메뉴와 손님','가게를 꾸미는 선물','주문을 그림으로 쉽게'],brain:['더 쉬운 첫 단계','힌트 더 친절하게','다 풀면 스티커'],pop:['새 모양과 소리','기록을 넘으면 축하','아빠 기록에 도전'],run:['캐릭터 고르기','속도 천천히 시작','모은 것으로 선물'],find:['새 방과 지도','힌트 단추','찾은 것 도감']};
+let games=[];const names=()=>({...Object.fromEntries(Object.entries(PLACES).map(([k,v])=>[k,{n:v[0],ideas:v[1]}])),...Object.fromEntries(games.map(g=>['g:'+g.id,{n:g.n,ideas:GAME_IDEAS[g.c]||[],game:true}]))});
+const loadGames=async()=>{try{const h=await(await fetch('../games/index.html',{cache:'no-cache'})).text();games=[...new DOMParser().parseFromString(h,'text/html').querySelectorAll('.card')].map(a=>({id:a.dataset.id,c:a.dataset.c,n:a.querySelector('b').textContent}))}catch(e){}};
+
+// ---- 소미 기록 읽기 ----
+let data=null,err='';
+async function load(){data=null;err='';render();try{
+  const all=await rpc('somi_hello',{p_code:code()}),devs=all.filter(d=>!/\((합치기|바꾸기) 전\)$/.test(d.name));
+  const dev=devs.find(d=>d.id===get('parent-dev'))||devs.find(d=>d.name.includes('소미'))||devs[0];
+  if(!dev){err='백업한 기기가 없어요';return render()}
+  const got=await rpc('somi_get',{p_code:code(),p_device:dev.id,p_keys:['ls:somi-visits','ls:somi_playground_save']}),v=k=>js((got.find(x=>x.k==='ls:'+k)||{}).v,{})||{};
+  data={devs,dev,visits:v('somi-visits'),save:v('somi_playground_save')};
+}catch(e){err=why(e)}render()}
+function connect(){const i=el('input',{type:'password',placeholder:'가족 코드 12자리',autocomplete:'off'});
+  return el('div',{className:'card'},el('p',{},'소미의 기록과 부탁을 보려면 가족 코드를 넣어 주세요. 이 기기에만 저장돼요.'),i,el('p',{},el('button',{className:'main',onclick:async()=>{const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'');try{await rpc('somi_hello',{p_code:c});set('parent-code',c);load();if(tab==='ask')asks()}catch(e){toast(why(e))}}},'연결')))}
+const head=()=>{const s=el('select',{onchange:e=>{set('parent-dev',e.target.value);load()}},data.devs.map(d=>el('option',{value:d.id},d.name)));s.value=data.dev.id;
+  return el('div',{className:'row'},el('span',{className:'sub grow'},'마지막 백업 '+(data.dev.at?new Date(data.dev.at).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}):'없음')),s,el('button',{onclick:load},'새로 고침'))};
+const need=()=>!code()?[connect()]:err?[el('div',{className:'card'},err),el('button',{onclick:load},'다시'),' ',el('button',{onclick:()=>{set('parent-code','');err='';render()}},'코드 다시 넣기')]:!data?[el('p',{className:'sub'},'불러오는 중…')]:null;
+let span=7;
+const day=i=>new Date(Date.now()-i*864e5).toLocaleDateString('sv');
+const count=k=>{const e=data.visits[k];if(!e)return 0;if(!span)return e.n||0;let n=0;for(let i=0;i<span;i++)n+=(e.d||{})[day(i)]||0;return n};
+const last=k=>{const at=(data.visits[k]||{}).at;if(!at)return'아직 없음';const d=Math.round((new Date().setHours(0,0,0,0)-new Date(at).setHours(0,0,0,0))/864e5);return d<1?'오늘':d===1?'어제':d+'일 전'};
+const spans=()=>el('div',{className:'row'},[[7,'최근 7일'],[30,'최근 30일'],[0,'전체']].map(([n,t])=>el('button',{className:span===n?'on':'',onclick:()=>{span=n;render()}},t)));
+const row=(k,o,max)=>{const n=count(k);return el('div',{className:'card'},el('div',{className:'row'},el('b',{className:'grow'},(o.game?'🎮 ':'')+o.n),el('span',{className:'sub'},`${n}번 · ${last(k)}`)),el('div',{className:'bar',style:`width:${max?n/max*100:0}%`}))};
+const picked=new Set();
+
+const views={
+ often(){const x=need();if(x)return x;const N=names(),L=Object.keys(N).filter(k=>count(k)).sort((a,b)=>count(b)-count(a)),max=count(L[0]||'');
+  return[head(),spans(),el('h2',{},'자주 가는 곳'),L.length?L.map(k=>row(k,N[k],max)):el('div',{className:'card'},'아직 센 기록이 없어요. 태블릿에 새 버전이 반영된 뒤 마을에서 들어간 횟수부터 쌓여요.'),el('p',{className:'sub'},`놀이 카드 코인 ${+data.save.coins||0}`)]},
+ rare(){const x=need();if(x)return x;const N=names(),L=Object.keys(N).sort((a,b)=>count(a)-count(b)||N[a].game-N[b].game||0).slice(0,10);
+  return[head(),spans(),el('p',{className:'sub'},'적게 간 곳 10군데예요. 아이디어를 고르고 아래 단추로 클로드에게 보내세요. 아이디어는 미리 적어 둔 예시라, 더 깊은 것은 클로드와 이야기해 보세요.'),
+   L.map(k=>el('details',{className:'card'},el('summary',{},`${N[k].n} — ${count(k)}번`),N[k].ideas.map(t=>{const key=N[k].n+': '+t;return el('label',{},el('input',{type:'checkbox',checked:picked.has(key),onchange:e=>e.target.checked?picked.add(key):picked.delete(key)}),t)}))),
+   el('button',{className:'main',onclick:()=>copy(`소미의 놀이터에서 덜 가는 곳을 더 재미있게 고치고 싶어.\n\n방문 횟수(${span?'최근 '+span+'일':'전체'}): ${L.map(k=>N[k].n+' '+count(k)).join(', ')}\n\n${picked.size?'골라 본 아이디어:\n- '+[...picked].join('\n- '):'어떻게 하면 재밌어질지 제안해 줘.'}`)},'클로드에게 보낼 글 복사')]},
+ ask(){if(!code())return[connect()];if(!reqs)return[el('p',{className:'sub'},reqErr||'불러오는 중…'),reqErr&&el('button',{onclick:asks},'다시')];
+  const S={new:'✉️ 새 부탁',making:'✂️ 만드는 중',done:'🎁 선물 보냄',skip:'넘김'};
+  return[el('div',{className:'row'},el('span',{className:'grow sub'},'디자인 공방에서 소미가 보낸 옷'),el('button',{onclick:asks},'새로 고침')),
+   reqs.length?reqs.map(r=>el('div',{className:'card'},el('div',{className:'row'},el('b',{className:'grow'},r.title||'이름 없는 옷'),el('span',{className:'sub'},S[r.status]||r.status)),el('div',{className:'sub'},new Date(r.at).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})+'에 보냄'),
+     picture(r),r.status==='new'&&el('button',{className:'main',onclick:()=>copy(`소미 옷 부탁 확인해 줘. '${r.title}' (부탁 번호 ${r.id.slice(0,8)})`)},'만들어 달라고 복사'))):el('div',{className:'card'},'아직 받은 부탁이 없어요.')]},
+ open(){if(!sch)return[el('p',{className:'sub'},schErr||'불러오는 중…')];const tok=get(TK),today=day(0);
+  const t=el('input',{type:'password',placeholder:'github_pat_…',autocomplete:'off'});
+  return[el('p',{className:'sub'},'정한 날 아침 6시에 열리고 우체통에 소식이 가요. 비우면 닫혀요. 저장하면 1~2분 뒤 태블릿에 반영돼요.'),
+   !tok&&el('div',{className:'card'},el('p',{},'날짜를 바꾸려면 책장 관리에서 쓰는 GitHub 토큰이 필요해요. ',el('a',{href:'../admin.html'},'만드는 방법 보기')),t,el('p',{},el('button',{onclick:()=>{set(TK,t.value.trim());render()}},'연결'))),
+   sch.map(p=>{const i=el('input',{type:'date',value:p.open,disabled:!tok});return el('div',{className:'card row'},el('div',{className:'grow'},el('b',{},p.n),el('div',{className:'sub'},!p.open?'닫혀 있음':p.open<=today?'열려 있음':'열 예정')),i,el('button',{disabled:!tok,onclick:e=>save(p,i.value,e.target)},'저장'))})]},
+ note(){const L=js(get('parent-notes'),[]),a=el('textarea',{placeholder:'떠오른 생각을 적어 두세요'}),put=v=>{set('parent-notes',JSON.stringify(v));render()};
+  return[el('div',{className:'card'},a,el('p',{},el('button',{className:'main',onclick:()=>{if(a.value.trim())put([{t:a.value.trim(),d:day(0)},...L])}},'적어 두기'))),
+   L.map((x,i)=>el('div',{className:'card'},el('div',{style:'white-space:pre-wrap'},x.t),el('div',{className:'row'},el('span',{className:'sub grow'},x.d),el('button',{onclick:()=>copy('소미의 놀이터 아이디어야. 같이 다듬어 줘.\n\n'+x.t)},'복사'),el('button',{onclick:()=>{if(confirm('이 메모를 지울까요?'))put(L.filter((_,j)=>j!==i))}},'지우기')))),
+   L.length>1&&el('button',{onclick:()=>copy('소미의 놀이터 아이디어 모음이야. 먼저 할 것을 같이 정해 줘.\n\n- '+L.map(x=>x.t).join('\n- '))},'모두 복사'),el('p',{className:'sub'},'메모는 이 기기에만 저장돼요.')]}};
+
+// ---- 부탁 그림: 끝낸 것은 옷 그림, 아직인 것은 옷장의 디자인 공방으로 다시 그림 ----
+let reqs=null,reqErr='',studio=null;const pics={};
+async function asks(){reqs=null;reqErr='';render();try{reqs=await rpc('somi_requests',{p_code:code()})}catch(e){reqErr=why(e)}render()}
+const closet=()=>studio||(studio=new Promise((ok,no)=>{const f=el('iframe',{src:'../closet/',tabIndex:-1,'aria-hidden':'true'}),t0=Date.now();document.body.append(f);(function wait(){try{const w=f.contentWindow;if(w.eval('typeof STUDIO!=="undefined"&&Object.keys(I).length>=Object.keys(META.pos).length'))return ok(w.eval('STUDIO'))}catch(e){}if(Date.now()-t0>60000){studio=null;f.remove();return no(Error('slow'))}setTimeout(wait,400)})()}));
+let queue=Promise.resolve();
+function picture(r){if(r.status==='done'&&/^[a-z]_[a-z0-9_]+$/.test(r.made||'')){const i=el('img',{className:'pic',src:`../closet/img/${r.made}.webp`,alt:r.title});i.onerror=()=>draw(r,i);return i}
+  if(pics[r.id])return pics[r.id];const p=el('p',{className:'sub'},'그림을 그리는 중…');draw(r,p);return p}
+function draw(r,box){queue=queue.then(async()=>{try{if(!/^[a-z]_[a-z_]+$/.test(r.base))throw 0;const S=await closet(),o=await S.render({b:r.base,...r.design}),src=o.full||o.main||o.back,c=el('canvas',{width:src.width,height:src.height});c.getContext('2d').drawImage(src,0,0);pics[r.id]=c;document.contains(box)&&box.replaceWith(c)}catch(e){box.textContent='그림을 그리지 못했어요'}})}
+
+// ---- 여는 날: play/new.js의 open을 GitHub에 고쳐 씀(패션 배틀은 battle.js도 같게) ----
+let sch=null,schErr='';
+const parseSch=s=>[...s.matchAll(/^\s*\{k:'(\w+)'.*?n:'([^']+)'.*?open:'([^']*)'/gm)].map(m=>({k:m[1],n:m[2],open:m[3]}));
+async function loadSch(){try{const s=get(TK)?(await file('play/new.js')).text:await(await fetch('../play/new.js',{cache:'no-cache'})).text();sch=parseSch(s);schErr=''}catch(e){try{sch=parseSch(await(await fetch('../play/new.js',{cache:'no-cache'})).text())}catch(x){schErr='목록을 불러오지 못했어요'}}render()}
+async function gh(path,body){const r=await fetch(REPO+path+(body?'':'?ref=main&t='+Date.now()),{method:body?'PUT':'GET',headers:{Authorization:'Bearer '+get(TK),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body),cache:'no-store'});if(!r.ok)throw Error('http '+r.status);return r.json()}
+async function file(path){const f=await gh(path);return{sha:f.sha,text:new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0)))}}
+async function change(path,re,val,msg){const f=await file(path);if(!re.test(f.text))throw Error('no line');const t=f.text.replace(re,(m,a,b)=>a+val+b);if(t===f.text)return;const B=new TextEncoder().encode(t);await gh(path,{message:msg,branch:'main',sha:f.sha,content:btoa(Array.from(B,x=>String.fromCharCode(x)).join(''))})}
+async function save(p,val,btn){if(val===p.open)return toast('바뀐 것이 없어요');if(val&&!/^\d{4}-\d\d-\d\d$/.test(val))return toast('날짜를 다시 골라 주세요');
+  if(p.open&&p.open<=day(0)&&(!val||val>day(0))&&!confirm(`${p.n}은(는) 이미 열려 있어요. 소미 태블릿에서 닫을까요?`))return;
+  btn.disabled=true;try{await change('play/new.js',new RegExp(`(\\{k:'${p.k}'.*?open:')[^']*(')`),val,`여는 날: ${p.k} ${val||'닫음'}`);if(p.k==='battle')await change('closet/battle.js',/(const BATTLE_OPEN=')[^']*(')/,val,`여는 날: 패션 배틀 ${val||'닫음'}`);p.open=val;toast('저장했어요')}catch(e){toast(e.message==='http 401'||e.message==='http 403'?'토큰이 맞지 않거나 권한이 없어요':'저장하지 못했어요. 잠시 뒤 다시 해 주세요');if(e.message==='http 401')set(TK,'')}render()}
+
+const TABS=[['often','자주 가는 곳'],['rare','덜 가는 곳'],['ask','소미의 부탁'],['open','여는 날'],['note','아이디어']];
+let tab=TABS.some(t=>'#'+t[0]===location.hash)?location.hash.slice(1):'often';
+function render(){$('nav').replaceChildren(...TABS.map(([k,t])=>el('button',{className:k===tab?'on':'',onclick:()=>go(k)},t)));$('main').replaceChildren(...views[tab]().flat().filter(Boolean))}
+function go(k){tab=k;history.replaceState(null,'','#'+k);if(k==='ask'&&code()&&!reqs)asks();else if(k==='open'&&!sch){render();loadSch()}else render()}
+loadGames().then(()=>{render();if(code())load();go(tab)});
+</script></body></html>
