@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex"><meta name="theme-color" content="#f7d9c4">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>소미의 분식가게</title>
+  <style>
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+
+    :root {
+      color-scheme: light;
+      --bg: #f7d9c4;
+      --card: #fffaf1;
+      --primary: #d9486e;
+      --primary-dark: #b8375c;
+      --accent: #ffd93d;
+      --mint: #3fae9f;
+      --text: #4a3a42;
+      --shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      word-break: keep-all;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    /* 상단 바 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-home {
+      background: #f3ede6;
+      border: none;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #fff3c4;
+      padding: 6px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.time { background: #e3f8f6; }
+    .pill.score { background: #ffe3e3; }
+
+    /* 손님 주문 영역 */
+    .customer-area {
+      flex: 1.1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: linear-gradient(180deg, #ffe8cc 0%, #fff4e6 100%);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      min-height: 150px;
+    }
+
+    .customer-face {
+      font-size: 86px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 0 rgba(0,0,0,0.08));
+      transition: transform 0.2s;
+    }
+
+    .customer-face.happy {
+      transform: scale(1.18) rotate(-6deg);
+    }
+
+    .customer-face.sad {
+      transform: scale(0.92) rotate(6deg);
+    }
+
+    .order-bubble {
+      background: #fff;
+      border-radius: 24px;
+      padding: 14px 22px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.06);
+      position: relative;
+      min-width: 240px;
+      text-align: center;
+    }
+
+    .order-bubble::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 12px 16px 12px 0;
+      border-style: solid;
+      border-color: transparent #fff transparent transparent;
+    }
+
+    .order-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .order-recipe {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .recipe-tag {
+      background: #f8f1e9;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+    }
+
+    .recipe-tag.done {
+      background: #d3f9d8;
+      border-color: #51cf66;
+    }
+
+    /* 조리대 (현재 담긴 재료) */
+    .pot-area {
+      background: #fff;
+      border-radius: 22px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 82px;
+    }
+
+    .plate {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 54px;
+      background: #f8f4ef;
+      border-radius: 16px;
+      padding: 8px 14px;
+      font-size: 32px;
+    }
+
+    .plate-placeholder {
+      font-size: 17px;
+      color: #9e9186;
+      font-weight: 700;
+    }
+
+    .pot-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.12);
+    }
+
+    .action-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+    }
+
+    .btn-clear {
+      background: #e9ecef;
+      color: #495057;
+    }
+
+    .btn-serve {
+      background: var(--mint);
+      color: #fff;
+      min-width: 112px;
+    }
+
+    /* 재료 버튼 영역 */
+    .ingredients-grid {
+      flex: 1.2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .ing-btn {
+      background: #fff;
+      border: 3px solid #f1e5d6;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.08s;
+      padding: 8px;
+    }
+
+    .ing-btn .emoji {
+      font-size: 46px;
+      line-height: 1.1;
+    }
+
+    .ing-btn:active {
+      transform: translateY(4px) scale(0.97);
+      background: #fff8e6;
+      border-color: var(--accent);
+    }
+
+    /* 피드백 토스트 */
+    .feedback {
+      position: fixed;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      background: rgba(255, 255, 255, 0.96);
+      padding: 18px 34px;
+      border-radius: 26px;
+      font-size: 32px;
+      font-weight: 900;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 20;
+    }
+
+    .feedback.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* 시작 / 종료 오버레이 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 52, 46, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 32px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.22);
+    }
+
+    .modal h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+      color: var(--primary);
+    }
+
+    .modal p {
+      margin: 8px 0 22px;
+      font-size: 18px;
+      line-height: 1.5;
+      color: #665c54;
+      font-weight: 600;
+    }
+
+    .mode-btns {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 18px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 6px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .big-btn.mint {
+      background: var(--mint);
+      box-shadow: 0 6px 0 #34a8a0;
+    }
+
+    .big-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+
+    .save-info {
+      margin-top: 14px;
+      font-size: 15px;
+      color: #8c7f75;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .customer-face { font-size: 64px; }
+      .order-bubble { min-width: 180px; padding: 12px 14px; }
+      .order-title { font-size: 18px; }
+      .ing-btn .emoji { font-size: 38px; }
+      .ing-btn { font-size: 15px; }
+      .topbar { font-size: 15px; padding: 8px 12px; }
+    }
+
+    button { font-family: inherit; color: inherit; -webkit-user-select: none; }
+    .topbar { gap: 8px; flex-wrap: wrap; position: relative; z-index: 31; }
+    .btn-home, .btn-sound { background: #fff; min-height: 50px; border-radius: 25px; border: none; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .stats { gap: 8px; }
+    .customer-area, .pot-area { flex-shrink: 0; }
+    .customer-area { flex: 1; min-height: 0; }
+    .ingredients-grid { grid-template-rows: repeat(2, minmax(0, 1fr)); min-height: 0; flex: 1.2; }
+    .ing-btn { min-height: 0; overflow: hidden; }
+    .ing-btn .emoji svg, .plate svg, .recipe-tag svg { width: 1em; height: 1em; vertical-align: -0.12em; }
+    .price { font-size: 17px; color: #8a5a34; margin-bottom: 6px; }
+    .ing-btn { font-size: clamp(18px, 3.2vmin, 26px); }
+    .ing-btn .emoji { font-size: clamp(46px, 9vmin, 76px); }
+    .action-btn { min-height: 56px; white-space: nowrap; }
+    .overlay { overflow: auto; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1, .modal h2 { font-weight: 400; }
+    .modal h2 { margin: 0 0 10px; font-size: 26px; color: var(--primary); }
+    .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .choices button { min-height: 70px; border-radius: 20px; border: 3px solid #f0dcc0; background: #fff; font-size: 24px; }
+    .choices button:disabled { opacity: .35; }
+    .choices button.right { border-color: #51cf66; background: #d3f9d8; opacity: 1; }
+    #quizTip { min-height: 26px; font-size: 18px; margin: 0 0 10px; }
+    .skip { border: none; background: #f3e0cc; border-radius: 24px; min-height: 48px; padding: 0 24px; font-size: 17px; }
+    .p { position: fixed; z-index: 40; pointer-events: none; line-height: 1; }
+    @media (max-width: 600px) {
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .topbar-title { display: none; }
+      .pot-area { flex-wrap: wrap; }
+      .plate { flex: 1 1 100%; }
+      .pot-actions { flex: 1; }
+      .pot-actions button { flex: 1; }
+    }
+    @media (max-height: 520px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .customer-area { flex: none; padding: 6px; }
+      .customer-face { font-size: 44px; }
+      .order-bubble { display: flex; align-items: center; gap: 10px; padding: 6px 14px; }
+      .order-title { font-size: 18px; margin: 0; }
+      .price { margin: 0; font-size: 14px; }
+      .pot-area { min-height: 0; padding: 5px 10px; flex-wrap: nowrap; }
+      .plate { flex: 1; min-height: 40px; font-size: 24px; padding: 2px 10px; }
+      .pot-actions { flex: none; }
+      .action-btn { min-height: 46px; padding: 6px 14px; }
+      .ingredients-grid { grid-template-columns: repeat(6, 1fr); grid-template-rows: minmax(0, 1fr); gap: 7px; }
+      .ing-btn .emoji { font-size: 34px; }
+      .modal { padding: 14px 20px; }
+      .modal h1 { font-size: 26px; }
+      .modal p { margin: 4px 0 10px; font-size: 15px; }
+      .big-btn { padding: 12px; font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">소미의 분식가게</span>
+      </div>
+      <div class="stats">
+        <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="customer-area">
+      <div class="customer-face" id="customerFace">🐰</div>
+      <div class="order-bubble">
+        <div class="order-title" id="orderTitle">김밥 주세요!</div>
+        <div class="price" id="orderPrice"></div>
+        <div class="order-recipe" id="orderRecipe"></div>
+      </div>
+    </div>
+
+    <div class="pot-area">
+      <div class="plate" id="plate">
+        <span class="plate-placeholder">아래 재료를 톡톡 눌러 담아주세요!</span>
+      </div>
+      <div class="pot-actions">
+        <button class="action-btn btn-clear" id="clearBtn">🧹 비우기</button>
+        <button class="action-btn btn-serve" id="serveBtn">🛎️ 완성!</button>
+      </div>
+    </div>
+
+    <div class="ingredients-grid" id="ingredientsGrid"></div>
+  </div>
+
+  <div class="feedback" id="feedback" role="status"></div>
+
+  <!-- 보너스 셈 문제 -->
+  <div class="overlay hidden" id="quizOverlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>⭐ 보너스 셈 문제</h2>
+      <p id="quizText"></p>
+      <div class="choices" id="choices"></div>
+      <p id="quizTip" role="status"></p>
+      <button class="skip" id="skipBtn">다음에 할래요</button>
+    </div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🍢 소미의 분식가게</h1>
+      <p>귀여운 손님들이 주문한<br/>김밥 · 떡볶이 · 어묵을 만들어 주세요!<br/>재료를 다 담고 <b>[완성!]</b> 버튼을 눌러요.</p>
+      <div class="mode-btns">
+        <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (90초)</button>
+        <button class="big-btn" id="startChallengeBtn">🔥 도전 (60초)</button>
+      </div>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <!-- 종료 화면 -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 영업 끝!</h1>
+      <p id="endSummary">오늘 0개의 음식을 완성했어요!</p>
+      <button class="big-btn mint" id="restartBtn">🔄 다시 하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 다른 곳(마을, 백업)도 읽으므로 이름을 바꾸지 말 것
+    const SAVE_KEY = 'somi_playground_save';
+
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return { ...v, coins: +v.coins || 0, bunsikBest: +v.bunsikBest || 0 };
+      } catch (e) {}
+      return { coins: 0, bunsikBest: 0 };
+    }
+
+    let saveData = loadSave();
+
+    // 저장 직전에 다시 읽어서 더함(다른 창에서 바뀐 값을 덮어쓰지 않게)
+    function earn(coins, newScore) {
+      saveData = loadSave();
+      saveData.coins += coins;
+      saveData.bunsikBest = Math.max(saveData.bunsikBest, newScore);
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // 재료 및 메뉴 데이터
+    const INGREDIENTS = [
+      { id: 'rice', name: '밥', emoji: '🍚' },
+      { id: 'seaweed', name: '김', emoji: '<svg viewBox="0 0 40 40"><rect x="6" y="5" width="28" height="30" rx="4" fill="#24432f"/><path d="M11 12h9M16 20h12M12 28h8" stroke="#4f7a5a" stroke-width="2" stroke-linecap="round"/></svg>' },
+      { id: 'egg', name: '계란', emoji: '🥚' },
+      { id: 'tteok', name: '떡', emoji: '<svg viewBox="0 0 40 40"><g fill="#fffdf6" stroke="#c9ab84" stroke-width="2"><rect x="3" y="9" width="33" height="10" rx="5" transform="rotate(-18 20 14)"/><rect x="4" y="23" width="33" height="10" rx="5" transform="rotate(-8 20 28)"/></g></svg>' },
+      { id: 'sauce', name: '소스', emoji: '🌶️' },
+      { id: 'odeng', name: '어묵', emoji: '🍢' }
+    ];
+
+    const MENUS = [
+      { name: '맛있는 김밥', price: 800, recipe: ['seaweed', 'rice', 'egg'] },
+      { name: '매콤 떡볶이', price: 600, recipe: ['tteok', 'sauce'] },
+      { name: '따끈 어묵탕', price: 400, recipe: ['odeng', 'odeng'] },
+      { name: '스페셜 떡볶이', price: 900, recipe: ['tteok', 'odeng', 'sauce'] },
+      { name: '계란 어묵 김밥', price: 1000, recipe: ['seaweed', 'rice', 'egg', 'odeng'] }
+    ];
+
+    const CUSTOMERS = ['🐰', '🐻', '🐱', '🐶', '🐼', '🦊', '🐯', '🐸'];
+
+    // 게임 상태
+    let timeLeft = 90;
+    let score = 0;
+    let servedCount = 0;
+    let currentOrder = null;
+    let currentPlate = [];
+    let timerId = null;
+    let isPlaying = false;
+    let isBusy = false;      // 손님이 받아 가는 동안 두 번 눌리지 않게
+    let isQuiz = false;      // 문제를 푸는 동안 시간이 멈춤
+    let isEasy = true;
+    let earned = 0;
+    let nextTimer = null;
+    const won = n => n.toLocaleString('ko-KR') + '원';
+    const pick = a => a[Math.random() * a.length | 0];
+    const $ = id => document.getElementById(id);
+
+    // DOM
+    const timeEl = document.getElementById('timeLeft');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const customerFaceEl = document.getElementById('customerFace');
+    const orderTitleEl = document.getElementById('orderTitle');
+    const orderRecipeEl = document.getElementById('orderRecipe');
+    const plateEl = document.getElementById('plate');
+    const gridEl = document.getElementById('ingredientsGrid');
+    const feedbackEl = document.getElementById('feedback');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.bunsikBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.bunsikBest || 0;
+    }
+
+    function getIng(id) {
+      return INGREDIENTS.find(i => i.id === id);
+    }
+
+    function buildIngredients() {
+      gridEl.innerHTML = '';
+      INGREDIENTS.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'ing-btn';
+        btn.innerHTML = `<span class="emoji">${item.emoji}</span><span>${item.name}</span>`;
+        btn.addEventListener('click', () => addIngredient(item.id));
+        gridEl.appendChild(btn);
+      });
+    }
+
+    function nextOrder() {
+      const randomCustomer = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      const randomMenu = pick(MENUS.filter(m => m !== currentOrder));
+      currentOrder = randomMenu;
+      currentPlate = [];
+      isBusy = false;
+
+      $('orderPrice').textContent = won(randomMenu.price);
+      customerFaceEl.textContent = randomCustomer;
+      customerFaceEl.className = 'customer-face';
+      orderTitleEl.textContent = `${randomMenu.name} 주세요!`;
+      renderOrderRecipe();
+      renderPlate();
+    }
+
+    function renderOrderRecipe() {
+      orderRecipeEl.innerHTML = '';
+      // 현재 담긴 재료 수량을 체크하여 완료 표시
+      const plateCounts = {};
+      currentPlate.forEach(id => plateCounts[id] = (plateCounts[id] || 0) + 1);
+
+      currentOrder.recipe.forEach(id => {
+        const ing = getIng(id);
+        const tag = document.createElement('span');
+        tag.className = 'recipe-tag';
+        if (plateCounts[id] > 0) {
+          tag.classList.add('done');
+          plateCounts[id]--;
+        }
+        tag.innerHTML = `${ing.emoji} ${ing.name}`;
+        orderRecipeEl.appendChild(tag);
+      });
+    }
+
+    function renderPlate() {
+      if (currentPlate.length === 0) {
+        plateEl.innerHTML = '<span class="plate-placeholder">아래 재료를 톡톡 눌러 담아주세요!</span>';
+        return;
+      }
+      plateEl.innerHTML = currentPlate.map(id => getIng(id).emoji).join(' ');
+    }
+
+    function addIngredient(id) {
+      if (!isPlaying || isBusy || isQuiz) return;
+      if (currentPlate.length >= 6) {
+        showFeedback('접시가 가득 찼어요! 🧹', false);
+        return;
+      }
+      currentPlate.push(id);
+      beep(520 + currentPlate.length * 60, 0.06, 'triangle');
+      renderPlate();
+      renderOrderRecipe();
+    }
+
+    function clearPlate() {
+      if (!isPlaying || isBusy || isQuiz) return;
+      currentPlate = [];
+      beep(260, 0.07, 'sine');
+      renderPlate();
+      renderOrderRecipe();
+    }
+
+    function isSameOrder(recipe, plate) {
+      if (recipe.length !== plate.length) return false;
+      const a = [...recipe].sort();
+      const b = [...plate].sort();
+      return a.every((v, i) => v === b[i]);
+    }
+
+    function showFeedback(text, isGood) {
+      feedbackEl.textContent = text;
+      feedbackEl.style.color = isGood ? '#2b8a3e' : '#e03131';
+      feedbackEl.classList.add('show');
+      setTimeout(() => feedbackEl.classList.remove('show'), 750);
+    }
+
+    function serveOrder() {
+      if (!isPlaying || isBusy || isQuiz) return;
+      if (isSameOrder(currentOrder.recipe, currentPlate)) {
+        // 성공
+        isBusy = true;
+        score += 100;
+        servedCount += 1;
+        earned += 10;
+        scoreEl.textContent = score;
+        earn(10, score);
+        customerFaceEl.className = 'customer-face happy';
+        burst(customerFaceEl);
+        beep(660, 0.08);
+        setTimeout(() => beep(880, 0.14), 80);
+        showFeedback('🎉 딩동댕! +10코인', true);
+
+        // 손님 두 명마다 보너스 셈 문제
+        const order = currentOrder, ask = servedCount % 2 === 0;
+        nextTimer = setTimeout(() => {
+          if (!isPlaying) return;
+          if (ask) openQuiz(order); else nextOrder();
+        }, 800);
+      } else {
+        // 실패 (쉬운 난이도라 감점 없음, 다시 담도록 안내)
+        customerFaceEl.className = 'customer-face sad';
+        beep(220, 0.15, 'sawtooth');
+        showFeedback('앗! 재료를 다시 확인해요 😊', false);
+        setTimeout(() => {
+          customerFaceEl.className = 'customer-face';
+        }, 450);
+      }
+    }
+
+    // 별과 하트가 퍼짐
+    function burst(from) {
+      const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      for (let i = 0; i < 14; i++) {
+        const e = document.createElement('i');
+        e.className = 'p';
+        e.textContent = ['⭐', '💖', '✨', '💗'][i % 4];
+        e.style.cssText = `left:${x}px;top:${y}px;font-style:normal;font-size:${18 + i % 3 * 8}px`;
+        document.body.append(e);
+        const a = i / 14 * 6.28, d = 80 + Math.random() * 90;
+        e.animate([
+          { transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 },
+          { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d - 30}px) scale(1.1)`, opacity: 1, offset: .65 },
+          { transform: `translate(${Math.cos(a) * d * 1.2}px, ${Math.sin(a) * d + 30}px) scale(.5)`, opacity: 0 }
+        ], { duration: 900, easing: 'ease-out' }).onfinish = () => e.remove();
+      }
+    }
+
+    // 보너스 문제: 덧셈 또는 거스름돈. 틀려도 줄어드는 것은 없고 힌트를 보여 줌
+    function makeQuiz(order) {
+      if (Math.random() < 0.5) {
+        const other = pick(MENUS.filter(m => m !== order));
+        return {
+          text: `${order.name} ${won(order.price)}과<br>${other.name} ${won(other.price)}은 모두 얼마일까요?`,
+          answer: order.price + other.price,
+          hint: `${won(order.price)}에서 ${won(other.price)}만큼 더 세어 봐요`
+        };
+      }
+      const paid = order.price < 1000 && (isEasy || Math.random() < 0.5) ? 1000 : 2000;
+      return {
+        text: `손님이 ${won(paid)}을 냈어요.<br>${order.name}은 ${won(order.price)}이에요.<br>거스름돈은 얼마일까요?`,
+        answer: paid - order.price,
+        hint: `${won(order.price)}에서 ${won(paid)}이 되려면 얼마가 더 있어야 할까요?`
+      };
+    }
+
+    function openQuiz(order) {
+      isQuiz = true;
+      const q = makeQuiz(order), step = isEasy ? 200 : 100;
+      const set = new Set([q.answer]);
+      while (set.size < 3) {
+        const v = q.answer + pick([-2, -1, 1, 2]) * step;
+        if (v > 0) set.add(v);
+      }
+      $('quizText').innerHTML = q.text;
+      $('quizTip').textContent = '';
+      $('choices').innerHTML = '';
+      $('skipBtn').disabled = false;
+      [...set].sort((a, b) => a - b).forEach(v => {
+        const b = document.createElement('button');
+        b.textContent = won(v);
+        b.onclick = () => {
+          if (v !== q.answer) {
+            b.disabled = true;
+            beep(300, 0.15);
+            $('quizTip').textContent = q.hint;
+            return;
+          }
+          [...$('choices').children].forEach(c => c.disabled = true);
+          $('skipBtn').disabled = true;
+          b.className = 'right';
+          score += 50;
+          earned += 5;
+          scoreEl.textContent = score;
+          earn(5, score);
+          $('quizTip').textContent = '정답! 보너스 +5코인';
+          burst(b);
+          beep(784, 0.1);
+          setTimeout(() => beep(1047, 0.2), 100);
+          nextTimer = setTimeout(closeQuiz, 1100);
+        };
+        $('choices').appendChild(b);
+      });
+      $('quizOverlay').classList.remove('hidden');
+    }
+
+    function closeQuiz() {
+      clearTimeout(nextTimer);
+      isQuiz = false;
+      $('quizOverlay').classList.add('hidden');
+      if (isPlaying) nextOrder();
+    }
+
+    function startGame(seconds) {
+      timeLeft = seconds;
+      score = 0;
+      servedCount = 0;
+      isPlaying = true;
+      isQuiz = false;
+      isEasy = seconds === 90;
+      earned = 0;
+      currentOrder = null;
+      clearTimeout(nextTimer);
+
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      updateSaveUI();
+
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+
+      nextOrder();
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (isQuiz || document.hidden) return;
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(timerId);
+      clearTimeout(nextTimer);
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+
+      document.getElementById('endSummary').innerHTML =
+        `손님 <b>${servedCount}명</b>에게 맛있는 분식을 드렸어요!<br/>오늘 점수: <b>${score}점</b> · 번 코인: <b>${earned}개</b>`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    // 이벤트 연결
+    document.getElementById('clearBtn').addEventListener('click', clearPlate);
+    document.getElementById('serveBtn').addEventListener('click', serveOrder);
+    document.getElementById('startEasyBtn').addEventListener('click', () => startGame(90));
+    document.getElementById('startChallengeBtn').addEventListener('click', () => startGame(60));
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+    });
+    $('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    $('skipBtn').addEventListener('click', closeQuiz);
+    const soundUI = () => { $('soundBtn').textContent = muted() ? '🔇' : '🔊'; $('soundBtn').setAttribute('aria-pressed', !muted()); };
+    $('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+    buildIngredients();
+    updateSaveUI();
+    soundUI();
+  </script>
+</body>
+</html>

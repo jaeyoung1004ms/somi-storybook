@@ -184,3 +184,8 @@ GitHub Pages로 배포되는 아이용 전자 동화책 PWA. 빌드 과정 없�
 - 새 옷은 필요할 때 `SEASON`·`PUFF`/`OUT`·`BARE`·`COVER`/`UNDER`에 이름을 추가(뜻은 NOTES).
 - **토큰 아끼기**: 좌표를 눈으로 재는 확대 그림은 자동 맞춤이 틀렸을 때만. `preview`는 기본이 작은 그림, 자세히 볼 때만 `--big`. 여러 가지를 한 장에 모아 한 번만 보기. 시험·배포를 새로 짜지 말고 `ship`. `index.html`은 `META`가 길어서 `cut -c1-300`으로 볼 것. 같은 일을 두 번 넘게 손으로 하면 도구로 만들기.
 - 사용자 의견: 옷장 꾸미기가 방보다 먼저, 동작·상호작용은 꺼 둠, 아이콘은 단순한 파스텔, 모자는 머리에 맞게(크기 기준 NOTES), 어린이 옷은 배와 엉덩이를 덮게.
+
+## 분식가게 (`games/bunsik.html`, 2027-01-01 만듦)
+- 작은 놀이를 한 파일로 두는 폴더 `games/`(서비스 워커 `games/sw.js`, 고치면 VERSION 올리기). 마을 왼쪽 아래의 '분식가게' 카드(`play/index.html`의 `#bunsik`)로 들어가고 '나가기'는 `../play/`.
+- 기록 `somi_playground_save` {coins, bunsikBest}(사용자가 정한 이름, `somi-`가 아니라서 `keep.js`의 `mine`에 따로 넣음). 소리 끄기는 `somi-closet-mute`.
+- 같은 폴더의 `games/magic_puzzle.html`(마법 기숙학교 보석 퍼즐, 6x6 맞추기)도 같은 방식이고 최고점수는 `magicPuzzleBest`, 카드는 `#minis`. 값은 100원 단위. 손님 두 명마다 보너스 셈(덧셈·거스름돈, 고르기), 푸는 동안 시간이 멈추고 틀려도 줄지 않음.
