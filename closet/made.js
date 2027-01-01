@@ -2,8 +2,12 @@
 // MADE  옷 이름: [바탕 옷, 한글 이름]
 // NEWS  [옷 이름, 'gift' 소미가 부탁한 선물 | 'new' 신상, 날짜, 부탁 번호]
 const MADE={
+s_my2:['s_overall','남색 멜빵바지'],
+l_my1:['l_kneehigh','가로줄 긴 양말'],
 };
 const NEWS=[
+['s_my2','gift','2027-01-01','a0ae21eb-dadc-4bf3-8cd5-c7af2a9d129a'],
+['l_my1','gift','2027-01-01','65dbc9f2-6c7a-4a98-ba6c-80a88a753f3a'],
 ['d_blackcrop','new','2027-01-01'],
 ['d_creamstage','new','2027-01-01'],
 ['d_goldbolero','new','2027-01-01'],
