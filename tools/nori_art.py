@@ -66,13 +66,28 @@ ART = [('game01-bunsik-food.png', 3, 3, 'tteokbokki tteokkochi eomuk sundae gimb
        ('game17-fruit-items.png', 3, 3, 'f_apple f_slice f_orange f_peach f_banana f_grape f_knife f_starfruit f_splash'),
        ('game18-fishing-items.png', 3, 3, 'r_goldfish r_trout r_koi r_jelly r_boot r_rod r_bobber r_bucket r_bait'),
        ('game19-jumprope-items.png', 3, 3, 'j_ready j_jump j_dizzy j_rope j_goldrope j_whistle j_bottle j_heart j_coin'),
-       ('game20-post-items.png', 3, 3, 'o_heart o_air o_card o_parcel o_gift o_redbox o_bluebox o_stamp o_bell')]
+       ('game20-post-items.png', 3, 3, 'o_heart o_air o_card o_parcel o_gift o_redbox o_bluebox o_stamp o_bell'),
+       ('game21-snowball-items.png', 3, 3, 'n_small n_mid n_big n_man n_carrot n_log n_ice n_mitten n_flake'),
+       ('game22-mole-items.png', 3, 3, 'd_mole d_king d_dizzy d_hammer d_hole d_bomb d_gem d_coins d_heart'),
+       ('game23-snack-items.png', 3, 3, 'k_cookie k_milk k_candy k_cupcake k_chips k_book k_alert k_owl k_star'),
+       ('game24-balloon-items.png', 3, 3, 'b_pink b_yellow b_sky b_heart b_star b_green b_dart b_pop b_coin'),
+       ('game25-bridge-items.png', 3, 3, 't_moss t_lily t_crack t_log t_frog t_lotus t_splash t_acorn t_clover'),
+       ('game26-piano-items.png', 3, 3, 'q_pink q_sky q_star q_piano q_clef q_moon q_burst q_metro q_trophy'),
+       ('game27-bubble-items.png', 3, 3, 'u_coral u_sky u_yellow u_mint u_lavender u_rainbow u_cannon u_pop u_shell'),
+       ('game28-cup-items.png', 3, 3, 'c_red c_sky c_yellow c_bead c_cherry c_wand c_dust c_ring c_coin'),
+       ('game29-cloud-items.png', 3, 3, 'w_white w_pink w_dark w_balloon w_plane w_wstar w_star w_rainbow w_dove'),
+       ('game30-bath-items.png', 3, 3, 'h_duck h_soap h_puff h_bubble h_shampoo h_towel h_bucket h_steam h_brush'),
+       ('game31-relay-items.png', 3, 3, 'e_rabbit e_shiba e_turtle e_baton e_flag e_hurdle e_drink e_trophy e_wind'),
+       ('game32-basket-items.png', 3, 3, 'i_basket i_apple i_berry i_orange i_pear i_cherry i_gold i_worm i_leaf'),
+       ('game33-escape-items.png', 3, 3, 'x_key x_lock x_chest x_lantern x_scroll x_orb x_scope x_glass x_star'),
+       ('game34-treasure-items.png', 3, 3, 'y_teddy y_tiara y_locket y_watch y_box y_cup y_diamond y_coins y_lens')]
 USE = set('tteokbokki gimbap eomuk pot_tteok cust_somi cust_mom cust_boy cust_granny coin heart sheet_vanilla sheet_berry sheet_choco giftbox bag_white bag_pink strawberry sprinkle cherry cone ice_vanilla ice_berry ice_mint ice_choco melted truffle heartmold mold batter redbean bungeo bungeo_burnt candy_mix sugarpot sunflower tulip basket wrapping ribbon tiara comb scissors dryer dough sauce cheese pepperoni pizza peel pizzabox gem_ruby gem_sapphire gem_emerald gem_star gem_amethyst gem_shell wand chest '
           'm_back m_rabbit m_cat m_moon m_mushroom m_heart m_owl z_rabbit z_bush z_flag z_compass z_crown '
           'blk_coral blk_sky blk_yellow blk_mint blk_lavender blk_peach blk_rainbow '
           'scale weight_s weight_l apple pineapple watermelon s_star s_shield '
           'met_yellow met_pink met_blue g_moon g_cloud telescope g_shield medal '
-          'p_loupe p_circle p_butterfly p_ladybug p_duck p_teacup p_mushroom p_star f_apple f_slice f_orange f_peach f_banana f_grape f_knife f_starfruit f_splash r_goldfish r_trout r_koi r_jelly r_boot r_rod r_bobber r_bucket j_ready j_jump j_dizzy j_rope j_whistle j_heart o_heart o_air o_card o_parcel o_gift o_redbox o_bluebox o_stamp o_bell m_potion z_hedgehog'.split())
+          'p_loupe p_circle p_butterfly p_ladybug p_duck p_teacup p_mushroom p_star f_apple f_slice f_orange f_peach f_banana f_grape f_knife f_starfruit f_splash r_goldfish r_trout r_koi r_jelly r_boot r_rod r_bobber r_bucket j_ready j_jump j_dizzy j_rope j_whistle j_heart o_heart o_air o_card o_parcel o_gift o_redbox o_bluebox o_stamp o_bell m_potion z_hedgehog '
+          'n_small n_mid n_big n_man n_log n_ice n_mitten n_flake d_mole d_king d_hammer d_hole d_bomb d_gem d_heart k_cookie k_milk k_candy k_cupcake k_chips k_book k_alert k_owl b_pink b_yellow b_sky b_green b_pop t_moss t_lily t_log t_frog t_splash q_pink q_sky q_star q_piano u_coral u_sky u_yellow u_mint c_red c_bead w_white w_pink w_wstar w_balloon h_duck e_rabbit e_shiba e_turtle e_baton e_hurdle e_flag i_basket i_apple i_berry i_orange i_cherry i_gold i_worm x_key x_lock x_chest x_lantern x_scroll x_orb x_scope x_star y_teddy y_tiara y_locket y_watch y_box y_cup'.split())
 
 have = lambda n: os.path.exists(os.path.join(src, n))   # 폴더에 있는 시트만 자름
 for name, c, r, ids in [a for a in ICONS if have(a[0])]:
@@ -81,6 +96,8 @@ for name, c, r, ids in [a for a in ICONS if have(a[0])]:
 for name, c, r, ids in [a for a in ART if have(a[0])]:
     for i, im in zip(ids.split(), cut(name, c, r)):
         if i not in USE: continue
+        if i[:2] in ('b_', 't_', 'w_') and i != 'w_wstar':   # 풍선·돌·구름은 여백 없이
+            im.save(f'{out}/art/{i}.webp', lossless=True); continue
         if i.startswith('ice_'):      # 콘 위의 아이스크림 덩어리만
             im = im.crop((0, 0, im.width, int(im.height * .52))); im = im.crop(im.getbbox())
             im.save(f'{out}/art/scoop_{i[4:]}.webp', lossless=True)
@@ -114,5 +131,5 @@ if have('game06-tanghulu-items.png'):                           # 청포도 색�
 for n, k in [('game01-bunsik-bg', 'bunsik'), ('game02-cake-bg', 'cake'), ('game03-icecream-bg', 'icecream'), ('game04-choco-bg', 'choco'), ('game05-bungeo-bg', 'bungeo'), ('game06-tanghulu-bg', 'tanghulu'),
              ('game07-flower-bg', 'flower'), ('game08-salon-bg', 'salon'), ('game09-pizza-bg', 'pizza'), ('game10-gem-bg', 'gem'),
              ('game11-memory-bg', 'memory'), ('game12-maze-bg', 'maze'), ('game13-block-bg', 'block'), ('game14-scale-bg', 'scale'), ('game15-gugudan-bg', 'gugudan'),
-             ('game16-spot-bg', 'spot'), ('game17-fruit-bg', 'fruit'), ('game18-fishing-bg', 'fishing'), ('game19-jumprope-bg', 'jumprope'), ('game20-post-bg', 'post')]:
+             ('game16-spot-bg', 'spot'), ('game17-fruit-bg', 'fruit'), ('game18-fishing-bg', 'fishing'), ('game19-jumprope-bg', 'jumprope'), ('game20-post-bg', 'post'), ('game21-snowball-bg', 'snowball'), ('game22-mole-bg', 'mole'), ('game23-snack-bg', 'snack'), ('game24-balloon-bg', 'balloon'), ('game25-bridge-bg', 'bridge'), ('game26-piano-bg', 'piano'), ('game27-bubble-bg', 'bubble'), ('game28-cup-bg', 'cup'), ('game29-cloud-bg', 'cloud'), ('game30-bath-bg', 'bath'), ('game31-relay-bg', 'relay'), ('game32-basket-bg', 'basket'), ('game33-escape-bg', 'escape'), ('game34-treasure-bg', 'treasure')]:
     if have(n + '.png'): Image.open(os.path.join(src, n + '.png')).convert('RGB').save(f'{out}/art/bg_{k}.webp', quality=82)

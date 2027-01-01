@@ -227,7 +227,12 @@
     .app button { touch-action: manipulation; }
 
     @media (max-height: 620px) { .grid-wrap { min-height: 0; } .holes-grid { max-width: calc(100dvh - 125px); gap: 6px; } .hole-btn { border-radius: 14px; border-width: 2px; min-height: 0; padding: 0; } .hole-emoji { font-size: 9vh; } }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_mole.webp) center/cover; }
+    .hole-emoji img.px { width: 1.35em; height: 1.35em; }
+    @media (max-height: 620px) { .hole-emoji img.px { width: 1.6em; height: 1.6em; } }
+    .msg-bar { background: #fffffff0; border-radius: 18px; padding: 3px 14px; color: #3d2f5c; text-shadow: none; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -235,16 +240,16 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">💎 보물상자 톡톡</span>
+        <span class="topbar-title"><img class="px" src="art/d_mole.webp" alt=""> 보물상자 톡톡</span>
       </div>
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
-    <div class="msg-bar" id="msgBar">💎 보석과 ⭐ 별은 톡! 💣 폭탄은 피해요!</div>
+    <div class="msg-bar" id="msgBar"><img class="px" src="art/d_gem.webp" alt=""> 다이아와 두더지는 톡! <img class="px" src="art/d_bomb.webp" alt=""> 폭탄은 피해요!</div>
 
     <div class="grid-wrap">
       <div class="holes-grid" id="holesGrid"></div>
@@ -253,8 +258,8 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>💎 마녀의 보물상자</h1>
-      <p>상자에서 튀어나오는 <b>💎 보석 · ⭐ 별 · 👑 왕관</b>을 톡톡 잡아요!<br/><b>💣 폭탄</b>은 누르지 말고 피해야 해요!</p>
+      <h1><img class="px" src="art/d_mole.webp" alt=""> 마녀의 보물상자</h1>
+      <p>굴에서 나오는 <b><img class="px" src="art/d_gem.webp" alt=""> 다이아 · <img class="px" src="art/d_mole.webp" alt=""> 두더지 · <img class="px" src="art/d_king.webp" alt=""> 왕관 두더지</b>를 톡톡 잡아요!<br/><b><img class="px" src="art/d_bomb.webp" alt=""> 폭탄</b>은 누르지 말고 피해야 해요!</p>
       <div class="mode-btns">
         <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (60초)</button>
         <button class="big-btn" id="startChallengeBtn">🔥 도전 (45초)</button>
@@ -315,10 +320,10 @@
 
 
     const ITEMS = [
-      { type: 'good', emoji: '💎', score: 20, coins: 2 },
-      { type: 'good', emoji: '⭐', score: 30, coins: 3 },
-      { type: 'good', emoji: '👑', score: 50, coins: 5 },
-      { type: 'bomb', emoji: '💣', score: -20, coins: 0 }
+      { type: 'good', art: 'd_gem', name: '다이아', score: 20, coins: 2 },
+      { type: 'good', art: 'd_mole', name: '두더지', score: 30, coins: 3 },
+      { type: 'good', art: 'd_king', name: '왕관 두더지', score: 50, coins: 5 },
+      { type: 'bomb', art: 'd_bomb', name: '폭탄', score: -20, coins: 0 }
     ];
 
     let holes = new Array(9).fill(null);
@@ -356,9 +361,9 @@
         if (item) {
           btn.classList.add('active');
           if (item.type === 'bomb') btn.classList.add('bomb');
-          btn.innerHTML = `<span class="hole-emoji">${item.emoji}</span>`;
+          btn.innerHTML = `<span class="hole-emoji"><img class="px" src="art/${item.art}.webp" alt="${item.name}"></span>`;
         } else {
-          btn.innerHTML = `<span class="hole-emoji">🧰</span>`;
+          btn.innerHTML = `<span class="hole-emoji"><img class="px" src="art/d_hole.webp" alt=""></span>`;
         }
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
@@ -403,12 +408,12 @@
         scoreEl.textContent = score;
         updateSaveUI();
         beep(660, 0.06, 'triangle');
-        msgBar.textContent = `✨ ${item.emoji} 팡! +${item.score}점 (+${item.coins}코인)`;
+        msgBar.textContent = `✨ ${item.name} 팡! +${item.score}점 (+${item.coins}코인)`;
       } else {
         score = Math.max(0, score + item.score);
         scoreEl.textContent = score;
         beep(190, 0.16, 'sawtooth');
-        msgBar.textContent = '앗! 💣 폭탄이었어요! 조심해요 😊';
+        msgBar.textContent = '앗! 폭탄이었어요! 조심해요 😊';
       }
       renderGrid();
     }
@@ -424,7 +429,7 @@
       isPlaying = true;
       timeEl.textContent = timeLeft;
       scoreEl.textContent = score;
-      msgBar.textContent = '💎 보석과 ⭐ 별은 톡! 💣 폭탄은 피해요!';
+      msgBar.innerHTML = '<img class="px" src="art/d_gem.webp" alt=""> 다이아와 두더지는 톡! <img class="px" src="art/d_bomb.webp" alt=""> 폭탄은 피해요!';
       updateSaveUI();
       renderGrid();
 

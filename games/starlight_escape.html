@@ -366,7 +366,11 @@
       .key-btn { padding: 6px 0; font-size: 18px; }
       #codeOverlay .modal p, #codeOverlay h1 { display: none; }
     }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_escape.webp) center/cover; }
+    .spot .emoji img.px { width: 1.2em; height: 1.2em; }
+    .inv-item img.px { font-size: 1.6em; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -374,11 +378,11 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🗝️ 별빛 방탈출</span>
+        <span class="topbar-title"><img class="px" src="art/x_key.webp" alt=""> 별빛 방탈출</span>
       </div>
       <div class="stats">
         <button class="pill hint" id="hintBtn">💡 힌트</button>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -388,37 +392,37 @@
 
     <div class="room">
       <button class="spot" id="spotBed">
-        <div class="emoji">🛏️</div>
-        <div class="label">침대</div>
+        <div class="emoji"><img class="px" src="art/x_lantern.webp" alt=""></div>
+        <div class="label">별빛 랜턴</div>
         <div class="badge" id="badgeBed">살펴보기</div>
       </button>
 
       <button class="spot" id="spotDesk">
-        <div class="emoji">📚</div>
-        <div class="label">마법 책상</div>
+        <div class="emoji"><img class="px" src="art/x_scroll.webp" alt=""></div>
+        <div class="label">두루마리</div>
         <div class="badge" id="badgeDesk">살펴보기</div>
       </button>
 
       <button class="spot" id="spotFrame">
-        <div class="emoji">🖼️</div>
-        <div class="label">별빛 액자</div>
+        <div class="emoji"><img class="px" src="art/x_scope.webp" alt=""></div>
+        <div class="label">망원경</div>
         <div class="badge" id="badgeFrame">살펴보기</div>
       </button>
 
       <button class="spot" id="spotChest">
-        <div class="emoji">🧰</div>
+        <div class="emoji"><img class="px" src="art/x_chest.webp" alt=""></div>
         <div class="label">비밀 상자</div>
         <div class="badge" id="badgeChest">잠겨 있음</div>
       </button>
 
       <button class="spot" id="spotPotion">
-        <div class="emoji">🧪</div>
-        <div class="label">물약 선반</div>
+        <div class="emoji"><img class="px" src="art/x_orb.webp" alt=""></div>
+        <div class="label">수정구</div>
         <div class="badge" id="badgePotion">살펴보기</div>
       </button>
 
       <button class="spot" id="spotDoor">
-        <div class="emoji">🚪</div>
+        <div class="emoji"><img class="px" src="art/x_lock.webp" alt=""></div>
         <div class="label">기숙사 문</div>
         <div class="badge" id="badgeDoor">열쇠 필요</div>
       </button>
@@ -435,7 +439,7 @@
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🗝️ 별빛 기숙사 방탈출</h1>
+      <h1><img class="px" src="art/x_key.webp" alt=""> 별빛 기숙사 방탈출</h1>
       <p>마법 기숙사 방 문이 잠겨버렸어요!<br/>방 안의 물건을 톡톡 눌러 <b>비밀번호 단서</b>를 찾고<br/><b>황금 열쇠</b>를 얻어 탈출해 보세요! ✨</p>
       <button class="big-btn mint" id="startBtn">🚪 방탈출 시작하기!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 탈출 횟수: 🏆 <span id="startClears">0</span>회</div>
@@ -548,10 +552,10 @@
         return;
       }
       const labels = {
-        c1: `🛏️ 첫번째 숫자: ${secretCode[0]}`,
-        c2: `📚 두번째 숫자: ${secretCode[1]}`,
-        c3: `🖼️ 세번째 숫자: ${secretCode[2]}`,
-        key: '🗝️ 황금 열쇠'
+        c1: `<img class="px" src="art/x_lantern.webp" alt=""> 첫번째 숫자: ${secretCode[0]}`,
+        c2: `<img class="px" src="art/x_scroll.webp" alt=""> 두번째 숫자: ${secretCode[1]}`,
+        c3: `<img class="px" src="art/x_scope.webp" alt=""> 세번째 숫자: ${secretCode[2]}`,
+        key: '<img class="px" src="art/x_key.webp" alt=""> 황금 열쇠'
       };
       invItemsEl.innerHTML = clues
         .map(id => `<span class="inv-item">${labels[id]}</span>`)
@@ -601,7 +605,7 @@
     document.getElementById('spotBed').addEventListener('click', () => {
       addClue(
         'c1',
-        `🛏️ 베개 밑에서 쪽지를 찾았어요! <b>첫 번째 숫자는 [${secretCode[0]}]</b>`,
+        `랜턴 밑에서 쪽지를 찾았어요! <b>첫 번째 숫자는 [${secretCode[0]}]</b>`,
         'spotBed', 'badgeBed', `단서: ${secretCode[0]}`
       );
     });
@@ -609,7 +613,7 @@
     document.getElementById('spotDesk').addEventListener('click', () => {
       addClue(
         'c2',
-        `📚 일기장 속에 적혀 있어요! <b>두 번째 숫자는 [${secretCode[1]}]</b>`,
+        `두루마리를 펴 보니 적혀 있어요! <b>두 번째 숫자는 [${secretCode[1]}]</b>`,
         'spotDesk', 'badgeDesk', `단서: ${secretCode[1]}`
       );
     });
@@ -617,7 +621,7 @@
     document.getElementById('spotFrame').addEventListener('click', () => {
       addClue(
         'c3',
-        `🖼️ 액자 뒤에 숨어 있었어요! <b>세 번째 숫자는 [${secretCode[2]}]</b>`,
+        `망원경 속에 숨어 있었어요! <b>세 번째 숫자는 [${secretCode[2]}]</b>`,
         'spotFrame', 'badgeFrame', `단서: ${secretCode[2]}`
       );
     });
@@ -626,12 +630,12 @@
       beep(420, 0.07, 'triangle');
       document.getElementById('spotPotion').classList.add('solved');
       document.getElementById('badgePotion').textContent = '확인 완료';
-      setMsg('🧪 반짝이는 별빛 물약이에요! 여기엔 단서가 없는 것 같아요.');
+      setMsg('반짝이는 수정구예요! 여기엔 단서가 없는 것 같아요.');
     });
 
     document.getElementById('spotChest').addEventListener('click', () => {
       if (chestOpened) {
-        setMsg('🧰 이미 황금 열쇠를 꺼냈어요! 이제 <b>기숙사 문</b>을 열어보세요.');
+        setMsg('이미 황금 열쇠를 꺼냈어요! 이제 <b>기숙사 문</b>을 열어보세요.');
         return;
       }
       beep(480, 0.07);
@@ -643,7 +647,7 @@
     document.getElementById('spotDoor').addEventListener('click', () => {
       if (!clues.includes('key')) {
         beep(220, 0.12, 'sawtooth');
-        setMsg('🚪 문이 굳게 잠겨 있어요! <b>비밀 상자</b>에서 황금 열쇠를 찾아야 해요.');
+        setMsg('문이 굳게 잠겨 있어요! <b>비밀 상자</b>에서 황금 열쇠를 찾아야 해요.');
         return;
       }
       // 탈출 성공!
@@ -660,9 +664,9 @@
     // 힌트 버튼
     document.getElementById('hintBtn').addEventListener('click', () => {
       beep(550, 0.07);
-      if (!clues.includes('c1')) setMsg('💡 힌트: <b>침대</b> 베개 밑을 눌러보세요!');
-      else if (!clues.includes('c2')) setMsg('💡 힌트: <b>마법 책상</b> 위 일기장을 눌러보세요!');
-      else if (!clues.includes('c3')) setMsg('💡 힌트: 벽에 걸린 <b>별빛 액자</b> 뒤를 확인해요!');
+      if (!clues.includes('c1')) setMsg('💡 힌트: <b>별빛 랜턴</b>을 눌러보세요!');
+      else if (!clues.includes('c2')) setMsg('💡 힌트: <b>두루마리</b>를 눌러보세요!');
+      else if (!clues.includes('c3')) setMsg('💡 힌트: <b>망원경</b> 속을 들여다봐요!');
       else if (!chestOpened) setMsg(`💡 힌트: <b>비밀 상자</b>에 숫자 <b>${secretCode.join('')}</b>을 눌러요!`);
       else setMsg('💡 힌트: 이제 가방에 있는 열쇠로 <b>기숙사 문</b>을 눌러 탈출해요!');
     });

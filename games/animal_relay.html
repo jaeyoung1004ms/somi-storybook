@@ -213,7 +213,11 @@
 
     canvas { object-fit: contain; touch-action: none; }
     @media (max-height: 620px) and (orientation: landscape) { .controls { flex: none; } .move-btn, .jump-btn { height: 54px; font-size: 20px; padding: 0; } .stage { min-height: 0; } }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_relay.webp) center/cover; }
+    .stage { background: url(art/bg_relay.webp) center bottom/cover; }
+    #hearts img.lost { filter: grayscale(1); opacity: .3; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -221,17 +225,17 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🏃 동물 이어달리기</span>
+        <span class="topbar-title"><img class="px" src="art/e_rabbit.webp" alt=""> 동물 이어달리기</span>
       </div>
       <div class="stats">
-        <div class="pill hearts" id="hearts">❤️❤️❤️</div>
+        <div class="pill hearts" id="hearts"><img class="px" src="art/d_heart.webp" alt=""><img class="px" src="art/d_heart.webp" alt=""><img class="px" src="art/d_heart.webp" alt=""></div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="stage">
-      <div class="status-badge" id="statusBadge">주자: 🐰 토끼 · 장애물을 폴짝! 넘어요</div>
+      <div class="status-badge" id="statusBadge">주자: 토끼 · 장애물을 폴짝! 넘어요</div>
       <canvas id="gameCanvas" width="760" height="400"></canvas>
     </div>
 
@@ -242,8 +246,8 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🏃 우당탕 동물 이어달리기</h1>
-      <p><b>허들(🚧)</b>이 다가오면 점프해서 넘고<br/><b>별(⭐)</b>을 먹으면 다음 동물 친구로 바통 터치!<br/>🐰 → 🐶 → 🐱 → 🦊 친구들과 달려요!</p>
+      <h1><img class="px" src="art/e_rabbit.webp" alt=""> 우당탕 동물 이어달리기</h1>
+      <p><b>허들<img class="px" src="art/e_hurdle.webp" alt=""></b>이 다가오면 점프해서 넘고<br/><b>바통<img class="px" src="art/e_baton.webp" alt=""></b>을 잡으면 다음 동물 친구로 바통 터치!<br/><img class="px" src="art/e_rabbit.webp" alt=""> → <img class="px" src="art/e_shiba.webp" alt=""> → <img class="px" src="art/m_cat.webp" alt=""> → <img class="px" src="art/e_turtle.webp" alt=""> 친구들과 달려요!</p>
       <button class="big-btn" id="startBtn">🏁 달리기 출발!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
     </div>
@@ -301,10 +305,10 @@
 
 
     const RUNNERS = [
-      { emoji: '🐰', name: '토끼' },
-      { emoji: '🐶', name: '강아지' },
-      { emoji: '🐱', name: '고양이' },
-      { emoji: '🦊', name: '여우' }
+      { art: 'e_rabbit', name: '토끼' },
+      { art: 'e_shiba', name: '강아지' },
+      { art: 'm_cat', name: '고양이' },
+      { art: 'e_turtle', name: '거북이' }
     ];
 
     const canvas = document.getElementById('gameCanvas');
@@ -336,6 +340,18 @@
     let lastTime = 0;
     let rafId = null;
 
+    const ART = {};
+    for (const n of ['e_rabbit', 'e_shiba', 'e_turtle', 'm_cat', 'e_baton', 'e_hurdle']) {
+      ART[n] = new Image();
+      ART[n].onload = () => { if (!isPlaying) draw(); };
+      ART[n].src = `art/${n}.webp`;
+    }
+    function sprite(n, x, y, w, h = w) {
+      if (!ART[n].complete || !ART[n].naturalWidth) return;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(ART[n], x - w / 2, y - h / 2, w, h);
+    }
+
     function updateSaveUI() {
       coinsEl.textContent = saveData.coins || 0;
       document.getElementById('startCoins').textContent = saveData.coins || 0;
@@ -345,7 +361,7 @@
     }
 
     function updateHeartsUI() {
-      heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts));
+      heartsEl.innerHTML = [0, 1, 2].map(i => `<img class="px${i < hearts ? '' : ' lost'}" src="art/d_heart.webp" alt="">`).join('');
     }
 
     function jump() {
@@ -362,7 +378,7 @@
         x: W + 40,
         y: isStar ? GROUND_Y - 125 : GROUND_Y - 26,
         type: isStar ? 'star' : 'hurdle',
-        emoji: isStar ? '⭐' : '🚧'
+        art: isStar ? 'e_baton' : 'e_hurdle'
       });
     }
 
@@ -380,7 +396,7 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#000';
-      items.forEach(it => ctx.fillText(it.emoji, it.x, it.y));
+      items.forEach(it => sprite(it.art, it.x, it.y, 70));
 
       // 플레이어 그림자
       const px = 150;
@@ -393,7 +409,7 @@
       // 주자
       ctx.font = '68px serif';
       ctx.fillStyle = '#000';
-      ctx.fillText(RUNNERS[runnerIdx].emoji, px, GROUND_Y - 28 - playerY);
+      sprite(RUNNERS[runnerIdx].art, px, GROUND_Y - 28 - playerY, 92);
     }
 
     function update(dt) {
@@ -426,7 +442,7 @@
             score += 60;
             earnedCoinsRun += 5;
             record(5, 'relayBest', Math.floor(score));
-            statusBadge.textContent = `바통 터치! 주자: ${RUNNERS[runnerIdx].emoji} ${RUNNERS[runnerIdx].name} (+5코인)`;
+            statusBadge.textContent = `바통 터치! 주자: ${RUNNERS[runnerIdx].name} (+5코인)`;
             beep(784, 0.08, 'triangle');
           } else {
             hearts--;
@@ -470,7 +486,7 @@
       scoreEl.textContent = Math.floor(score);
       updateHeartsUI();
       updateSaveUI();
-      statusBadge.textContent = `주자: ${RUNNERS[0].emoji} ${RUNNERS[0].name} · 장애물을 폴짝! 넘어요`;
+      statusBadge.textContent = `주자: ${RUNNERS[0].name} · 장애물을 폴짝! 넘어요`;
       startOverlay.classList.add('hidden');
       endOverlay.classList.add('hidden');
       lastTime = performance.now();

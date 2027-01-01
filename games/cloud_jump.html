@@ -198,7 +198,10 @@
     canvas { object-fit: contain; touch-action: none; }
     #leftBtn, #rightBtn { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     @media (max-height: 620px) and (orientation: landscape) { .controls { flex: none; } .move-btn, .jump-btn { height: 54px; font-size: 20px; padding: 0; } .stage { min-height: 0; } }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_cloud.webp) center/cover; }
+    .stage { background: url(art/bg_cloud.webp) center bottom/cover; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -206,11 +209,11 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">☁️ 구름 여행</span>
+        <span class="topbar-title"><img class="px" src="art/w_white.webp" alt=""> 구름 여행</span>
       </div>
       <div class="stats">
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -226,8 +229,8 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>☁️ 하늘 높이 점프! 구름 여행</h1>
-      <p>좌우 버튼으로 <b>🐰 토끼</b>를 움직여<br/><b>☁️ 구름</b>을 밟고 높이높이 올라가요!<br/>반짝이는 <b>⭐ 별</b>을 모으면 코인이 팡! 🪙</p>
+      <h1><img class="px" src="art/w_white.webp" alt=""> 하늘 높이 점프! 구름 여행</h1>
+      <p>좌우 버튼으로 <b><img class="px" src="art/e_rabbit.webp" alt=""> 토끼</b>를 움직여<br/><b><img class="px" src="art/w_white.webp" alt=""> 구름</b>을 밟고 높이높이 올라가요!<br/>반짝이는 <b><img class="px" src="art/w_wstar.webp" alt=""> 별</b>을 모으면 코인이 팡! 🪙</p>
       <button class="big-btn" id="startBtn">☁️ 점프 시작하기!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
     </div>
@@ -307,6 +310,18 @@
     let lastTime = 0;
     let rafId = null;
 
+    const ART = {};
+    for (const n of ['w_white', 'w_pink', 'w_wstar', 'e_rabbit']) {
+      ART[n] = new Image();
+      ART[n].onload = () => { if (!isPlaying) draw(); };
+      ART[n].src = `art/${n}.webp`;
+    }
+    function sprite(n, x, y, w, h = w) {
+      if (!ART[n].complete || !ART[n].naturalWidth) return;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(ART[n], x - w / 2, y - h / 2, w, h);
+    }
+
     function updateSaveUI() {
       coinsEl.textContent = saveData.coins || 0;
       document.getElementById('startCoins').textContent = saveData.coins || 0;
@@ -340,28 +355,9 @@
       ctx.clearRect(0, 0, W, H);
 
       // 구름 그리기
-      clouds.forEach(c => {
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(c.x, c.y, c.w, c.h, 14);
-        ctx.fill();
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath();
-        ctx.roundRect(c.x + 8, c.y + c.h - 6, c.w - 16, 6, 4);
-        ctx.fill();
-      });
-
-      // 별 그리기
-      ctx.font = '32px serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      stars.forEach(s => {
-        if (!s.taken) ctx.fillText('⭐', s.x, s.y);
-      });
-
-      // 플레이어
-      ctx.font = '46px serif';
-      ctx.fillText('🐰', player.x, player.y);
+      clouds.forEach(c => sprite(c.pink ? 'w_pink' : 'w_white', c.x + c.w / 2, c.y + 24, c.w + 22, 64));
+      stars.forEach(s => { if (!s.taken) sprite('w_wstar', s.x, s.y, 46); });
+      sprite('e_rabbit', player.x, player.y - 12, 80);
     }
 
     function update(dt) {
@@ -427,7 +423,7 @@
         topY -= 78 + Math.random() * 14;
         const w = 96;
         const x = 20 + Math.random() * (W - w - 40);
-        clouds.push({ x, y: topY, w, h: 24 });
+        clouds.push({ x, y: topY, w, h: 24, pink: Math.random() < 0.3 });
         if (Math.random() < 0.45) {
           stars.push({ x: x + w / 2, y: topY - 34, taken: false });
         }

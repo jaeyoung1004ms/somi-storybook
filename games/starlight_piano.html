@@ -223,7 +223,12 @@
 
     .app > * { min-height: 0; }
     .app button { touch-action: manipulation; }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_piano.webp) center/cover; }
+    .stage { background: url(art/bg_piano.webp) center bottom/cover; }
+    .note { background-blend-mode: normal; }
+    .note img.px { width: 48px; height: 48px; background: #fffc; border-radius: 50%; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -231,12 +236,12 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🎹 별빛 피아노</span>
+        <span class="topbar-title"><img class="px" src="art/q_piano.webp" alt=""> 별빛 피아노</span>
       </div>
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -258,7 +263,7 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🎹 별빛 피아노 리듬</h1>
+      <h1><img class="px" src="art/q_piano.webp" alt=""> 별빛 피아노 리듬</h1>
       <p>위에서 내려오는 <b>별빛 음표</b>가<br/>아래 <b>노란 선</b>에 올 때 건반을 톡! 눌러요.<br/>예쁜 소리와 함께 코인이 쌓여요! 🪙</p>
       <button class="big-btn" id="startBtn">🎵 연주 시작하기!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
@@ -372,7 +377,7 @@
       el.className = 'note';
       el.style.background = COLORS[laneIdx];
       el.style.top = '-60px';
-      el.textContent = '⭐';
+      el.innerHTML = `<img class="px" src="art/${['q_pink', 'q_sky', 'q_star', 'q_pink'][laneIdx]}.webp" alt="">`;
       laneEl.appendChild(el);
       notes.push({ lane: laneIdx, el, y: -60 });
       spawnId = setTimeout(spawnNote, 680 + Math.random() * 260);

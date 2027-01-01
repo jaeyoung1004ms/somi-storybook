@@ -302,7 +302,12 @@
     .app button { touch-action: manipulation; }
 
     @media (max-height: 620px) and (orientation: landscape) { .app { gap: 5px; } .house-grid { grid-template-rows: repeat(2, minmax(0,1fr)); gap: 6px; padding: 6px; min-height: 0; } .spot-card { min-height: 0; overflow: hidden; gap: 0; padding: 2px; } .spot-emoji { font-size: 10vh; } .target-bar, .tab-btn, .msg-bar { padding-top: 3px; padding-bottom: 3px; min-height: 0; font-size: 13px; } .tab-btn { min-height: 34px; } }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_treasure.webp) center/cover; }
+    .spot-emoji img.px { width: 1.2em; height: 1.2em; }
+    .target-chip img.px { font-size: 1.5em; }
+    .msg-bar { background: #fffffff0; border-radius: 18px; padding: 3px 14px; color: #3d2f5c; text-shadow: none; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -310,11 +315,11 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🏡 파니하우스 보물찾기</span>
+        <span class="topbar-title"><img class="px" src="art/y_box.webp" alt=""> 파니하우스 보물찾기</span>
       </div>
       <div class="stats">
         <div class="pill found">🎁 <span id="foundCount">0</span> / 3</div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -334,7 +339,7 @@
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🏡 파니하우스 보물찾기</h1>
+      <h1><img class="px" src="art/y_box.webp" alt=""> 파니하우스 보물찾기</h1>
       <p>거실 · 부엌 · 정원을 돌아다니며<br/>가구와 화분 뒤에 숨겨진 <b>보물 3개</b>를 찾아보세요!<br/>모두 찾으면 <b>+25 코인</b>을 받아요 🪙</p>
       <button class="big-btn" id="startBtn">🔍 보물찾기 시작!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 성공 횟수: 🏆 <span id="startClears">0</span>회</div>
@@ -398,7 +403,7 @@
         { id: 'sofa', emoji: '🛋️', label: '폭신 소파' },
         { id: 'tv', emoji: '📺', label: '텔레비전' },
         { id: 'lamp', emoji: '🪔', label: '스탠드' },
-        { id: 'teddy', emoji: '🧸', label: '곰인형' },
+        { id: 'teddy', art: 'y_teddy', label: '곰인형' },
         { id: 'clock', emoji: '🕰️', label: '벽시계' },
         { id: 'rug', emoji: '🧶', label: '털실 바구니' }
       ],
@@ -408,7 +413,7 @@
         { id: 'cake', emoji: '🧁', label: '컵케이크' },
         { id: 'teapot', emoji: '🫖', label: '주전자' },
         { id: 'basket', emoji: '🧺', label: '과일 바구니' },
-        { id: 'mug', emoji: '☕', label: '머그컵' }
+        { id: 'mug', art: 'y_cup', label: '머그컵' }
       ],
       garden: [
         { id: 'tree', emoji: '🌳', label: '큰 나무' },
@@ -420,10 +425,11 @@
       ]
     };
 
+    const pic = n => `<img class="px" src="art/${n}.webp" alt="">`;
     const TREASURES = [
-      { id: 'crown', emoji: '👑', name: '왕관' },
-      { id: 'ribbon', emoji: '🎀', name: '리본' },
-      { id: 'ring', emoji: '💍', name: '보석 반지' }
+      { id: 'crown', art: 'y_tiara', name: '티아라' },
+      { id: 'ribbon', art: 'y_locket', name: '하트 목걸이' },
+      { id: 'ring', art: 'y_watch', name: '회중시계' }
     ];
 
     let currentRoom = 'living';
@@ -471,7 +477,7 @@
       foundCountEl.textContent = foundIds.length;
       targetBar.innerHTML = '<span>찾을 보물:</span>' + TREASURES.map(tr => {
         const done = foundIds.includes(tr.id) ? ' done' : '';
-        return `<span class="target-chip${done}">${tr.emoji} ${tr.name}</span>`;
+        return `<span class="target-chip${done}">${pic(tr.art)} ${tr.name}</span>`;
       }).join('');
     }
 
@@ -486,12 +492,12 @@
 
         if (isFound) {
           btn.classList.add('found');
-          btn.innerHTML = `<div class="spot-emoji">${tr.emoji}</div><div class="spot-label">${tr.name} 발견!</div>`;
+          btn.innerHTML = `<div class="spot-emoji">${pic(tr.art)}</div><div class="spot-label">${tr.name} 발견!</div>`;
         } else if (isEmpty) {
           btn.classList.add('empty');
-          btn.innerHTML = `<div class="spot-emoji">${spot.emoji}</div><div class="spot-label">없었어요</div>`;
+          btn.innerHTML = `<div class="spot-emoji">${spot.art ? pic(spot.art) : spot.emoji}</div><div class="spot-label">없었어요</div>`;
         } else {
-          btn.innerHTML = `<div class="spot-emoji">${spot.emoji}</div><div class="spot-label">${spot.label}</div>`;
+          btn.innerHTML = `<div class="spot-emoji">${spot.art ? pic(spot.art) : spot.emoji}</div><div class="spot-label">${spot.label}</div>`;
         }
 
         btn.addEventListener('click', () => inspectSpot(spot));
@@ -506,7 +512,7 @@
           foundIds.push(tr.id);
           beep(660, 0.08);
           setTimeout(() => beep(880, 0.12), 70);
-          msgBar.textContent = `🎉 야호! ${spot.label}에서 ${tr.emoji} ${tr.name}을(를) 찾았어요!`;
+          msgBar.textContent = `🎉 야호! ${spot.label}에서 ${tr.name}을(를) 찾았어요!`;
           renderTargets();
           renderRoom();
 

@@ -259,7 +259,11 @@
     .app button { touch-action: manipulation; }
 
     canvas { object-fit: contain; touch-action: none; }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_snowball.webp) center/cover; }
+    .stage { background: url(art/bg_snowball.webp) center bottom/cover; }
+    #hearts img.lost { filter: grayscale(1); opacity: .3; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -267,17 +271,17 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">⛄ 스릴만점 눈굴리기</span>
+        <span class="topbar-title"><img class="px" src="art/n_man.webp" alt=""> 스릴만점 눈굴리기</span>
       </div>
       <div class="stats">
-        <div class="pill hearts" id="hearts">❤️❤️❤️</div>
+        <div class="pill hearts" id="hearts"><img class="px" src="art/d_heart.webp" alt=""><img class="px" src="art/d_heart.webp" alt=""><img class="px" src="art/d_heart.webp" alt=""></div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="stage">
-      <div class="size-badge" id="sizeBadge">눈덩이 크기: 1단계 ⛄</div>
+      <div class="size-badge" id="sizeBadge">눈덩이 크기: 1단계</div>
       <canvas id="gameCanvas" width="720" height="480"></canvas>
     </div>
 
@@ -290,8 +294,8 @@
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>⛄ 스릴만점 눈굴리기</h1>
-      <p><b>바위(🪨) · 나무(🌲)</b>를 피하면서<br/><b>별(⭐) · 눈송이(❄️)</b>를 모아 눈덩이를 크게 키워요!<br/>좌우 버튼이나 화면 터치로 움직여요.</p>
+      <h1><img class="px" src="art/n_man.webp" alt=""> 스릴만점 눈굴리기</h1>
+      <p><b>통나무<img class="px" src="art/n_log.webp" alt=""> · 빙판<img class="px" src="art/n_ice.webp" alt=""></b>를 피하면서<br/><b>황금 눈송이<img class="px" src="art/n_flake.webp" alt=""> · 빨간 장갑<img class="px" src="art/n_mitten.webp" alt=""></b>를 모아 눈덩이를 크게 키워요!<br/>좌우 버튼이나 화면 터치로 움직여요.</p>
       <div class="mode-btns">
         <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (느긋함)</button>
         <button class="big-btn" id="startChallengeBtn">🔥 도전 (빠름)</button>
@@ -376,6 +380,18 @@
     let lastTime = 0;
     let rafId = null;
 
+    const ART = {};
+    for (const n of ['n_small', 'n_mid', 'n_big', 'n_log', 'n_ice', 'n_mitten', 'n_flake']) {
+      ART[n] = new Image();
+      ART[n].onload = () => { if (!isPlaying) draw(); };
+      ART[n].src = `art/${n}.webp`;
+    }
+    function sprite(n, x, y, w, h = w) {
+      if (!ART[n].complete || !ART[n].naturalWidth) return;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(ART[n], x - w / 2, y - h / 2, w, h);
+    }
+
     function updateSaveUI() {
       coinsEl.textContent = saveData.coins || 0;
       document.getElementById('startCoins').textContent = saveData.coins || 0;
@@ -385,7 +401,7 @@
     }
 
     function updateHeartsUI() {
-      heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts));
+      heartsEl.innerHTML = [0, 1, 2].map(i => `<img class="px${i < hearts ? '' : ' lost'}" src="art/d_heart.webp" alt="">`).join('');
     }
 
     function move(dir) {
@@ -398,18 +414,18 @@
       const lane = Math.floor(Math.random() * LANES.length);
       const r = Math.random();
       let type = 'obstacle';
-      let emoji = '🪨';
+      let art = 'n_log';
       if (r < 0.34) {
         type = 'star';
-        emoji = '⭐';
+        art = 'n_flake';
       } else if (r < 0.56) {
         type = 'snow';
-        emoji = '❄️';
+        art = 'n_mitten';
       } else if (r < 0.78) {
         type = 'obstacle';
-        emoji = '🌲';
+        art = 'n_ice';
       }
-      items.push({ lane, x: LANES[lane], y: -40, type, emoji });
+      items.push({ lane, x: LANES[lane], y: -40, type, art });
     }
 
     function draw() {
@@ -434,7 +450,7 @@
       ctx.textBaseline = 'middle';
       ctx.font = '50px serif';
       items.forEach(it => {
-        ctx.fillText(it.emoji, it.x, it.y);
+        sprite(it.art, it.x, it.y, 72);
       });
 
       // 눈덩이 (플레이어)
@@ -444,31 +460,8 @@
       ctx.ellipse(playerX, py + snowballRadius * 0.75, snowballRadius * 0.9, 10, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const grad = ctx.createRadialGradient(
-        playerX - snowballRadius * 0.3, py - snowballRadius * 0.3, 4,
-        playerX, py, snowballRadius
-      );
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(1, '#bae6fd');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(playerX, py, snowballRadius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#38bdf8';
-      ctx.stroke();
-
-      // 귀여운 눈/볼
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(playerX - 7, py - 4, 3.2, 0, Math.PI * 2);
-      ctx.arc(playerX + 7, py - 4, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fb7185';
-      ctx.beginPath();
-      ctx.arc(playerX - 13, py + 3, 3.5, 0, Math.PI * 2);
-      ctx.arc(playerX + 13, py + 3, 3.5, 0, Math.PI * 2);
-      ctx.fill();
+      const n = snowballRadius < 30 ? 'n_small' : snowballRadius < 40 ? 'n_mid' : 'n_big';
+      sprite(n, playerX, py, snowballRadius * (n === 'n_small' ? 4.2 : n === 'n_mid' ? 3.4 : 2.9));
     }
 
     function update(dt) {
@@ -512,7 +505,7 @@
             scoreEl.textContent = score;
             updateSaveUI();
             const level = Math.floor((snowballRadius - 22) / 5) + 1;
-            sizeBadge.textContent = `눈덩이 크기: ${level}단계 ⛄`;
+            sizeBadge.textContent = `눈덩이 크기: ${level}단계`;
             beep(isStar ? 784 : 620, 0.07, 'triangle');
             items.splice(i, 1);
           }
@@ -548,7 +541,7 @@
       isPlaying = true;
 
       scoreEl.textContent = score;
-      sizeBadge.textContent = '눈덩이 크기: 1단계 ⛄';
+      sizeBadge.textContent = '눈덩이 크기: 1단계';
       updateHeartsUI();
       updateSaveUI();
 

@@ -215,7 +215,14 @@
 
     .app > * { min-height: 0; }
     .app button { touch-action: manipulation; }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_balloon.webp) center/cover; }
+    .sky-stage { background: url(art/bg_balloon.webp) center bottom/cover; }
+    .balloon { width: 78px; height: 132px; border: none; border-radius: 40px; box-shadow: none; background: transparent center/contain no-repeat; image-rendering: pixelated; }
+    .balloon::after { display: none; }
+    .mission-dot, img.mission-pic { height: 44px; width: 26px; }
+    img.pop { position: absolute; width: 90px; height: 90px; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -223,12 +230,12 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🎈 풍선 팡팡</span>
+        <span class="topbar-title"><img class="px" src="art/b_pink.webp" alt=""> 풍선 팡팡</span>
       </div>
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -241,7 +248,7 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🎈 풍선 팡팡! 하늘 여행</h1>
+      <h1><img class="px" src="art/b_pink.webp" alt=""> 풍선 팡팡! 하늘 여행</h1>
       <p>위쪽에 표시된 <b>미션 색깔 풍선</b>만 골라<br/>톡톡 터뜨려 보세요!<br/>성공할 때마다 점수와 코인이 올라가요 🪙</p>
       <div class="mode-btns">
         <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (60초)</button>
@@ -303,7 +310,7 @@
 
 
     const COLORS = [
-      { id: 'red', name: '빨강', hex: '#ff6b6b' },
+      { id: 'sky', name: '하늘', hex: '#5cb8ee' },
       { id: 'yellow', name: '노랑', hex: '#ffd43b' },
       { id: 'pink', name: '분홍', hex: '#ff8fab' },
       { id: 'green', name: '초록', hex: '#51cf66' }
@@ -344,7 +351,7 @@
       targetColor = COLORS[Math.floor(Math.random() * COLORS.length)];
       targetChangeCounter = 0;
       missionBar.innerHTML =
-        `<span class="mission-dot" style="background:${targetColor.hex};"></span>` +
+        `<img class="px mission-pic" src="art/b_${targetColor.id}.webp" alt="">` +
         `<span><b>${targetColor.name} 풍선</b>만 톡! 터뜨려요!</span>`;
     }
 
@@ -360,7 +367,7 @@
 
       const el = document.createElement('button');
       el.className = 'balloon';
-      el.style.background = color.hex;
+      el.style.backgroundImage = `url(art/b_${color.id}.webp)`;
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
       el.setAttribute('aria-label', color.name + ' 풍선'); // 빨간 풍선 그림은 색 맞추기를 헷갈리게 해서 뺌
@@ -383,6 +390,11 @@
       if (idx === -1) return;
       balloons.splice(idx, 1);
       b.el.remove();
+      const pop = document.createElement('img');
+      pop.className = 'px pop'; pop.src = 'art/b_pop.webp'; pop.alt = '';
+      pop.style.left = `${b.x}px`; pop.style.top = `${b.y}px`;
+      skyStage.appendChild(pop);
+      setTimeout(() => pop.remove(), 260);
 
       if (b.color === targetColor.id) {
         poppedCount++;

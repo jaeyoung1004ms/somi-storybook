@@ -259,7 +259,16 @@
     .app button { touch-action: manipulation; }
 
     @media (max-width: 600px) { .river-track { gap: 3px; padding: 0 6px; } .slot { min-width: 0; } .stone { width: 100%; } }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_bridge.webp) center/cover; }
+    .stage { background: url(art/bg_bridge.webp) center bottom/cover; }
+    #hearts img.lost { filter: grayscale(1); opacity: .3; }
+    .stone:not(.water) { height: 66px; border: none; border-radius: 0; box-shadow: none; background: center bottom/contain no-repeat; image-rendering: pixelated; color: #fff; font-size: 24px; text-shadow: 0 0 4px #000, 0 2px 2px #000; }
+    .stone.moss { background-image: url(art/t_moss.webp); }
+    .stone.lily { background-image: url(art/t_lily.webp); }
+    .stone.log { background-image: url(art/t_log.webp); }
+    .player-char img.px { width: 1.5em; height: 1.5em; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -267,12 +276,12 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🐸 징검다리</span>
+        <span class="topbar-title"><img class="px" src="art/t_frog.webp" alt=""> 징검다리</span>
       </div>
       <div class="stats">
-        <div class="pill hearts" id="hearts">❤️❤️❤️</div>
+        <div class="pill hearts" id="hearts"><img class="px" src="art/d_heart.webp" alt=""><img class="px" src="art/d_heart.webp" alt=""><img class="px" src="art/d_heart.webp" alt=""></div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -284,7 +293,7 @@
     <div class="controls">
       <button class="jump-btn one" id="btnOne">
         <span>1칸 점프!</span>
-        <span style="font-size:16px; opacity:0.9;">(가까운 돌 🪨)</span>
+        <span style="font-size:16px; opacity:0.9;">(가까운 돌 <img class="px" src="art/t_moss.webp" alt="">)</span>
       </button>
       <button class="jump-btn two" id="btnTwo">
         <span>2칸 점프!</span>
@@ -378,7 +387,7 @@
     }
 
     function updateHeartsUI() {
-      heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts));
+      heartsEl.innerHTML = [0, 1, 2].map(i => `<img class="px${i < hearts ? '' : ' lost'}" src="art/d_heart.webp" alt="">`).join('');
     }
 
     function ensurePath() {
@@ -404,11 +413,11 @@
         if (i === 0) {
           const ch = document.createElement('div');
           ch.className = 'player-char';
-          ch.textContent = '🐸';
+          ch.innerHTML = '<img class="px" src="art/t_frog.webp" alt="">';
           slot.appendChild(ch);
         }
         const st = document.createElement('div');
-        st.className = 'stone' + (isStone ? '' : ' water');
+        st.className = 'stone' + (isStone ? ' ' + ['moss', 'lily', 'log'][idx % 3] : ' water');
         if (isStone && i > 0) st.textContent = i === 1 ? '1' : i === 2 ? '2' : '';
         slot.appendChild(st);
         riverTrack.appendChild(st.parentElement);

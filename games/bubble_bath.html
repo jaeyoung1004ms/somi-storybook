@@ -191,7 +191,12 @@
 
     .app > * { min-height: 0; }
     .app button { touch-action: manipulation; }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_bath.webp) center/cover; }
+    .tub-stage { background: url(art/bg_bath.webp) center bottom/cover; }
+    .soap-bubble img.px { width: 70%; height: 70%; }
+    .msg-bar { background: #fffffff0; border-radius: 18px; padding: 3px 14px; color: #3d2f5c; text-shadow: none; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -199,12 +204,12 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🧼 비눗방울 톡톡</span>
+        <span class="topbar-title"><img class="px" src="art/h_duck.webp" alt=""> 비눗방울 톡톡</span>
       </div>
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -215,7 +220,7 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🧼 비눗방울 톡톡! 목욕탕</h1>
+      <h1><img class="px" src="art/h_duck.webp" alt=""> 비눗방울 톡톡! 목욕탕</h1>
       <p>점점 커지는 <b>🫧 비눗방울</b>이<br/>혼자 팡! 터지기 전에 톡톡 눌러요!<br/><b>오리(🦆)</b>가 든 방울은 보너스 점수! 🪙</p>
       <div class="mode-btns">
         <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (60초)</button>
@@ -318,7 +323,7 @@
       el.className = 'soap-bubble';
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
-      el.textContent = isDuck ? '🦆' : '';
+      el.innerHTML = isDuck ? '<img class="px" src="art/h_duck.webp" alt="">' : '';
 
       const b = { el, size: 36, maxSize: isDuck ? 115 : 108, isDuck };
       el.style.width = `${b.size}px`;
@@ -351,7 +356,7 @@
       updateSaveUI();
       beep(b.isDuck ? 820 : 620, 0.06, 'triangle');
       msgBar.textContent = b.isDuck
-        ? `🦆 오리 방울 보너스! +${pts}점 (+${coinGain}코인)`
+        ? `오리 방울 보너스! +${pts}점 (+${coinGain}코인)`
         : `🫧 톡! +${pts}점`;
     }
 

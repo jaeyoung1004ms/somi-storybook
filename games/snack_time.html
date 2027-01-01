@@ -261,7 +261,14 @@
 
     .eat-btn, .app .eat-btn { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar { grid-column: 1 / -1; } .classroom { padding: 8px; } .blackboard { border-width: 4px; min-height: 0; } .teacher-emoji { font-size: 12vh; } .student-row { font-size: 9vh; margin-top: 2px; } .eat-btn { height: 40vh; font-size: 24px; } }
+    html, body { background: linear-gradient(#fff8ee70,#fff8ee70), url(art/bg_snack.webp) center/cover; }
+    .classroom { background: url(art/bg_snack.webp) center bottom/cover; }
+    .teacher-emoji img.px { width: 1.5em; height: 1.5em; }
+    #snackEmoji img.px { width: 1.6em; height: 1.6em; }
+    @media (max-height: 620px) and (orientation: landscape) { .teacher-emoji img.px { width: 2em; height: 2em; } }
+    .progress-wrap { background: #fffffff0; border-radius: 16px; padding: 6px 12px; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -269,24 +276,24 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🍪 몰래 간식 먹기</span>
+        <span class="topbar-title"><img class="px" src="art/k_cookie.webp" alt=""> 몰래 간식 먹기</span>
       </div>
       <div class="stats">
-        <div class="pill hearts" id="hearts">❤️❤️❤️</div>
+        <div class="pill hearts" id="hearts"><img class="px" src="art/d_heart.webp" alt=""><img class="px" src="art/d_heart.webp" alt=""><img class="px" src="art/d_heart.webp" alt=""></div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="classroom">
       <div class="blackboard" id="blackboard">
-        <div class="teacher-emoji" id="teacherEmoji">👩‍🏫</div>
+        <div class="teacher-emoji" id="teacherEmoji"><img class="px" src="art/k_book.webp" alt=""></div>
         <div class="teacher-status" id="teacherStatus">칠판을 보고 계세요! (지금 먹기!)</div>
       </div>
 
       <div class="student-row">
         <span id="studentEmoji">😋</span>
-        <span id="snackEmoji">🍪</span>
+        <span id="snackEmoji"><img class="px" src="art/k_cookie.webp" alt=""></span>
       </div>
 
       <div class="progress-wrap">
@@ -307,8 +314,8 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🍪 두근두근 간식 먹기</h1>
-      <p>선생님이 <b>칠판</b>을 볼 때만 버튼을 꾹 눌러<br/>간식을 몰래 다 먹어 보세요!<br/><b>뒤돌아보기 전</b>에 손을 떼야 해요! 👀</p>
+      <h1><img class="px" src="art/k_cookie.webp" alt=""> 두근두근 간식 먹기</h1>
+      <p>부엉이 선생님이 <b>칠판</b>을 볼 때만 버튼을 꾹 눌러<br/>간식을 몰래 다 먹어 보세요!<br/><b>뒤돌아보기 전</b>에 손을 떼야 해요! 👀</p>
       <button class="big-btn" id="startBtn">🤭 수업 시작하기!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
     </div>
@@ -365,7 +372,8 @@
     }
 
 
-    const SNACKS = ['🍪', '🍩', '🧁', '🍫', '🍓', '🍭'];
+    const SNACKS = ['k_cookie', 'k_milk', 'k_candy', 'k_cupcake', 'k_chips'];
+    const pic = n => `<img class="px" src="art/${n}.webp" alt="">`;
     // teacherState: safe | warning | watching
     let teacherState = 'safe';
     let isPlaying = false;
@@ -402,7 +410,7 @@
     }
 
     function updateHeartsUI() {
-      heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts));
+      heartsEl.innerHTML = [0, 1, 2].map(i => `<img class="px${i < hearts ? '' : ' lost'}" src="art/d_heart.webp" alt="">`).join('');
     }
 
     function setTeacherState(next) {
@@ -411,18 +419,18 @@
       caughtCooldown = false;
       if (next === 'safe') {
         blackboard.className = 'blackboard';
-        teacherEmoji.textContent = '👩‍🏫';
+        teacherEmoji.innerHTML = pic('k_book');
         teacherStatus.textContent = '칠판 쓰시는 중... 지금 먹어요! 😋';
         stateTimer = setTimeout(() => setTeacherState('warning'), 1800 + Math.random() * 1800);
       } else if (next === 'warning') {
         blackboard.className = 'blackboard warning';
-        teacherEmoji.textContent = '🤔';
+        teacherEmoji.innerHTML = pic('k_alert');
         teacherStatus.textContent = '어라...? 뒤돌아볼 것 같아요! ✋';
         beep(520, 0.08, 'triangle');
         stateTimer = setTimeout(() => setTeacherState('watching'), 750);
       } else if (next === 'watching') {
         blackboard.className = 'blackboard watching';
-        teacherEmoji.textContent = '👀';
+        teacherEmoji.innerHTML = pic('k_owl');
         teacherStatus.textContent = '선생님이 보고 있어요!! 멈춰요! 🤫';
         stateTimer = setTimeout(() => setTeacherState('safe'), 1200 + Math.random() * 800);
       }
@@ -474,7 +482,7 @@
             record(coinGain, 'snackTimeBest', score);
             scoreEl.textContent = score;
             updateSaveUI();
-            snackEmoji.textContent = SNACKS[Math.floor(Math.random() * SNACKS.length)];
+            snackEmoji.innerHTML = pic(SNACKS[Math.floor(Math.random() * SNACKS.length)]);
             beep(660, 0.08);
             setTimeout(() => beep(880, 0.14), 70);
           }
@@ -495,7 +503,7 @@
       eatPct.textContent = '0';
       progressFill.style.width = '0%';
       scoreEl.textContent = score;
-      snackEmoji.textContent = SNACKS[0];
+      snackEmoji.innerHTML = pic(SNACKS[0]);
       updateHeartsUI();
       updateSaveUI();
 
