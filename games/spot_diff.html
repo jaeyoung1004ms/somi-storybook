@@ -207,7 +207,12 @@
     .app button { touch-action: manipulation; }
     .tile { aspect-ratio: auto; height: min(calc((100dvw - 90px) / 5), calc((100dvh - 300px) / 4)); }
     @media (max-height: 620px) and (orientation: landscape) { .boards-area { flex-direction: row; min-height: 0; } .board-box { flex: 1; min-width: 0; padding: 8px; } .tile { height: calc((100dvh - 190px) / 2); font-size: 9vh; } .app { max-width: none; } }
+      html, body { background: linear-gradient(#fff8eeb0,#fff8eeb0), url(art/bg_spot.webp) center/cover; }
+    .tile { position: relative; padding: 2px; }
+    .tile img.px { width: 100%; height: 100%; min-height: 0; }
+    .tile img.ring { position: absolute; inset: 0; opacity: .55; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -215,11 +220,11 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🔍 틀린 그림 찾기</span>
+        <span class="topbar-title"><img class="px" src="art/p_loupe.webp" alt=""> 틀린 그림 찾기</span>
       </div>
       <div class="stats">
         <div class="pill found">✅ <span id="foundEl">0</span> / 3</div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
@@ -239,7 +244,7 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🔍 틀린 그림 찾기</h1>
+      <h1><img class="px" src="art/p_loupe.webp" alt=""> 틀린 그림 찾기</h1>
       <p>위 그림과 아래 그림을 비교해서<br/><b>다른 그림 3곳</b>을 찾아 톡톡 눌러요!<br/>모두 찾으면 <b>+20 코인</b>을 받아요 🪙</p>
       <button class="big-btn" id="startBtn">🔍 찾기 시작!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 클리어: 🏆 <span id="startClears">0</span>회</div>
@@ -298,10 +303,11 @@
 
 
     const PAIRS = [
-      ['🐶', '🐺'], ['🐱', '🐯'], ['🐰', '🐭'], ['🍎', '🍅'],
-      ['🍊', '🍑'], ['🍓', '🍒'], ['⭐', '🌟'], ['🌸', '🌺'],
-      ['🧁', '🍰'], ['🎈', '🎁'], ['🚗', '🚕'], ['🐸', '🐢']
+      ['p_butterfly', 'p_ladybug'], ['p_duck', 'm_owl'], ['p_teacup', 'm_potion'], ['p_mushroom', 'z_hedgehog'],
+      ['p_star', 'm_moon'], ['f_apple', 'f_peach'], ['f_orange', 'f_grape'], ['m_rabbit', 'm_cat'],
+      ['r_goldfish', 'r_koi'], ['o_heart', 'o_card'], ['o_gift', 'o_parcel'], ['z_crown', 'z_compass']
     ];
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
 
     let baseItems = [];
     let diffItems = [];
@@ -345,12 +351,12 @@
     }
 
     function renderBoards() {
-      topGrid.innerHTML = baseItems.map(em => `<div class="tile">${em}</div>`).join('');
+      topGrid.innerHTML = baseItems.map(em => `<div class="tile">${pic(em)}</div>`).join('');
       bottomGrid.innerHTML = '';
       diffItems.forEach((em, idx) => {
         const btn = document.createElement('button');
         btn.className = 'tile' + (foundIndices.has(idx) ? ' found' : '');
-        btn.textContent = em;
+        btn.innerHTML = pic(em) + (foundIndices.has(idx) ? pic('p_circle', 'ring') : '');
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           checkTile(idx);

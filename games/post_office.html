@@ -327,7 +327,14 @@
     .app button { touch-action: manipulation; }
 
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar { grid-column: 1 / -1; } .desk { padding: 8px; } .parcel-card { height: 36vh; } .parcel-emoji { font-size: 13vh; } .bin-btn { min-height: 0; padding: 4px; } .bins-grid { grid-template-rows: repeat(2, minmax(0,1fr)); } }
+      html, body { background: linear-gradient(#fff8eeb0,#fff8eeb0), url(art/bg_post.webp) center/cover; }
+    .parcel-emoji img.px { width: 1.5em; height: 1.5em; }
+    .bin-btn .icon img.px { width: 1.5em; height: 1.5em; }
+    img.stamp { position: absolute; right: 8%; top: 38%; width: 72px; height: 72px; opacity: 0; }
+    img.stamp.on { animation: stamp .45s ease-out; }
+    @keyframes stamp { 0% { opacity: 1; transform: translateY(-20px); } 60% { opacity: 1; transform: translateY(6px); } 100% { opacity: 0; } }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -335,21 +342,22 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">📮 우체국 분류</span>
+        <span class="topbar-title"><img class="px" src="art/o_redbox.webp" alt=""> 우체국 분류</span>
       </div>
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="desk">
       <div class="combo-text" id="comboText">우편물 색깔에 맞는 우체통을 톡! 눌러요</div>
       <div class="parcel-card red" id="parcelCard">
-        <div class="parcel-emoji" id="parcelEmoji">💌</div>
+        <div class="parcel-emoji" id="parcelEmoji"><img class="px" src="art/o_heart.webp" alt=""></div>
         <div class="parcel-label" id="parcelLabel">빨간 편지</div>
       </div>
+      <img class="px stamp" id="stamp" src="art/o_stamp.webp" alt="">
       <div class="next-preview">
         <span>다음 우편물:</span>
         <span class="next-dot" id="nextDot1" style="background:#1982c4;"></span>
@@ -359,19 +367,19 @@
 
     <div class="bins-grid">
       <button class="bin-btn red" data-color="red">
-        <span class="icon">📮</span>
+        <span class="icon"><img class="px" src="art/o_redbox.webp" alt=""></span>
         <span>빨강 우체통</span>
       </button>
       <button class="bin-btn blue" data-color="blue">
-        <span class="icon">📫</span>
+        <span class="icon"><img class="px" src="art/o_bluebox.webp" alt=""></span>
         <span>파랑 우체통</span>
       </button>
       <button class="bin-btn green" data-color="green">
-        <span class="icon">📦</span>
+        <span class="icon"><img class="px" src="art/o_parcel.webp" alt=""></span>
         <span>초록 택배함</span>
       </button>
       <button class="bin-btn yellow" data-color="yellow">
-        <span class="icon">🎁</span>
+        <span class="icon"><img class="px" src="art/o_gift.webp" alt=""></span>
         <span>노랑 선물함</span>
       </button>
     </div>
@@ -380,7 +388,7 @@
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>📮 우체국 분류 대작전</h1>
+      <h1><img class="px" src="art/o_redbox.webp" alt=""> 우체국 분류 대작전</h1>
       <p>가운데 나오는 <b>편지 · 택배 · 선물</b>의 색깔을 보고<br/>알맞은 우체통 버튼을 톡톡 눌러 분류해요!<br/>연속으로 맞히면 콤보 코인이 팡! 🪙</p>
       <div class="mode-btns">
         <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (60초)</button>
@@ -443,10 +451,10 @@
 
 
     const ITEMS = [
-      { color: 'red', hex: '#ff595e', emoji: '💌', label: '빨간 편지' },
-      { color: 'blue', hex: '#1982c4', emoji: '✉️', label: '파란 엽서' },
-      { color: 'green', hex: '#52b788', emoji: '📦', label: '초록 택배' },
-      { color: 'yellow', hex: '#ffca3a', emoji: '🎁', label: '노랑 선물' }
+      { color: 'red', hex: '#ff595e', art: 'o_heart', label: '빨간 편지' },
+      { color: 'blue', hex: '#1982c4', art: 'o_air', label: '파란 엽서' },
+      { color: 'green', hex: '#52b788', art: 'o_parcel', label: '초록 택배' },
+      { color: 'yellow', hex: '#ffca3a', art: 'o_gift', label: '노랑 선물' }
     ];
 
     let isPlaying = false;
@@ -478,6 +486,8 @@
       document.getElementById('endBest').textContent = saveData.postOfficeBest || 0;
     }
 
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
+
     function randomItem() {
       return ITEMS[Math.floor(Math.random() * ITEMS.length)];
     }
@@ -487,7 +497,7 @@
       parcelCardEl.className = `parcel-card ${cur.color}`;
       void parcelCardEl.offsetWidth;
       parcelCardEl.classList.add('pop');
-      parcelEmojiEl.textContent = cur.emoji;
+      parcelEmojiEl.innerHTML = pic(cur.art);
       parcelLabelEl.textContent = cur.label;
 
       nextDot1.style.background = queue[1].hex;
@@ -509,6 +519,9 @@
         scoreEl.textContent = score;
         updateSaveUI();
         beep(520 + Math.min(combo, 10) * 40, 0.06, 'triangle');
+        const st = document.getElementById('stamp');
+        st.src = combo % 5 === 0 ? 'art/o_bell.webp' : 'art/o_stamp.webp';
+        st.classList.remove('on'); void st.offsetWidth; st.classList.add('on');
 
         comboTextEl.textContent = combo >= 5 && combo % 5 === 0
           ? `🔥 ${combo}콤보 보너스! +${coinGain}코인`

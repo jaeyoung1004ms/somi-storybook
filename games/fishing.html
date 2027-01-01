@@ -425,7 +425,14 @@
       .bobber { font-size: 40px; }
       .status-banner { margin-top: 6px; font-size: 15px; }
     }
+      html, body { background: linear-gradient(#e0f2fe80,#e0f2fe80), url(art/bg_fishing.webp) center/cover; }
+    .pond-stage { background: url(art/bg_fishing.webp) center 70%/cover; }
+    .angler img.px { width: 1.2em; height: 1.2em; }
+    .bobber img.px, .swimming-fish img.px { width: 1.2em; height: 1.2em; }
+    .catch-popup .fish-emoji img.px { width: 1.4em; height: 1.4em; }
+    .dex-bar { background: #0006; border-radius: 999px; padding: 4px 14px; }
   </style>
+  <link rel="stylesheet" href="art/art.css">
 </head>
 <body>
   <div class="app">
@@ -433,26 +440,26 @@
       <div class="topbar-left">
         <button class="btn-home" id="homeBtn">🏠 나가기</button>
         <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
-        <span class="topbar-title">🎣 동물농장 낚시대회</span>
+        <span class="topbar-title"><img class="px" src="art/r_rod.webp" alt=""> 동물농장 낚시대회</span>
       </div>
       <div class="stats">
         <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
         <div class="pill score">⭐ <span id="score">0</span></div>
-        <div class="pill">🪙 <span id="coins">0</span></div>
+        <div class="pill"><img class="px" src="art/coin.webp" alt="🪙"> <span id="coins">0</span></div>
       </div>
     </div>
 
     <div class="pond-stage">
       <div class="status-banner" id="statusBanner">🎣 아래 버튼을 눌러 낚싯대를 던져요!</div>
-      <div class="angler">🐰</div>
+      <div class="angler"><img class="px" src="art/m_rabbit.webp" alt=""><img class="px" src="art/r_rod.webp" alt=""></div>
       <div class="fishing-line hidden" id="line"></div>
       <div class="ripple" id="ripple"></div>
-      <div class="bobber hidden" id="bobber">🔴</div>
-      <div class="swimming-fish" style="animation-delay: 0s;">🐟</div>
-      <div class="swimming-fish" style="animation-delay: 3.5s; bottom: 10%;">🐠</div>
+      <div class="bobber hidden" id="bobber"><img class="px" src="art/r_bobber.webp" alt=""></div>
+      <div class="swimming-fish" style="animation-delay: 0s;"><img class="px" src="art/r_goldfish.webp" alt=""></div>
+      <div class="swimming-fish" style="animation-delay: 3.5s; bottom: 10%;"><img class="px" src="art/r_trout.webp" alt=""></div>
 
       <div class="catch-popup" id="catchPopup">
-        <div class="fish-emoji" id="popupEmoji">🐠</div>
+        <div class="fish-emoji" id="popupEmoji"><img class="px" src="art/r_trout.webp" alt=""></div>
         <div class="fish-label" id="popupLabel">열대어 +50점!</div>
       </div>
     </div>
@@ -466,8 +473,8 @@
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🎣 동물농장 낚시대회</h1>
-      <p>찌가 물속으로 <b>풍덩!</b> 잠기면<br/>타이밍에 맞춰 큰 버튼을 톡 눌러요!<br/>희귀 물고기나 보물상자를 낚아보세요 🎁</p>
+      <h1><img class="px" src="art/r_rod.webp" alt=""> 동물농장 낚시대회</h1>
+      <p>찌가 물속으로 <b>풍덩!</b> 잠기면<br/>타이밍에 맞춰 큰 버튼을 톡 눌러요!<br/>반짝이는 황금 잉어를 낚아보세요 ✨</p>
       <div class="mode-btns">
         <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (90초)</button>
         <button class="big-btn" id="startChallengeBtn">🔥 도전 (60초)</button>
@@ -528,13 +535,14 @@
     }
 
     const CATCH_TABLE = [
-      { name: '작은 물고기', emoji: '🐟', score: 40, coins: 4, weight: 32 },
-      { name: '알록달록 열대어', emoji: '🐠', score: 60, coins: 6, weight: 28 },
-      { name: '통통 복어', emoji: '🐡', score: 80, coins: 8, weight: 16 },
-      { name: '문어 친구', emoji: '🐙', score: 110, coins: 10, weight: 10 },
-      { name: '귀여운 꽃게', emoji: '🦀', score: 100, coins: 9, weight: 8 },
-      { name: '황금 보물상자', emoji: '🎁', score: 200, coins: 20, weight: 6 }
+      { name: '금붕어', art: 'r_goldfish', score: 40, coins: 4, weight: 32 },
+      { name: '은빛 송어', art: 'r_trout', score: 60, coins: 6, weight: 28 },
+      { name: '분홍 해파리', art: 'r_jelly', score: 80, coins: 8, weight: 16 },
+      { name: '물고기 한 양동이', art: 'r_bucket', score: 110, coins: 10, weight: 10 },
+      { name: '낡은 장화', art: 'r_boot', score: 100, coins: 9, weight: 8 },
+      { name: '황금 잉어', art: 'r_koi', score: 200, coins: 20, weight: 6 }
     ];
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
 
     function pickCatch() {
       const total = CATCH_TABLE.reduce((sum, item) => sum + item.weight, 0);
@@ -660,7 +668,7 @@
       setTimeout(() => beep(880, 0.1), 80);
       setTimeout(() => beep(1046, 0.16), 160);
 
-      popupEmoji.textContent = prize.emoji;
+      popupEmoji.innerHTML = pic(prize.art);
       popupLabel.textContent = `${prize.name}! +${prize.coins}코인`;
       catchPopup.classList.add('show');
       setTimeout(() => catchPopup.classList.remove('show'), 950);
