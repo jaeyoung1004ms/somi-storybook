@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>별빛 과일 바구니 받기</title>
+  <style>
+    :root {
+      --bg1: #fff9db;
+      --bg2: #ffe8cc;
+      --card: rgba(255, 255, 255, 0.94);
+      --primary: #f59e0b;
+      --primary-dark: #b45309;
+      --mint: #10b981;
+      --mint-dark: #047857;
+      --text: #3d342e;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .btn-home {
+      background: #fff3bf;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.time { background: #d1fae5; }
+    .pill.score { background: #ffe8cc; }
+
+    .stage {
+      flex: 1.45;
+      border-radius: 28px;
+      border: 4px solid #fff;
+      background: linear-gradient(180deg, #fffaf0 0%, #ffe8cc 100%);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.12);
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .controls {
+      flex: 0.42;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .move-btn {
+      flex: 1;
+      max-width: 260px;
+      height: 82px;
+      border: none;
+      border-radius: 24px;
+      font-size: 26px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 8px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+    .move-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 var(--primary-dark);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 52, 46, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.28);
+    }
+    .modal h1 { margin: 0 0 8px; font-size: 28px; color: var(--primary-dark); }
+    .modal p { margin: 8px 0 22px; font-size: 17px; line-height: 1.5; color: #5c524a; font-weight: 600; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+      cursor: pointer;
+    }
+    .big-btn:active { transform: translateY(4px); }
+    .save-info { margin-top: 14px; font-size: 15px; color: #8c7f75; font-weight: 700; }
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+
+    canvas { object-fit: contain; touch-action: none; }
+    #leftBtn, #rightBtn { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    @media (max-height: 620px) and (orientation: landscape) { .controls { flex: none; } .move-btn, .jump-btn { height: 54px; font-size: 20px; padding: 0; } .stage { min-height: 0; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🧺 과일 바구니</span>
+      </div>
+      <div class="stats">
+        <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="gameCanvas" width="600" height="460"></canvas>
+    </div>
+
+    <div class="controls">
+      <button class="move-btn" id="leftBtn">⬅️ 왼쪽</button>
+      <button class="move-btn" id="rightBtn">오른쪽 ➡️</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🧺 별빛 과일 바구니 받기</h1>
+      <p>하늘에서 떨어지는 <b>🍎🍓🍊 과일과 ⭐ 별</b>을<br/>바구니로 쏙쏙 받아보세요!<br/><b>💣 폭탄</b>은 요리조리 피해요!</p>
+      <button class="big-btn" id="startBtn">🧺 바구니 들기!</button>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 수확 완료!</h1>
+      <p id="endSummary">과일 0개를 받았어요!</p>
+      <button class="big-btn" id="restartBtn">🔄 다시 하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const timeEl = document.getElementById('timeLeft');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    const W = canvas.width;
+    const H = canvas.height;
+    let basketX = W / 2;
+    let moveLeft = false;
+    let moveRight = false;
+    let isPlaying = false;
+    let timeLeft = 60;
+    let score = 0;
+    let caughtCount = 0;
+    let earnedCoinsRun = 0;
+    let items = [];
+    let spawnTimer = 0;
+    let timerId = null;
+    let rafId = null;
+    let lastTime = 0;
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.fruitBasketBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.fruitBasketBest || 0;
+    }
+
+    function spawnItem() {
+      const r = Math.random();
+      let type = 'fruit', emoji = ['🍎', '🍓', '🍊', '🍇'][Math.floor(Math.random() * 4)], pts = 20, coins = 2;
+      if (r < 0.16) {
+        type = 'bomb'; emoji = '💣'; pts = -30; coins = 0;
+      } else if (r < 0.34) {
+        type = 'star'; emoji = '⭐'; pts = 50; coins = 5;
+      }
+      items.push({
+        x: 40 + Math.random() * (W - 80),
+        y: -30,
+        vy: 190 + Math.random() * 90,
+        type, emoji, pts, coins
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.font = '44px serif';
+      items.forEach(it => ctx.fillText(it.emoji, it.x, it.y));
+
+      // 바구니
+      ctx.font = '74px serif';
+      ctx.fillText('🧺', basketX, H - 52);
+    }
+
+    function update(dt) {
+      const speed = 420;
+      if (moveLeft) basketX = Math.max(46, basketX - speed * dt);
+      if (moveRight) basketX = Math.min(W - 46, basketX + speed * dt);
+
+      spawnTimer += dt;
+      if (spawnTimer >= 0.72) {
+        spawnTimer = 0;
+        spawnItem();
+      }
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.vy * dt;
+
+        if (Math.abs(it.x - basketX) < 52 && Math.abs(it.y - (H - 58)) < 40) {
+          if (it.type === 'bomb') {
+            score = Math.max(0, score + it.pts);
+            beep(200, 0.16, 'sawtooth');
+          } else {
+            caughtCount++;
+            score += it.pts;
+            earnedCoinsRun += it.coins;
+            record(it.coins, 'fruitBasketBest', score);
+            updateSaveUI();
+            beep(it.type === 'star' ? 820 : 620, 0.06, 'triangle');
+          }
+          scoreEl.textContent = score;
+          items.splice(i, 1);
+          continue;
+        }
+
+        if (it.y > H + 40) items.splice(i, 1);
+      }
+    }
+
+    function loop(now) {
+      if (!isPlaying) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startGame() {
+      timeLeft = 60;
+      score = 0;
+      caughtCount = 0;
+      earnedCoinsRun = 0;
+      basketX = W / 2;
+      items = [];
+      spawnTimer = 0;
+      isPlaying = true;
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      updateSaveUI();
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (document.hidden) return;
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+
+      lastTime = performance.now();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(timerId);
+      if (rafId) cancelAnimationFrame(rafId);
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+      document.getElementById('endSummary').innerHTML =
+        `과일과 별을 <b>${caughtCount}개</b> 받았어요!<br/>오늘 점수: <b>${score}점</b> · 코인 <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    const leftBtn = document.getElementById('leftBtn');
+    const rightBtn = document.getElementById('rightBtn');
+    // 꾹 누르는 동안 움직임. 손가락이 밀려나도 떼기 전까지 이어지고, 길게 눌러도 메뉴가 안 뜨게
+    const hold = (btn, set) => {
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (x) {} set(true); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => btn.addEventListener(t, () => set(false)));
+      btn.addEventListener('contextmenu', e => e.preventDefault());
+    };
+    hold(leftBtn, v => { moveLeft = v; });
+    hold(rightBtn, v => { moveRight = v; });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) moveLeft = moveRight = false; });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') moveLeft = true;
+      if (e.key === 'ArrowRight') moveRight = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft') moveLeft = false;
+      if (e.key === 'ArrowRight') moveRight = false;
+    });
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    updateSaveUI();
+    draw();
+  </script>
+</body>
+</html>

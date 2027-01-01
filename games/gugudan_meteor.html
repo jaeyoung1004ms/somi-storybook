@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>구구단 별똥별 팡팡</title>
+  <style>
+    :root {
+      --bg1: #1e1b4b;
+      --bg2: #312e81;
+      --card: rgba(255, 255, 255, 0.95);
+      --primary: #6366f1;
+      --primary-dark: #4338ca;
+      --mint: #10b981;
+      --mint-dark: #047857;
+      --text: #1e1b4b;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .btn-home {
+      background: #e0e7ff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.time { background: #d1fae5; }
+    .pill.score { background: #e0e7ff; }
+
+    .sky-stage {
+      flex: 1.25;
+      background: radial-gradient(circle at top, #4338ca 0%, #1e1b4b 75%);
+      border: 4px solid rgba(255,255,255,0.35);
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+    }
+
+    .msg-bar {
+      position: absolute;
+      top: 14px;
+      color: #fde68a;
+      font-size: 19px;
+      font-weight: 900;
+      text-align: center;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    .meteor-card {
+      background: linear-gradient(145deg, #fff9db 0%, #ffe066 100%);
+      border: 6px solid #fff;
+      border-radius: 30px;
+      padding: 26px 40px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(253, 224, 71, 0.35);
+      animation: floatMeteor 2s ease-in-out infinite;
+    }
+
+    @keyframes floatMeteor {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .meteor-emoji { font-size: 46px; line-height: 1; margin-bottom: 6px; }
+    .meteor-q {
+      font-size: clamp(40px, 10vw, 60px);
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 2px;
+    }
+
+    .choices-grid {
+      flex: 0.7;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .choice-btn {
+      border: none;
+      border-radius: 24px;
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: clamp(30px, 7.5vw, 42px);
+      font-weight: 900;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+    }
+    .choice-btn:active { transform: translateY(5px); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 40, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.3);
+    }
+    .modal h1 { margin: 0 0 8px; font-size: 28px; color: var(--primary-dark); }
+    .modal p { margin: 8px 0 22px; font-size: 17px; line-height: 1.5; color: #475569; font-weight: 600; }
+    .mode-btns { display: flex; gap: 10px; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 6px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+    .big-btn.mint { background: var(--mint); box-shadow: 0 6px 0 var(--mint-dark); }
+    .save-info { margin-top: 14px; font-size: 15px; color: #64748b; font-weight: 700; }
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+    @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar { grid-column: 1 / -1; } .sky-stage, .choices-grid { min-height: 0; } .choices-grid { align-content: stretch; } .choice-btn { min-height: 0; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🌠 구구단 별똥별</span>
+      </div>
+      <div class="stats">
+        <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="sky-stage">
+      <div class="msg-bar" id="msgBar">별똥별 문제의 정답을 톡! 터뜨려요!</div>
+      <div class="meteor-card">
+        <div class="meteor-emoji">🌠</div>
+        <div class="meteor-q" id="questionText">2 × 3 = ?</div>
+      </div>
+    </div>
+
+    <div class="choices-grid" id="choicesGrid"></div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🌠 구구단 별똥별 팡팡</h1>
+      <p>반짝이는 별똥별에 적힌 <b>구구단 문제</b>의<br/>정답 버튼을 톡톡 눌러 별을 터뜨려요!<br/>정답을 맞힐 때마다 <b>+5 코인</b>을 받아요 🪙</p>
+      <div class="mode-btns">
+        <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (2~5단)</button>
+        <button class="big-btn" id="startChallengeBtn">🔥 도전 (2~9단)</button>
+      </div>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 별똥별 사냥 끝!</h1>
+      <p id="endSummary">0문제를 맞혔어요!</p>
+      <button class="big-btn mint" id="restartBtn">🔄 다시 하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+
+    let isPlaying = false;
+    let timeLeft = 60;
+    let score = 0;
+    let solved = 0;
+    let earnedCoinsRun = 0;
+    let maxDan = 5;
+    let currentAns = 0;
+    let timerId = null;
+
+    const timeEl = document.getElementById('timeLeft');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const msgBar = document.getElementById('msgBar');
+    const questionText = document.getElementById('questionText');
+    const choicesGrid = document.getElementById('choicesGrid');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.gugudanBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.gugudanBest || 0;
+    }
+
+    let solving = false;
+    function nextQuestion() {
+      solving = false;
+      const a = 2 + Math.floor(Math.random() * (maxDan - 1));
+      const b = 1 + Math.floor(Math.random() * 9);
+      currentAns = a * b;
+      questionText.textContent = `${a} × ${b} = ?`;
+
+      const opts = new Set([currentAns]);
+      while (opts.size < 4) {
+        const delta = (Math.floor(Math.random() * 5) - 2) * (Math.random() < 0.5 ? a : 1);
+        const wrong = currentAns + (delta === 0 ? 2 : delta);
+        if (wrong > 0 && wrong !== currentAns) opts.add(wrong);
+      }
+      const list = Array.from(opts).sort(() => Math.random() - 0.5);
+
+      choicesGrid.innerHTML = '';
+      list.forEach(num => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = num;
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          checkAnswer(num);
+        });
+        choicesGrid.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(num) {
+      if (solving) return;
+      if (!isPlaying) return;
+      if (num === currentAns) {
+        solving = true;
+        solved++;
+        score += 50;
+        const coinGain = 5;
+        earnedCoinsRun += coinGain;
+        record(coinGain, 'gugudanBest', score);
+        scoreEl.textContent = score;
+        updateSaveUI();
+        beep(660, 0.07);
+        setTimeout(() => beep(988, 0.12), 65);
+        msgBar.textContent = `🎉 팡! 정답이에요! +${coinGain}코인`;
+        setTimeout(() => { if (isPlaying) nextQuestion(); }, 300);
+      } else {
+        beep(220, 0.12, 'sawtooth');
+        msgBar.textContent = '앗! 다시 한 번 세어볼까요? 😊';
+      }
+    }
+
+    function startGame(danLimit) {
+      maxDan = danLimit;
+      timeLeft = 60;
+      score = 0;
+      solved = 0;
+      earnedCoinsRun = 0;
+      isPlaying = true;
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      msgBar.textContent = '별똥별 문제의 정답을 톡! 터뜨려요!';
+      updateSaveUI();
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+      nextQuestion();
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (document.hidden) return;
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(timerId);
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+      document.getElementById('endSummary').innerHTML =
+        `<b>${solved}문제</b>를 맞혔어요!<br/>오늘 점수: <b>${score}점</b> · 코인 <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    document.getElementById('startEasyBtn').addEventListener('click', () => startGame(5));
+    document.getElementById('startChallengeBtn').addEventListener('click', () => startGame(9));
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    updateSaveUI();
+  </script>
+</body>
+</html>

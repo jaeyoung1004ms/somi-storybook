@@ -186,6 +186,6 @@ GitHub Pages로 배포되는 아이용 전자 동화책 PWA. 빌드 과정 없�
 - 사용자 의견: 옷장 꾸미기가 방보다 먼저, 동작·상호작용은 꺼 둠, 아이콘은 단순한 파스텔, 모자는 머리에 맞게(크기 기준 NOTES), 어린이 옷은 배와 엉덩이를 덮게.
 
 ## 놀이 카드 (`games/`, 2027-01-01 만듦)
-- 한 파일짜리 작은 놀이 18개(목록과 갈래 탭은 `games/index.html`). 새 놀이는 카드 한 줄, `sw.js`의 FILES, 횟수 기록이면 `keep.js`의 `COUNT`에도. 모음 화면은 `games/index.html`, 마을 왼쪽 아래 '놀이 카드' 단추(`play/index.html`의 `#minis`)로 들어가고 각 놀이의 '나가기'는 `../play/`. 서비스 워커 `games/sw.js`(고치면 VERSION 올리기).
+- 한 파일짜리 작은 놀이 34개(목록과 갈래 탭은 `games/index.html`). 새 놀이는 카드 한 줄, `sw.js`의 FILES, 횟수 기록이면 `keep.js`의 `COUNT`에도. 모음 화면은 `games/index.html`, 마을 왼쪽 아래 '놀이 카드' 단추(`play/index.html`의 `#minis`)로 들어가고 각 놀이의 '나가기'는 `../play/`. 서비스 워커 `games/sw.js`(고치면 VERSION 올리기).
 - 기록 `somi_playground_save` {coins, bunsikBest, magicPuzzleBest, fruitPeelBest, fishingBest, jumpRopeBest, escapeClears}(사용자가 정한 이름. `somi-`가 아니라서 `keep.js`의 `mine`에 따로 넣음). 저장할 때는 다시 읽어서 더함(다른 놀이의 값을 덮어쓰지 않게). 합치기는 `*Best`는 큰 값, `coins`와 `*Clears`는 `COUNT`.
 - 소리 끄기는 `somi-closet-mute`. 분식가게 값은 100원 단위, 손님 두 명마다 보너스 셈(틀려도 줄지 않음).

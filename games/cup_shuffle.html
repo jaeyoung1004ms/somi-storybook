@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>빙글빙글 컵 야바위</title>
+  <style>
+    :root {
+      --bg1: #fff4e6;
+      --bg2: #ffe8cc;
+      --card: rgba(255, 255, 255, 0.96);
+      --primary: #f76707;
+      --primary-dark: #d9480f;
+      --mint: #12b886;
+      --mint-dark: #087f5b;
+      --text: #3d2c22;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .btn-home {
+      background: #fff4e6;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.score { background: #ffe8cc; }
+
+    .stage {
+      flex: 1;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+    }
+
+    .msg-bar {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      text-align: center;
+      min-height: 32px;
+    }
+
+    .cups-row {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 14px;
+      min-height: 170px;
+    }
+
+    .cup-slot {
+      flex: 1;
+      max-width: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.25s ease;
+    }
+
+    .cup-emoji {
+      font-size: clamp(72px, 16vw, 106px);
+      line-height: 1;
+      filter: drop-shadow(0 8px 0 rgba(0,0,0,0.1));
+      transition: transform 0.2s ease;
+    }
+
+    .cup-slot.lifted .cup-emoji {
+      transform: translateY(-28px);
+    }
+
+    .gem-under {
+      font-size: 44px;
+      position: absolute;
+      bottom: 6px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .cup-slot.show-gem .gem-under {
+      opacity: 1;
+    }
+
+    .cup-label {
+      margin-top: 8px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #6b5e55;
+    }
+
+    .action-btn {
+      width: 100%;
+      max-width: 380px;
+      border: none;
+      border-radius: 22px;
+      padding: 18px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 7px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+    .action-btn:active { transform: translateY(4px); }
+    .action-btn.hidden { display: none; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 44, 34, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.28);
+    }
+    .modal h1 { margin: 0 0 8px; font-size: 29px; color: var(--primary-dark); }
+    .modal p { margin: 8px 0 22px; font-size: 17px; line-height: 1.5; color: #5c4b40; font-weight: 600; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+      cursor: pointer;
+    }
+    .big-btn:active { transform: translateY(4px); }
+    .save-info { margin-top: 14px; font-size: 15px; color: #8c7a70; font-weight: 700; }
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🥤 컵 야바위</span>
+      </div>
+      <div class="stats">
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="msg-bar" id="msgBar">보석이 들어갈 컵을 잘 봐주세요! 👀</div>
+
+      <div class="cups-row">
+        <div class="cup-slot" data-idx="0" id="cup0">
+          <div class="gem-under">💎</div>
+          <div class="cup-emoji">🥤</div>
+          <div class="cup-label">1번 컵</div>
+        </div>
+        <div class="cup-slot" data-idx="1" id="cup1">
+          <div class="gem-under">💎</div>
+          <div class="cup-emoji">🥤</div>
+          <div class="cup-label">2번 컵</div>
+        </div>
+        <div class="cup-slot" data-idx="2" id="cup2">
+          <div class="gem-under">💎</div>
+          <div class="cup-emoji">🥤</div>
+          <div class="cup-label">3번 컵</div>
+        </div>
+      </div>
+
+      <button class="action-btn" id="shuffleBtn">🔀 섞기 시작!</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🥤 빙글빙글 컵 야바위</h1>
+      <p><b>💎 보석</b>이 숨겨진 컵을 눈으로 잘 따라갔다가<br/>섞기가 끝나면 보석이 든 컵을 톡! 눌러요.<br/>맞힐 때마다 <b>+10 코인</b>을 받아요 🪙</p>
+      <button class="big-btn" id="startBtn">👀 게임 시작하기!</button>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+
+    let gemIdx = 1;
+    let phase = 'ready'; // ready | shuffling | pick | result
+    let score = 0;
+    const cupEls = [
+      document.getElementById('cup0'),
+      document.getElementById('cup1'),
+      document.getElementById('cup2')
+    ];
+    const msgBar = document.getElementById('msgBar');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const startOverlay = document.getElementById('startOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.cupShuffleBest || 0;
+    }
+
+    function clearVisuals() {
+      cupEls.forEach(el => {
+        el.classList.remove('lifted', 'show-gem');
+        el.style.transform = '';
+      });
+    }
+
+    function prepareRound() {
+      phase = 'ready';
+      clearVisuals();
+      gemIdx = Math.floor(Math.random() * 3);
+      cupEls[gemIdx].classList.add('lifted', 'show-gem');
+      msgBar.textContent = `💎 보석이 ${gemIdx + 1}번 컵에 있어요!`;
+      shuffleBtn.classList.remove('hidden');
+      shuffleBtn.textContent = '🔀 섞기 시작!';
+    }
+
+    // 옮긴 뒤 제자리로 되돌림(컵 모양이 같아서 자리를 바꾼 것처럼 보임)
+    function moveCups(a, b) {
+      const d = cupEls[b].getBoundingClientRect().left - cupEls[a].getBoundingClientRect().left;
+      [[a, d, -28], [b, -d, 28]].forEach(([i, dx, dy]) => {
+        cupEls[i].animate([{ transform: 'none' }, { transform: `translate(${dx / 2}px, ${dy}px)` }, { transform: `translate(${dx}px, 0)` }], { duration: 480, easing: 'ease-in-out' });
+      });
+    }
+
+    function startShuffle() {
+      if (phase !== 'ready') return;
+      phase = 'shuffling';
+      shuffleBtn.classList.add('hidden');
+      clearVisuals();
+      msgBar.textContent = '잘 지켜보세요... 섞는 중! 🔄';
+
+      let swaps = 0;
+      const maxSwaps = 6;
+      const iv = setInterval(() => {
+        const a = Math.floor(Math.random() * 3);
+        let b = Math.floor(Math.random() * 3);
+        while (a === b) b = Math.floor(Math.random() * 3);
+
+        // 시각적 흔들림
+        moveCups(a, b);
+        beep(420 + swaps * 30, 0.05, 'triangle');
+
+        if (gemIdx === a) gemIdx = b;
+        else if (gemIdx === b) gemIdx = a;
+
+        swaps++;
+        if (swaps >= maxSwaps) {
+          clearInterval(iv);
+          phase = 'pick';
+          msgBar.textContent = '✨ 보석은 몇 번 컵에 있을까요? 톡! 눌러요!';
+        }
+      }, 620);
+    }
+
+    function pickCup(idx) {
+      if (phase !== 'pick') return;
+      phase = 'result';
+      cupEls[idx].classList.add('lifted');
+      cupEls[gemIdx].classList.add('lifted', 'show-gem');
+
+      if (idx === gemIdx) {
+        score += 100;
+        record(10, 'cupShuffleBest', score);
+        scoreEl.textContent = score;
+        updateSaveUI();
+        beep(660, 0.08);
+        setTimeout(() => beep(880, 0.14), 70);
+        msgBar.textContent = `🎉 딩동댕! ${gemIdx + 1}번 컵에 있었어요! +10코인`;
+      } else {
+        beep(220, 0.16, 'sawtooth');
+        msgBar.textContent = `아쉬워요! 보석은 ${gemIdx + 1}번 컵에 있었어요 😊`;
+      }
+
+      setTimeout(prepareRound, 1500);
+    }
+
+    cupEls.forEach((el, idx) => {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        pickCup(idx);
+      });
+    });
+
+    shuffleBtn.addEventListener('click', startShuffle);
+    document.getElementById('startBtn').addEventListener('click', () => {
+      startOverlay.classList.add('hidden');
+      score = 0;
+      scoreEl.textContent = score;
+      updateSaveUI();
+      prepareRound();
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    updateSaveUI();
+  </script>
+</body>
+</html>

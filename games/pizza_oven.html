@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>피자 팡팡! 오븐 타이쿤</title>
+  <style>
+    :root {
+      --bg1: #fff4e6;
+      --bg2: #ffe3e3;
+      --card: rgba(255, 255, 255, 0.96);
+      --primary: #e03131;
+      --primary-dark: #a61e4d;
+      --mint: #12b886;
+      --mint-dark: #087f5b;
+      --gold: #f59e0b;
+      --text: #3d2c22;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .btn-home {
+      background: #fff4e6;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.time { background: #d3f9d8; }
+    .pill.score { background: #ffe3e3; }
+
+    .order-area {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .customer-emoji { font-size: 48px; line-height: 1; }
+    .order-title { font-size: 15px; font-weight: 900; color: var(--primary); margin-bottom: 4px; }
+    .order-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      background: #fff4e6;
+      border: 2px solid #ffd8a8;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .chip.ok { background: #d3f9d8; border-color: #40c057; }
+
+    .stage {
+      flex: 1.15;
+      background: radial-gradient(circle at center, #fff 0%, #fff0e0 100%);
+      border: 4px solid #fff;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 10px;
+    }
+
+    .msg-banner {
+      position: absolute;
+      top: 10px;
+      background: rgba(255,255,255,0.95);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .pizza-pan {
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background: #f5d0a9;
+      border: 10px solid #e6a96b;
+      box-shadow: 0 10px 0 rgba(0,0,0,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-top: 18px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .pizza-sauce {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: transparent;
+      transition: background 0.2s ease;
+    }
+    .pizza-sauce.on { background: #ff6b6b; }
+
+    .pizza-cheese {
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      background: transparent;
+      transition: background 0.2s ease;
+    }
+    .pizza-cheese.on { background: #ffe066; }
+
+    .pizza-toppings {
+      position: relative;
+      z-index: 3;
+      font-size: 38px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 120px;
+      text-align: center;
+    }
+
+    .pizza-pan.baked {
+      border-color: #c67c3b;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.7), 0 10px 0 rgba(0,0,0,0.14);
+      transform: scale(1.05);
+    }
+
+    .controls { display: flex; flex-direction: column; gap: 8px; }
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .ing-btn {
+      background: #fff;
+      border: 3px solid #ffd8a8;
+      border-radius: 18px;
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.08);
+    }
+    .ing-btn .emoji { font-size: 30px; line-height: 1.1; }
+    .ing-btn.selected { background: #fff3bf; border-color: #f59e0b; }
+    .ing-btn:active { transform: translateY(3px); }
+
+    .action-row { display: flex; gap: 8px; }
+    .act-btn {
+      flex: 1;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 8px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-clear { flex: 0.4; background: #e9ecef; color: #495057; box-shadow: 0 6px 0 #ced4da; }
+    .btn-bake { background: #f59e0b; box-shadow: 0 6px 0 #d97706; }
+    .btn-serve { background: var(--mint); box-shadow: 0 6px 0 var(--mint-dark); }
+    .act-btn:active { transform: translateY(4px); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 44, 34, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.28);
+    }
+    .modal h1 { margin: 0 0 8px; font-size: 29px; color: var(--primary); }
+    .modal p { margin: 8px 0 22px; font-size: 17px; line-height: 1.5; color: #5c4b40; font-weight: 600; }
+    .mode-btns { display: flex; gap: 10px; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 6px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+    .big-btn.mint { background: var(--mint); box-shadow: 0 6px 0 var(--mint-dark); }
+    .save-info { margin-top: 14px; font-size: 15px; color: #8c7a70; font-weight: 700; }
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+    @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1.3fr); } .topbar { grid-column: 1 / -1; } .order-area { grid-area: 2 / 1; padding: 6px 10px; } .stage { grid-area: 3 / 1; min-height: 0; overflow: hidden; padding: 4px; } .controls { grid-area: 2 / 2 / 4 / 3; justify-content: center; gap: 5px; min-height: 0; } .row { padding: 4px 8px; } .opt-btn { padding: 8px 4px; } .act-btn { padding: 9px; } .pizza-pan { width: 30vh; height: 30vh; margin-top: 30px; border-width: 7px; } .pizza-toppings { font-size: 22px; width: 70%; } .ing-btn { padding: 4px; } .ing-btn .emoji { font-size: 22px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🍕 피자 팡팡</span>
+      </div>
+      <div class="stats">
+        <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="order-area">
+      <div class="customer-emoji" id="customerEmoji">🐯</div>
+      <div>
+        <div class="order-title">소스 → 치즈 → 토핑 올리고 굽기!</div>
+        <div class="order-chips" id="orderChips"></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="msg-banner" id="msgBanner">재료를 올린 뒤 [🔥 굽기] → [🛎️ 완성!]을 눌러요</div>
+      <div class="pizza-pan" id="pizzaPan">
+        <div class="pizza-sauce" id="pizzaSauce"></div>
+        <div class="pizza-cheese" id="pizzaCheese"></div>
+        <div class="pizza-toppings" id="pizzaToppings"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="step-grid" id="stepGrid"></div>
+      <div class="action-row">
+        <button class="act-btn btn-clear" id="clearBtn">🧹 다시</button>
+        <button class="act-btn btn-bake" id="bakeBtn">🔥 오븐 굽기</button>
+        <button class="act-btn btn-serve" id="serveBtn">🛎️ 완성!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🍕 피자 팡팡! 오븐 타이쿤</h1>
+      <p>도우 위에 <b>소스 · 치즈 · 토핑</b>을 올리고<br/><b>[🔥 오븐 굽기]</b> 후 손님에게 드려요!<br/>완성할 때마다 <b>+10 코인</b>을 받아요 🪙</p>
+      <div class="mode-btns">
+        <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (90초)</button>
+        <button class="big-btn" id="startChallengeBtn">🔥 도전 (60초)</button>
+      </div>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 피자 가게 마감!</h1>
+      <p id="endSummary">피자 0판을 구웠어요!</p>
+      <button class="big-btn mint" id="restartBtn">🔄 다시 하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+
+    const TOPPINGS = [
+      { id: 'pepperoni', name: '햄', emoji: '🥓' },
+      { id: 'mushroom', name: '버섯', emoji: '🍄' },
+      { id: 'corn', name: '옥수수', emoji: '🌽' },
+      { id: 'pineapple', name: '파인애플', emoji: '🍍' }
+    ];
+    const CUSTOMERS = ['🐯', '🐰', '🐻', '🐱', '🐶', '🐼', '🦊'];
+
+    let isPlaying = false;
+    let timeLeft = 90;
+    let score = 0;
+    let servedCount = 0;
+    let earnedCoinsRun = 0;
+    let order = { topping: null };
+    let hasSauce = false;
+    let hasCheese = false;
+    let chosenTopping = null;
+    let isBaked = false;
+    let timerId = null;
+
+    const timeEl = document.getElementById('timeLeft');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const customerEmoji = document.getElementById('customerEmoji');
+    const orderChips = document.getElementById('orderChips');
+    const pizzaPan = document.getElementById('pizzaPan');
+    const pizzaSauce = document.getElementById('pizzaSauce');
+    const pizzaCheese = document.getElementById('pizzaCheese');
+    const pizzaToppings = document.getElementById('pizzaToppings');
+    const msgBanner = document.getElementById('msgBanner');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.pizzaBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.pizzaBest || 0;
+    }
+
+    function renderButtons() {
+      const grid = document.getElementById('stepGrid');
+      const items = [
+        { id: 'sauce', name: '소스', emoji: '🍅', active: hasSauce, onClick: () => { hasSauce = true; beep(420, 0.06, 'triangle'); } },
+        { id: 'cheese', name: '치즈', emoji: '🧀', active: hasCheese, onClick: () => { hasCheese = true; beep(520, 0.06, 'triangle'); } },
+        ...TOPPINGS.map(t => ({
+          id: t.id, name: t.name, emoji: t.emoji, active: chosenTopping === t.id,
+          onClick: () => { chosenTopping = t.id; beep(620, 0.06, 'triangle'); }
+        }))
+      ];
+      grid.innerHTML = '';
+      items.forEach(it => {
+        const btn = document.createElement('button');
+        btn.className = 'ing-btn' + (it.active ? ' selected' : '');
+        btn.innerHTML = `<span class="emoji">${it.emoji}</span><span>${it.name}</span>`;
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (!isPlaying) return;
+          isBaked = false;
+          it.onClick();
+          renderButtons();
+          renderPizza();
+          renderOrder();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function nextOrder() {
+      customerEmoji.textContent = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      order = { topping: TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)] };
+      hasSauce = false;
+      hasCheese = false;
+      chosenTopping = null;
+      isBaked = false;
+      renderButtons();
+      renderPizza();
+      renderOrder();
+    }
+
+    function renderOrder() {
+      const sOk = hasSauce ? ' ok' : '';
+      const cOk = hasCheese ? ' ok' : '';
+      const tOk = chosenTopping === order.topping.id ? ' ok' : '';
+      const bOk = isBaked ? ' ok' : '';
+      orderChips.innerHTML =
+        `<span class="chip${sOk}">🍅 소스</span>` +
+        `<span class="chip${cOk}">🧀 치즈</span>` +
+        `<span class="chip${tOk}">${order.topping.emoji} ${order.topping.name}</span>` +
+        `<span class="chip${bOk}">🔥 굽기</span>`;
+    }
+
+    function renderPizza() {
+      pizzaSauce.classList.toggle('on', hasSauce);
+      pizzaCheese.classList.toggle('on', hasCheese);
+      pizzaPan.classList.toggle('baked', isBaked);
+      if (chosenTopping) {
+        const t = TOPPINGS.find(x => x.id === chosenTopping);
+        pizzaToppings.textContent = `${t.emoji}${t.emoji}${t.emoji}`;
+      } else {
+        pizzaToppings.textContent = '';
+      }
+    }
+
+    function bake() {
+      if (!isPlaying) return;
+      if (!hasSauce || !hasCheese || !chosenTopping) {
+        beep(240, 0.08, 'sawtooth');
+        msgBanner.textContent = '소스·치즈·토핑을 먼저 다 올려주세요! 😊';
+        return;
+      }
+      isBaked = true;
+      beep(784, 0.08, 'triangle');
+      setTimeout(() => beep(988, 0.12, 'triangle'), 70);
+      msgBanner.textContent = '🔥 노릇노릇 잘 구워졌어요! 이제 [완성!]을 눌러요!';
+      renderPizza();
+      renderOrder();
+    }
+
+    let serving = false;
+    function serve() {
+      if (!isPlaying || serving) return;
+      if (!isBaked) {
+        beep(240, 0.1, 'sawtooth');
+        msgBanner.textContent = '[🔥 오븐 굽기]를 먼저 눌러주세요! 😊';
+        return;
+      }
+      if (hasSauce && hasCheese && chosenTopping === order.topping.id) {
+        servedCount++;
+        score += 100;
+        const coinGain = 10;
+        earnedCoinsRun += coinGain;
+        record(coinGain, 'pizzaBest', score);
+        scoreEl.textContent = score;
+        updateSaveUI();
+        beep(660, 0.08);
+        setTimeout(() => beep(880, 0.14), 75);
+        msgBanner.textContent = `🎉 맛있는 피자 완성! +${coinGain}코인`;
+        serving = true;
+        setTimeout(() => {
+          serving = false;
+          if (isPlaying) {
+            msgBanner.textContent = '재료를 올린 뒤 [🔥 굽기] → [🛎️ 완성!]을 눌러요';
+            nextOrder();
+          }
+        }, 420);
+      } else {
+        beep(220, 0.14, 'sawtooth');
+        msgBanner.textContent = '앗! 주문표 토핑을 다시 확인해요 😊';
+      }
+    }
+
+    function startGame(seconds) {
+      timeLeft = seconds;
+      score = 0;
+      servedCount = 0;
+      earnedCoinsRun = 0;
+      isPlaying = true;
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      msgBanner.textContent = '재료를 올린 뒤 [🔥 굽기] → [🛎️ 완성!]을 눌러요';
+      updateSaveUI();
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+      nextOrder();
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (document.hidden) return;
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(timerId);
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+      document.getElementById('endSummary').innerHTML =
+        `피자 <b>${servedCount}판</b>을 완성했어요!<br/>오늘 점수: <b>${score}점</b> · 코인 <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    document.getElementById('clearBtn').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!isPlaying) return;
+      hasSauce = hasCheese = isBaked = false;
+      chosenTopping = null;
+      beep(280, 0.06);
+      renderButtons();
+      renderPizza();
+      renderOrder();
+    });
+    document.getElementById('bakeBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); bake(); });
+    document.getElementById('serveBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); serve(); });
+    document.getElementById('startEasyBtn').addEventListener('click', () => startGame(90));
+    document.getElementById('startChallengeBtn').addEventListener('click', () => startGame(60));
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    renderButtons();
+    updateSaveUI();
+  </script>
+</body>
+</html>

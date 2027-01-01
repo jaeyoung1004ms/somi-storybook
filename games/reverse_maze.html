@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>거꾸로 미로 탈출</title>
+  <style>
+    :root {
+      --bg1: #e6fcf5;
+      --bg2: #d0ebff;
+      --card: rgba(255, 255, 255, 0.96);
+      --primary: #3b82f6;
+      --primary-dark: #1d4ed8;
+      --mint: #12b886;
+      --mint-dark: #087f5b;
+      --text: #1e293b;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .btn-home {
+      background: #e7f5ff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.level { background: #e7f5ff; }
+    .pill.star { background: #fff3bf; }
+
+    .msg-bar {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      min-height: 24px;
+    }
+
+    .maze-wrap {
+      flex: 1.25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .maze-grid {
+      width: min(88vw, 390px);
+      height: min(88vw, 390px);
+      background: rgba(255, 255, 255, 0.8);
+      border: 5px solid #fff;
+      border-radius: 22px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 4px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    }
+
+    .cell {
+      border-radius: 10px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(24px, 6vw, 36px);
+      line-height: 1;
+    }
+
+    .cell.wall {
+      background: #64748b;
+      box-shadow: inset 0 -4px 0 #475569;
+    }
+
+    .cell.exit {
+      background: #d3f9d8;
+      border: 2px dashed #40c057;
+    }
+
+    .controls {
+      flex: 0.7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .dpad-row { display: flex; gap: 12px; align-items: center; justify-content: center; }
+
+    .dir-btn {
+      width: clamp(78px, 20vw, 102px);
+      height: clamp(64px, 14vw, 78px);
+      border: none;
+      border-radius: 20px;
+      background: #fff;
+      font-size: 32px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.12);
+      cursor: pointer;
+    }
+    .dir-btn:active { transform: translateY(4px); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.28);
+    }
+    .modal h1 { margin: 0 0 8px; font-size: 29px; color: var(--primary-dark); }
+    .modal p { margin: 8px 0 22px; font-size: 17px; line-height: 1.5; color: #475569; font-weight: 600; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+      cursor: pointer;
+    }
+    .big-btn:active { transform: translateY(4px); }
+    .save-info { margin-top: 14px; font-size: 15px; color: #64748b; font-weight: 700; }
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .app > * { min-height: 0; }
+    .app button { touch-action: manipulation; }
+    @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar, .msg-bar { grid-column: 1 / -1; } .maze-wrap, .controls { min-height: 0; } .maze-grid { width: calc(100dvh - 125px); height: calc(100dvh - 125px); } .cell { font-size: 6.5vh; min-height: 0; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🧭 미로 탈출</span>
+      </div>
+      <div class="stats">
+        <div class="pill level">🚩 <span id="levelEl">1</span>단계</div>
+        <div class="pill star">⭐ <span id="starsEl">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="msg-bar" id="msgBar">별(⭐)을 모으고 깃발(🏁)까지 이동해요!</div>
+
+    <div class="maze-wrap">
+      <div class="maze-grid" id="mazeGrid"></div>
+    </div>
+
+    <div class="controls">
+      <div class="dpad-row">
+        <button class="dir-btn" data-dr="-1" data-dc="0">⬆️</button>
+      </div>
+      <div class="dpad-row">
+        <button class="dir-btn" data-dr="0" data-dc="-1">⬅️</button>
+        <button class="dir-btn" data-dr="1" data-dc="0">⬇️</button>
+        <button class="dir-btn" data-dr="0" data-dc="1">➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🧭 거꾸로 미로 탈출</h1>
+      <p>방향 버튼을 눌러 귀여운 <b>🐰 토끼</b>를 움직여<br/><b>별(⭐)</b>을 모으고 <b>깃발(🏁)</b>까지 가요!<br/>탈출할 때마다 <b>+20 코인</b>을 받아요 🪙</p>
+      <button class="big-btn" id="startBtn">🚩 미로 출발하기!</button>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 탈출 횟수: 🏆 <span id="startClears">0</span>회</div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 미로 탈출 성공!</h1>
+      <p id="endSummary">별을 모으고 출구에 도착했어요!<br/>보상: <b>+20 코인</b> 🪙</p>
+      <button class="big-btn" id="nextBtn">➡️ 다음 미로 도전!</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 탈출 횟수: 🏆 <span id="endClears">0</span>회</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clearKey) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clearKey) saveData[clearKey] = (+saveData[clearKey] || 0) + 1;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+
+    // 0: 길, 1: 벽, 2: 별, 3: 출구
+    const LEVELS = [
+      [
+        [0, 0, 1, 2, 0, 0],
+        [1, 0, 1, 0, 1, 0],
+        [0, 0, 0, 0, 1, 2],
+        [0, 1, 1, 0, 0, 0],
+        [2, 0, 0, 0, 1, 0],
+        [0, 1, 1, 0, 1, 3]
+      ],
+      [
+        [0, 2, 0, 0, 1, 0],
+        [1, 1, 1, 0, 1, 2],
+        [0, 0, 0, 0, 0, 0],
+        [0, 1, 0, 1, 1, 0],
+        [2, 1, 0, 0, 0, 0],
+        [0, 0, 0, 1, 1, 3]
+      ],
+      [
+        [0, 0, 0, 1, 2, 0],
+        [0, 1, 0, 1, 0, 0],
+        [2, 1, 0, 0, 0, 1],
+        [0, 0, 0, 1, 0, 0],
+        [1, 1, 0, 1, 1, 2],
+        [0, 0, 0, 0, 0, 3]
+      ]
+    ];
+
+    let levelIdx = 0;
+    let map = [];
+    let pr = 0, pc = 0;
+    let stars = 0;
+    let isPlaying = false;
+
+    const mazeGrid = document.getElementById('mazeGrid');
+    const levelEl = document.getElementById('levelEl');
+    const starsEl = document.getElementById('starsEl');
+    const coinsEl = document.getElementById('coins');
+    const msgBar = document.getElementById('msgBar');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startClears').textContent = saveData.mazeClears || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endClears').textContent = saveData.mazeClears || 0;
+    }
+
+    function loadLevel(idx) {
+      levelIdx = idx % LEVELS.length;
+      map = LEVELS[levelIdx].map(row => [...row]);
+      pr = 0; pc = 0;
+      stars = 0;
+      isPlaying = true;
+      levelEl.textContent = levelIdx + 1;
+      starsEl.textContent = stars;
+      msgBar.textContent = '별(⭐)을 모으고 깃발(🏁)까지 이동해요!';
+      renderMaze();
+    }
+
+    function renderMaze() {
+      mazeGrid.innerHTML = '';
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          const v = map[r][c];
+          if (v === 1) cell.classList.add('wall');
+          else if (v === 3) cell.classList.add('exit');
+
+          if (r === pr && c === pc) {
+            cell.textContent = '🐰';
+          } else if (v === 2) {
+            cell.textContent = '⭐';
+          } else if (v === 3) {
+            cell.textContent = '🏁';
+          }
+          mazeGrid.appendChild(cell);
+        }
+      }
+    }
+
+    function move(dr, dc) {
+      if (!isPlaying) return;
+      const nr = pr + dr;
+      const nc = pc + dc;
+      if (nr < 0 || nr >= 6 || nc < 0 || nc >= 6 || map[nr][nc] === 1) {
+        beep(200, 0.08, 'sawtooth');
+        return;
+      }
+      pr = nr; pc = nc;
+      beep(460, 0.04, 'triangle');
+
+      if (map[pr][pc] === 2) {
+        map[pr][pc] = 0;
+        stars++;
+        starsEl.textContent = stars;
+        beep(740, 0.08, 'triangle');
+        msgBar.textContent = `⭐ 별 획득! (${stars}개)`;
+      } else if (map[pr][pc] === 3) {
+        isPlaying = false;
+        const coinGain = 20 + stars * 5;
+        record(coinGain, null, 0, 'mazeClears');
+        updateSaveUI();
+        beep(523, 0.1);
+        setTimeout(() => beep(659, 0.1), 100);
+        setTimeout(() => beep(784, 0.18), 200);
+        document.getElementById('endSummary').innerHTML =
+          `별 <b>${stars}개</b>를 모으고 탈출했어요!<br/>보상: <b>+${coinGain} 코인</b> 🪙`;
+        endOverlay.classList.remove('hidden');
+      }
+      renderMaze();
+    }
+
+    document.querySelectorAll('.dir-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        move(Number(btn.dataset.dr), Number(btn.dataset.dc));
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') move(-1, 0);
+      else if (e.key === 'ArrowDown') move(1, 0);
+      else if (e.key === 'ArrowLeft') move(0, -1);
+      else if (e.key === 'ArrowRight') move(0, 1);
+    });
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      startOverlay.classList.add('hidden');
+      loadLevel(0);
+    });
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      loadLevel(levelIdx + 1);
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+
+
+    updateSaveUI();
+  </script>
+</body>
+</html>
