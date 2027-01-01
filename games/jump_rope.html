@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>족제비 리듬 줄넘기</title>
+  <style>
+    :root {
+      --sky1: #c7f9cc;
+      --sky2: #e9ffdb;
+      --grass1: #80ed99;
+      --grass2: #57cc99;
+      --card: rgba(255, 255, 255, 0.94);
+      --primary: #ff6b6b;
+      --primary-dark: #dc2626;
+      --mint: #10b981;
+      --mint-dark: #047857;
+      --gold: #f59e0b;
+      --text: #1b4332;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 58%, var(--grass1) 58%, var(--grass2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+      z-index: 5;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-home {
+      background: #d8f3dc;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.hearts { background: #ffe4e6; }
+    .pill.score { background: #d1fae5; }
+
+    /* 무대 */
+    .stage {
+      flex: 1.4;
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #e0f7fa 0%, #f1fff0 56%, #86efac 56%, #4ade80 100%);
+      border: 4px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .status-banner {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+      z-index: 4;
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 액션 버튼 */
+    .action-area {
+      flex: 0.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .jump-btn {
+      width: 100%;
+      max-width: 460px;
+      height: 92px;
+      border: none;
+      border-radius: 26px;
+      font-size: 30px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 8px 0 var(--primary-dark);
+      cursor: pointer;
+      transition: transform 0.06s ease;
+    }
+
+    .jump-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    }
+
+    .combo-bar {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* 오버레이 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 48, 34, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+    }
+
+    .modal h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      color: var(--mint-dark);
+    }
+
+    .modal p {
+      margin: 8px 0 22px;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #3f5a4a;
+      font-weight: 600;
+    }
+
+    .mode-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 6px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .big-btn.mint {
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+    }
+
+    .big-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+
+    .save-info {
+      margin-top: 14px;
+      font-size: 15px;
+      color: #5b7566;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .stage { min-height: 0; }
+    canvas#gameCanvas { object-fit: contain; touch-action: none; position: absolute; inset: 0; z-index: 1; }
+    .jump-btn { flex: none; touch-action: none; }
+    .status-banner { position: relative; z-index: 2; width: fit-content; margin-left: auto; margin-right: auto; }
+    @media (max-height: 620px) {
+      .jump-btn { height: 62px; font-size: 22px; }
+      .combo-bar { font-size: 13px; }
+      .status-banner { margin-top: 6px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🦊 족제비 줄넘기</span>
+      </div>
+      <div class="stats">
+        <div class="pill hearts" id="hearts">❤️❤️❤️</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="status-banner" id="statusBanner">줄이 발밑으로 올 때 점프! 🦊</div>
+      <canvas id="gameCanvas" width="720" height="420"></canvas>
+    </div>
+
+    <div class="action-area">
+      <button class="jump-btn" id="jumpBtn">⬆️ 폴짝! 점프!</button>
+      <div class="combo-bar">연속 성공: <span id="jumpsCount">0</span>회 · 현재 속도: <span id="speedLabel">느긋함</span></div>
+    </div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🦊 족제비 리듬 줄넘기</h1>
+      <p>돌아가는 줄이 <b>발밑</b>으로 내려올 때<br/>큰 버튼을 눌러 폴짝! 뛰어넘으세요.<br/>연속으로 넘을수록 코인이 팡팡 터져요! 🪙</p>
+      <div class="mode-btns">
+        <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (느긋함)</button>
+        <button class="big-btn" id="startChallengeBtn">🔥 도전 (빠름)</button>
+      </div>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <!-- 종료 화면 -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 줄넘기 끝!</h1>
+      <p id="endSummary">총 0번 뛰어넘었어요!</p>
+      <button class="big-btn mint" id="restartBtn">🔄 다시 하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clears = 0) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clears) saveData.escapeClears = (+saveData.escapeClears || 0) + clears;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const heartsEl = document.getElementById('hearts');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const jumpsCountEl = document.getElementById('jumpsCount');
+    const speedLabelEl = document.getElementById('speedLabel');
+    const statusBanner = document.getElementById('statusBanner');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    let isPlaying = false;
+    let score = 0;
+    let jumps = 0;
+    let hearts = 3;
+    let earnedCoinsRun = 0;
+
+    // 줄 각도 (0 ~ 2PI): PI/2 근처가 바닥(발밑)
+    let ropeAngle = 0;
+    let baseSpeed = 2.6;
+    let ropeSpeed = 2.6;
+    let checkedThisTurn = false;
+
+    // 캐릭터 점프 물리
+    let playerY = 0; // 0 = 바닥, >0 = 공중
+    let playerVy = 0;
+    const GRAVITY = 1550;
+    const JUMP_VEL = 590;
+
+    let lastTime = 0;
+    let rafId = null;
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.jumpRopeBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.jumpRopeBest || 0;
+    }
+
+    function updateHeartsUI() {
+      heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts));
+    }
+
+    function jump() {
+      if (!isPlaying) return;
+      if (playerY <= 2) {
+        playerVy = JUMP_VEL;
+        beep(520, 0.08, 'triangle');
+      }
+    }
+
+    function drawScene() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const groundY = h * 0.72;
+      const cx = w * 0.5;
+      const leftX = w * 0.17;
+      const rightX = w * 0.83;
+      const ropeMaxDrop = 105;
+
+      // 줄의 현재 높이 계산 (sin(ropeAngle): 1이면 가장 아래, -1이면 가장 위)
+      const ropeSin = Math.sin(ropeAngle);
+      const isFront = Math.cos(ropeAngle) > 0;
+      const ropeMidY = groundY - 62 + ropeSin * ropeMaxDrop;
+
+      // 그림자
+      ctx.fillStyle = 'rgba(0,0,0,0.14)';
+      ctx.beginPath();
+      const shadowScale = Math.max(0.4, 1 - playerY / 180);
+      ctx.ellipse(cx, groundY + 12, 38 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      function drawRope() {
+        ctx.save();
+        ctx.strokeStyle = isFront ? '#ff6b6b' : '#f59e0b';
+        ctx.lineWidth = isFront ? 9 : 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(leftX, groundY - 62);
+        ctx.quadraticCurveTo(cx, ropeMidY, rightX, groundY - 62);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 줄이 뒤로 갈 때 먼저 그림
+      if (!isFront) drawRope();
+
+      // 양쪽 줄 돌리는 동물 친구들
+      ctx.fillStyle = '#000'; // 그림자의 옅은 색이 동물 그림에 묻지 않게
+      ctx.font = '68px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🐻', leftX - 24, groundY - 34);
+      ctx.fillText('🐰', rightX + 24, groundY - 34);
+
+      // 중앙 점프 캐릭터
+      ctx.font = '78px serif';
+      ctx.fillText('🦊', cx, groundY - 38 - playerY);
+
+      // 줄이 앞으로 올 때 캐릭터 위에 그림
+      if (isFront) drawRope();
+    }
+
+    function update(dt) {
+      // 캐릭터 점프 물리
+      if (playerY > 0 || playerVy > 0) {
+        playerY += playerVy * dt;
+        playerVy -= GRAVITY * dt;
+        if (playerY <= 0) {
+          playerY = 0;
+          playerVy = 0;
+        }
+      }
+
+      // 줄 회전
+      const prevAngle = ropeAngle;
+      ropeAngle += ropeSpeed * dt;
+      if (ropeAngle >= Math.PI * 2) {
+        ropeAngle -= Math.PI * 2;
+        checkedThisTurn = false;
+      }
+
+      // 줄이 바닥(PI/2)을 통과하는 순간 판정
+      const triggerAngle = Math.PI / 2;
+      if (!checkedThisTurn && prevAngle < triggerAngle && ropeAngle >= triggerAngle) {
+        checkedThisTurn = true;
+        if (playerY > 28) {
+          // 성공!
+          jumps++;
+          const pts = 20;
+          const coinGain = jumps % 3 === 0 ? 5 : 2;
+          score += pts;
+          earnedCoinsRun += coinGain;
+          record(coinGain, 'jumpRopeBest', score);
+
+          scoreEl.textContent = score;
+          jumpsCountEl.textContent = jumps;
+
+          // 점진적 속도 증가 (최대 한계)
+          ropeSpeed = Math.min(baseSpeed + 2.4, baseSpeed + jumps * 0.1);
+          speedLabelEl.textContent = ropeSpeed < 3.2 ? '느긋함' : ropeSpeed < 4.2 ? '보통' : '신남!';
+
+          beep(660, 0.06);
+          setTimeout(() => beep(880, 0.08), 55);
+          statusBanner.textContent = `🎉 폴짝 성공! +${coinGain}코인`;
+        } else {
+          // 걸림!
+          hearts--;
+          updateHeartsUI();
+          beep(220, 0.18, 'sawtooth');
+          statusBanner.textContent = '앗, 줄에 걸렸어요! 괜찮아요 😊';
+          if (hearts <= 0) {
+            endGame();
+          }
+        }
+      }
+    }
+
+    function loop(now) {
+      if (!isPlaying) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      drawScene();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startGame(speed) {
+      baseSpeed = speed;
+      ropeSpeed = speed;
+      ropeAngle = Math.PI; // 시작할 때 줄이 위쪽에 있도록
+      checkedThisTurn = false;
+      playerY = 0;
+      playerVy = 0;
+      score = 0;
+      jumps = 0;
+      hearts = 3;
+      earnedCoinsRun = 0;
+      isPlaying = true;
+
+      scoreEl.textContent = score;
+      jumpsCountEl.textContent = jumps;
+      speedLabelEl.textContent = speed < 3 ? '느긋함' : '보통';
+      statusBanner.textContent = '줄이 발밑으로 올 때 점프! 🦊';
+      updateHeartsUI();
+      updateSaveUI();
+
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+
+      lastTime = performance.now();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+
+      document.getElementById('endSummary').innerHTML =
+        `총 <b>${jumps}번</b> 뛰어넘었어요!<br/>오늘 점수: <b>${score}점</b> · 코인 <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    document.getElementById('jumpBtn').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      jump();
+    });
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      jump();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        jump();
+      }
+    });
+
+    document.getElementById('startEasyBtn').addEventListener('click', () => startGame(2.5));
+    document.getElementById('startChallengeBtn').addEventListener('click', () => startGame(3.4));
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+    updateSaveUI();
+    drawScene();
+  </script>
+</body>
+</html>

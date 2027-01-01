@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>동물농장 낚시대회</title>
+  <style>
+    :root {
+      --sky1: #a8e6ff;
+      --sky2: #e0f7ff;
+      --water1: #38bdf8;
+      --water2: #0284c7;
+      --card: rgba(255, 255, 255, 0.94);
+      --primary: #0ea5e9;
+      --primary-dark: #0369a1;
+      --mint: #10b981;
+      --mint-dark: #047857;
+      --coral: #ff6b6b;
+      --coral-dark: #dc2626;
+      --gold: #f59e0b;
+      --text: #1e3a5f;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 50%, var(--water1) 50%, var(--water2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+      z-index: 5;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-home {
+      background: #e0f2fe;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.time { background: #d1fae5; }
+    .pill.score { background: #e0f2fe; }
+
+    /* 연못 무대 */
+    .pond-stage {
+      flex: 1.4;
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 46%, #38bdf8 46%, #0369a1 100%);
+      border: 4px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .status-banner {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+      z-index: 4;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .status-banner.bite {
+      background: #fef08a;
+      color: #dc2626;
+      transform: scale(1.12);
+    }
+
+    .angler {
+      position: absolute;
+      top: 26%;
+      left: 16%;
+      font-size: 56px;
+      z-index: 3;
+    }
+
+    .fishing-line {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      width: 3px;
+      height: 16%;
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateX(-50%);
+      transition: height 0.15s ease;
+      z-index: 2;
+    }
+
+    .bobber {
+      position: absolute;
+      top: 51%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 52px;
+      transition: top 0.12s ease, transform 0.12s ease;
+      z-index: 3;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,0.2));
+    }
+
+    .bobber.waiting {
+      animation: bobIdle 1.6s ease-in-out infinite;
+    }
+
+    .bobber.nibble {
+      animation: bobNibble 0.25s ease-in-out infinite;
+    }
+
+    .bobber.bite {
+      top: 58%;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+
+    @keyframes bobIdle {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+      50% { transform: translate(-50%, -50%) translateY(6px); }
+    }
+
+    @keyframes bobNibble {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(-6deg); }
+      50% { transform: translate(-50%, -50%) translateY(10px) rotate(6deg); }
+    }
+
+    .catch-popup {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 0;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 16px 26px;
+      border-radius: 24px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.22);
+      z-index: 6;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .catch-popup.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .catch-popup .fish-emoji {
+      font-size: 68px;
+      line-height: 1.1;
+    }
+
+    .catch-popup .fish-label {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .ripple {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      width: 40px;
+      height: 14px;
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ripple.active {
+      animation: rippleOut 0.6s ease-out infinite;
+    }
+
+    @keyframes rippleOut {
+      0% { width: 34px; height: 12px; opacity: 0.9; }
+      100% { width: 130px; height: 38px; opacity: 0; }
+    }
+
+    .swimming-fish {
+      position: absolute;
+      font-size: 32px;
+      opacity: 0.45;
+      bottom: 18%;
+      animation: swim 7s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes swim {
+      0% { left: -12%; }
+      100% { left: 108%; }
+    }
+
+    /* 액션 버튼 영역 */
+    .action-area {
+      flex: 0.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .cast-btn {
+      width: 100%;
+      max-width: 460px;
+      height: 86px;
+      border: none;
+      border-radius: 26px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 8px 0 var(--primary-dark);
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .cast-btn.bite {
+      background: var(--coral);
+      box-shadow: 0 8px 0 var(--coral-dark);
+      animation: pulseBtn 0.35s ease-in-out infinite alternate;
+    }
+
+    .cast-btn.waiting {
+      background: #64748b;
+      box-shadow: 0 8px 0 #475569;
+    }
+
+    .cast-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    }
+
+    @keyframes pulseBtn {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .dex-bar {
+      display: flex;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* 오버레이 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 35, 60, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.28);
+    }
+
+    .modal h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      color: var(--primary-dark);
+    }
+
+    .modal p {
+      margin: 8px 0 22px;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .mode-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 6px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .big-btn.mint {
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+    }
+
+    .big-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+
+    .save-info {
+      margin-top: 14px;
+      font-size: 15px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .pond-stage { min-height: 0; }
+    .cast-btn { flex: none; }
+    @media (max-height: 620px) {
+      .cast-btn { height: 62px; font-size: 22px; }
+      .angler { font-size: 40px; }
+      .bobber { font-size: 40px; }
+      .status-banner { margin-top: 6px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🎣 동물농장 낚시대회</span>
+      </div>
+      <div class="stats">
+        <div class="pill time">⏰ <span id="timeLeft">90</span>초</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="pond-stage">
+      <div class="status-banner" id="statusBanner">🎣 아래 버튼을 눌러 낚싯대를 던져요!</div>
+      <div class="angler">🐰</div>
+      <div class="fishing-line hidden" id="line"></div>
+      <div class="ripple" id="ripple"></div>
+      <div class="bobber hidden" id="bobber">🔴</div>
+      <div class="swimming-fish" style="animation-delay: 0s;">🐟</div>
+      <div class="swimming-fish" style="animation-delay: 3.5s; bottom: 10%;">🐠</div>
+
+      <div class="catch-popup" id="catchPopup">
+        <div class="fish-emoji" id="popupEmoji">🐠</div>
+        <div class="fish-label" id="popupLabel">열대어 +50점!</div>
+      </div>
+    </div>
+
+    <div class="action-area">
+      <button class="cast-btn" id="actionBtn">🎣 낚싯대 던지기!</button>
+      <div class="dex-bar">오늘 잡은 물고기: <span id="caughtCount">0</span>마리</div>
+    </div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🎣 동물농장 낚시대회</h1>
+      <p>찌가 물속으로 <b>풍덩!</b> 잠기면<br/>타이밍에 맞춰 큰 버튼을 톡 눌러요!<br/>희귀 물고기나 보물상자를 낚아보세요 🎁</p>
+      <div class="mode-btns">
+        <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (90초)</button>
+        <button class="big-btn" id="startChallengeBtn">🔥 도전 (60초)</button>
+      </div>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <!-- 종료 화면 -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 낚시대회 끝!</h1>
+      <p id="endSummary">물고기 0마리를 잡았어요!</p>
+      <button class="big-btn mint" id="restartBtn">🔄 다시 하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clears = 0) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clears) saveData.escapeClears = (+saveData.escapeClears || 0) + clears;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const CATCH_TABLE = [
+      { name: '작은 물고기', emoji: '🐟', score: 40, coins: 4, weight: 32 },
+      { name: '알록달록 열대어', emoji: '🐠', score: 60, coins: 6, weight: 28 },
+      { name: '통통 복어', emoji: '🐡', score: 80, coins: 8, weight: 16 },
+      { name: '문어 친구', emoji: '🐙', score: 110, coins: 10, weight: 10 },
+      { name: '귀여운 꽃게', emoji: '🦀', score: 100, coins: 9, weight: 8 },
+      { name: '황금 보물상자', emoji: '🎁', score: 200, coins: 20, weight: 6 }
+    ];
+
+    function pickCatch() {
+      const total = CATCH_TABLE.reduce((sum, item) => sum + item.weight, 0);
+      let r = Math.random() * total;
+      for (const item of CATCH_TABLE) {
+        if (r < item.weight) return item;
+        r -= item.weight;
+      }
+      return CATCH_TABLE[0];
+    }
+
+    // state: idle | waiting | bite
+    let state = 'idle';
+    let isPlaying = false;
+    let timeLeft = 90;
+    let score = 0;
+    let caughtCount = 0;
+    let earnedCoinsRun = 0;
+    let gameTimer = null;
+    let waitTimeout = null;
+    let biteTimeout = null;
+    let nibbleTimeout = null;
+
+    const timeEl = document.getElementById('timeLeft');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const caughtCountEl = document.getElementById('caughtCount');
+    const statusBanner = document.getElementById('statusBanner');
+    const bobber = document.getElementById('bobber');
+    const line = document.getElementById('line');
+    const ripple = document.getElementById('ripple');
+    const actionBtn = document.getElementById('actionBtn');
+    const catchPopup = document.getElementById('catchPopup');
+    const popupEmoji = document.getElementById('popupEmoji');
+    const popupLabel = document.getElementById('popupLabel');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.fishingBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.fishingBest || 0;
+    }
+
+    function clearFishingTimers() {
+      if (waitTimeout) clearTimeout(waitTimeout);
+      if (biteTimeout) clearTimeout(biteTimeout);
+      if (nibbleTimeout) clearTimeout(nibbleTimeout);
+      waitTimeout = biteTimeout = nibbleTimeout = null;
+    }
+
+    function resetToIdle(message = '🎣 아래 버튼을 눌러 낚싯대를 던져요!') {
+      clearFishingTimers();
+      state = 'idle';
+      bobber.className = 'bobber hidden';
+      line.classList.add('hidden');
+      ripple.className = 'ripple';
+      statusBanner.textContent = message;
+      statusBanner.className = 'status-banner';
+      actionBtn.textContent = '🎣 낚싯대 던지기!';
+      actionBtn.className = 'cast-btn';
+    }
+
+    function castRod() {
+      state = 'waiting';
+      bobber.className = 'bobber waiting';
+      line.classList.remove('hidden');
+      ripple.className = 'ripple active';
+      statusBanner.textContent = '조용히 기다려요... 🌊';
+      statusBanner.className = 'status-banner';
+      actionBtn.textContent = '기다리는 중...';
+      actionBtn.className = 'cast-btn waiting';
+      beep(390, 0.08, 'sine');
+
+      const delay = 1400 + Math.random() * 2200;
+      // 중간에 살짝 톡톡 흔들림
+      nibbleTimeout = setTimeout(() => {
+        if (state === 'waiting' && isPlaying) {
+          bobber.className = 'bobber nibble';
+          statusBanner.textContent = '앗, 뭔가 다가오고 있어요! 👀';
+          beep(480, 0.05, 'triangle');
+        }
+      }, delay * 0.55);
+
+      waitTimeout = setTimeout(() => {
+        if (!isPlaying || state !== 'waiting') return;
+        triggerBite();
+      }, delay);
+    }
+
+    function triggerBite() {
+      state = 'bite';
+      bobber.className = 'bobber bite';
+      statusBanner.textContent = '🚨 입질이다!! 지금 당겨요!';
+      statusBanner.className = 'status-banner bite';
+      actionBtn.textContent = '⬆️ 지금 당기기!!';
+      actionBtn.className = 'cast-btn bite';
+      beep(784, 0.09, 'square');
+      setTimeout(() => beep(988, 0.12, 'square'), 90);
+
+      biteTimeout = setTimeout(() => {
+        if (state === 'bite' && isPlaying) {
+          beep(220, 0.14, 'sawtooth');
+          resetToIdle('앗, 물고기가 도망갔어요! 다시 던져요 😊');
+        }
+      }, 1700);
+    }
+
+    function handleCatch() {
+      const prize = pickCatch();
+      caughtCount++;
+      score += prize.score;
+      earnedCoinsRun += prize.coins;
+      record(prize.coins, 'fishingBest', score);
+
+      scoreEl.textContent = score;
+      caughtCountEl.textContent = caughtCount;
+      updateSaveUI();
+
+      beep(659, 0.08);
+      setTimeout(() => beep(880, 0.1), 80);
+      setTimeout(() => beep(1046, 0.16), 160);
+
+      popupEmoji.textContent = prize.emoji;
+      popupLabel.textContent = `${prize.name}! +${prize.coins}코인`;
+      catchPopup.classList.add('show');
+      setTimeout(() => catchPopup.classList.remove('show'), 950);
+
+      resetToIdle(`🎉 ${prize.name} 잡았다! 다시 던져요!`);
+    }
+
+    let lastPress = 0;
+    function onAction() {
+      if (!isPlaying || performance.now() - lastPress < 350) return;
+      lastPress = performance.now();
+      if (state === 'idle') {
+        castRod();
+      } else if (state === 'waiting') {
+        beep(240, 0.09, 'sawtooth');
+        resetToIdle('조금 빨랐어요! 찌가 잠기면 눌러요 😊');
+      } else if (state === 'bite') {
+        clearFishingTimers();
+        handleCatch();
+      }
+    }
+
+    function startGame(seconds) {
+      timeLeft = seconds;
+      score = 0;
+      caughtCount = 0;
+      earnedCoinsRun = 0;
+      isPlaying = true;
+
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      caughtCountEl.textContent = caughtCount;
+      updateSaveUI();
+
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+      resetToIdle();
+
+      if (gameTimer) clearInterval(gameTimer);
+      gameTimer = setInterval(() => {
+        if (document.hidden) return;
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(gameTimer);
+      clearFishingTimers();
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+
+      document.getElementById('endSummary').innerHTML =
+        `물고기 <b>${caughtCount}마리</b>를 잡았어요!<br/>오늘 점수: <b>${score}점</b> · 코인 <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    actionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); onAction(); });
+    actionBtn.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); onAction(); } });
+    document.getElementById('startEasyBtn').addEventListener('click', () => startGame(90));
+    document.getElementById('startChallengeBtn').addEventListener('click', () => startGame(60));
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+    updateSaveUI();
+  </script>
+</body>
+</html>

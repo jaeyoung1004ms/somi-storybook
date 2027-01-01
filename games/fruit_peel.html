@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icons/icon-192.png">
+  <title>과일 톡톡 깎기</title>
+  <style>
+    :root {
+      --bg1: #fff8e7;
+      --bg2: #ffe8d6;
+      --card: rgba(255, 255, 255, 0.94);
+      --primary: #ff7b54;
+      --primary-dark: #e55f38;
+      --mint: #2ec4b6;
+      --mint-dark: #1f9d91;
+      --gold: #f59e0b;
+      --text: #3d342e;
+      --shadow: 0 7px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-home {
+      background: #f5ebe0;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.time { background: #d1fae5; }
+    .pill.score { background: #ffe4e6; }
+
+    /* 과일 무대 */
+    .stage {
+      flex: 1.1;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .combo-text {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+      min-height: 28px;
+      margin-bottom: 6px;
+    }
+
+    .fruit-display {
+      font-size: clamp(92px, 20vw, 130px);
+      line-height: 1;
+      transition: transform 0.1s ease;
+      filter: drop-shadow(0 8px 0 rgba(0,0,0,0.08));
+    }
+
+    .fruit-display.hit {
+      transform: scale(1.22) rotate(-8deg);
+    }
+
+    .fruit-display.miss {
+      transform: translateX(8px);
+    }
+
+    .fruit-name {
+      margin-top: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #6b5e55;
+    }
+
+    .peel-bar-wrap {
+      width: min(84%, 360px);
+      height: 18px;
+      background: #f3e8dd;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+      border: 2px solid #e6d5c3;
+    }
+
+    .peel-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9f1c, #ff7b54);
+      border-radius: 999px;
+      transition: width 0.12s ease;
+    }
+
+    /* 방향 대기열 */
+    .queue-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      min-height: 68px;
+    }
+
+    .arrow-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #f8f1e9;
+      border: 3px solid #eadbcc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .arrow-badge.active {
+      width: 66px;
+      height: 66px;
+      background: #fff3b0;
+      border-color: #f59e0b;
+      transform: scale(1.08);
+      box-shadow: 0 5px 0 rgba(245, 158, 11, 0.25);
+    }
+
+    /* 컨트롤 패드 */
+    .controls {
+      flex: 0.9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding-bottom: 6px;
+    }
+
+    .dpad-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dir-btn {
+      width: clamp(82px, 21vw, 110px);
+      height: clamp(72px, 16vw, 90px);
+      border: none;
+      border-radius: 22px;
+      background: #fff;
+      color: var(--text);
+      font-size: clamp(32px, 7vw, 42px);
+      font-weight: 900;
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.06s;
+    }
+
+    .dir-btn.up { background: #e0f2fe; }
+    .dir-btn.down { background: #fce7f3; }
+    .dir-btn.left { background: #dcfce7; }
+    .dir-btn.right { background: #fef3c7; }
+
+    .dir-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    /* 오버레이 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 52, 46, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 30px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.22);
+    }
+
+    .modal h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      color: var(--primary);
+    }
+
+    .modal p {
+      margin: 8px 0 22px;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #665c54;
+      font-weight: 600;
+    }
+
+    .mode-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 6px 0 var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .big-btn.mint {
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-dark);
+    }
+
+    .big-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+
+    .save-info {
+      margin-top: 14px;
+      font-size: 15px;
+      color: #8c7f75;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  
+    @font-face{font-family:Jua;src:url(../closet/fonts/jua.woff2);font-display:swap}
+    html, body { font-family: Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overscroll-behavior: none; }
+    button { font-family: inherit; -webkit-user-select: none; }
+    .app { height: 100dvh; }
+    .topbar { position: relative; z-index: 31; flex-wrap: wrap; gap: 8px; }
+    .topbar-left, .stats { gap: 8px; }
+    .btn-home, .btn-sound { background: #fff; border: none; min-height: 50px; border-radius: 25px; padding: 0 16px; font-size: 18px; box-shadow: 0 2px 0 #0002; white-space: nowrap; cursor: pointer; }
+    .btn-sound { width: 50px; padding: 0; font-size: 22px; }
+    .pill { white-space: nowrap; }
+    .overlay { overflow: auto; padding-top: 76px; }
+    .modal { margin: auto; max-height: 100%; overflow: auto; background: #fffaf1; border: 5px solid #fff; }
+    .modal h1 { font-weight: 400; }
+    @media (max-width: 600px) {
+      .topbar-title { display: none; }
+      .btn-home, .btn-sound { min-height: 44px; font-size: 15px; }
+      .btn-sound { width: 44px; }
+      .overlay { padding: 12px; padding-top: 112px; }
+    }
+    @media (max-height: 620px) {
+      .app { padding: 6px; gap: 6px; }
+      .topbar { padding: 4px 10px; flex-wrap: nowrap; }
+      .btn-home, .btn-sound { min-height: 40px; }
+      .btn-sound { width: 40px; }
+      .overlay { padding: 8px; padding-top: 58px; }
+      .modal { padding: 12px 20px; }
+      .modal h1 { font-size: 24px; }
+      .modal p { margin: 4px 0 10px; font-size: 14px; line-height: 1.35; }
+      .big-btn { padding: 11px; font-size: 18px; }
+      .save-info { margin-top: 8px; font-size: 13px; }
+    }
+
+    .stage { min-height: 0; }
+    .dir-btn { touch-action: manipulation; }
+    @media (max-height: 620px) and (orientation: landscape) {
+      .app { max-width: none; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; }
+      .topbar { grid-column: 1 / -1; }
+      .controls { align-self: center; }
+      .stage { padding: 6px; justify-content: center; overflow: hidden; }
+      .fruit-display { font-size: 18vh; }
+      .combo-text { font-size: 16px; margin: 0; min-height: 0; }
+      .arrow-badge { width: 40px; height: 40px; }
+      .arrow-badge.active { width: 48px; height: 48px; }
+      .dir-btn { width: 84px; height: 70px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-home" id="homeBtn">🏠 나가기</button>
+        <button class="btn-sound" id="soundBtn" aria-label="소리 켜고 끄기">🔊</button>
+        <span class="topbar-title">🍎 과일 톡톡 깎기</span>
+      </div>
+      <div class="stats">
+        <div class="pill time">⏰ <span id="timeLeft">60</span>초</div>
+        <div class="pill score">⭐ <span id="score">0</span></div>
+        <div class="pill">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="combo-text" id="comboText">화살표 방향을 톡톡 눌러주세요!</div>
+      <div class="fruit-display" id="fruitDisplay">🍎</div>
+      <div class="fruit-name" id="fruitName">사과 (0 / 4)</div>
+      <div class="peel-bar-wrap">
+        <div class="peel-bar" id="peelBar"></div>
+      </div>
+      <div class="queue-wrap" id="queueWrap"></div>
+    </div>
+
+    <div class="controls">
+      <div class="dpad-row">
+        <button class="dir-btn up" data-dir="up">⬆️</button>
+      </div>
+      <div class="dpad-row">
+        <button class="dir-btn left" data-dir="left">⬅️</button>
+        <button class="dir-btn down" data-dir="down">⬇️</button>
+        <button class="dir-btn right" data-dir="right">➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🍎 과일 톡톡 깎기</h1>
+      <p>화면에 뜨는 <b>화살표 방향</b>을 보고<br/>아래 버튼을 톡톡 눌러 과일을 깎아요!<br/>과일을 하나 다 깎으면 보너스 코인이 팡!</p>
+      <div class="mode-btns">
+        <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (60초)</button>
+        <button class="big-btn" id="startChallengeBtn">🔥 도전 (45초)</button>
+      </div>
+      <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
+    </div>
+  </div>
+
+  <!-- 종료 화면 -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal">
+      <h1>🎉 과일 깎기 끝!</h1>
+      <p id="endSummary">과일 0개를 깎았어요!</p>
+      <button class="big-btn mint" id="restartBtn">🔄 다시 하기</button>
+      <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 최고점수: ⭐ <span id="endBest">0</span>점</div>
+    </div>
+  </div>
+
+  <script>
+    // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const SAVE_KEY = 'somi_playground_save';
+    function loadSave() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (v && typeof v === 'object') return v;
+      } catch (e) {}
+      return {};
+    }
+    let saveData = loadSave();
+    function record(coins, bestKey, best, clears = 0) {
+      saveData = loadSave();
+      saveData.coins = (+saveData.coins || 0) + coins;
+      if (bestKey) saveData[bestKey] = Math.max(+saveData[bestKey] || 0, best);
+      if (clears) saveData.escapeClears = (+saveData.escapeClears || 0) + clears;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateSaveUI();
+    }
+
+    // 소리 끄기는 놀이터 전체와 같은 설정(somi-closet-mute)
+    const muted = () => { try { return localStorage.getItem('somi-closet-mute') === '1'; } catch (e) { return false; } };
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'sine') {
+      try {
+        if (muted()) return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const DIRS = [
+      { id: 'up', emoji: '⬆️' },
+      { id: 'down', emoji: '⬇️' },
+      { id: 'left', emoji: '⬅️' },
+      { id: 'right', emoji: '➡️' }
+    ];
+
+    const FRUITS = [
+      { name: '사과', emoji: '🍎', steps: 4 },
+      { name: '배', emoji: '🍐', steps: 4 },
+      { name: '오렌지', emoji: '🍊', steps: 5 },
+      { name: '복숭아', emoji: '🍑', steps: 5 },
+      { name: '멜론', emoji: '🍈', steps: 6 },
+      { name: '수박', emoji: '🍉', steps: 6 }
+    ];
+
+    let isPlaying = false;
+    let timeLeft = 60;
+    let score = 0;
+    let combo = 0;
+    let peeledFruits = 0;
+    let earnedCoinsRun = 0;
+    let currentFruit = FRUITS[0];
+    let stepIndex = 0;
+    let queue = [];
+    let timerId = null;
+
+    const timeEl = document.getElementById('timeLeft');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const comboTextEl = document.getElementById('comboText');
+    const fruitDisplayEl = document.getElementById('fruitDisplay');
+    const fruitNameEl = document.getElementById('fruitName');
+    const peelBarEl = document.getElementById('peelBar');
+    const queueWrapEl = document.getElementById('queueWrap');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    function updateSaveUI() {
+      coinsEl.textContent = saveData.coins || 0;
+      document.getElementById('startCoins').textContent = saveData.coins || 0;
+      document.getElementById('startBest').textContent = saveData.fruitPeelBest || 0;
+      document.getElementById('endCoins').textContent = saveData.coins || 0;
+      document.getElementById('endBest').textContent = saveData.fruitPeelBest || 0;
+    }
+
+    function nextFruit() {
+      currentFruit = FRUITS[Math.floor(Math.random() * FRUITS.length)];
+      stepIndex = 0;
+      queue = [];
+      for (let i = 0; i < currentFruit.steps; i++) {
+        queue.push(DIRS[Math.floor(Math.random() * DIRS.length)]);
+      }
+      renderStage();
+    }
+
+    function renderStage() {
+      fruitDisplayEl.textContent = currentFruit.emoji;
+      fruitNameEl.textContent = `${currentFruit.name} (${stepIndex} / ${currentFruit.steps})`;
+      const pct = Math.round((stepIndex / currentFruit.steps) * 100);
+      peelBarEl.style.width = `${pct}%`;
+
+      queueWrapEl.innerHTML = '';
+      const remaining = queue.slice(stepIndex, stepIndex + 4);
+      remaining.forEach((d, idx) => {
+        const badge = document.createElement('div');
+        badge.className = 'arrow-badge' + (idx === 0 ? ' active' : '');
+        badge.textContent = d.emoji;
+        queueWrapEl.appendChild(badge);
+      });
+    }
+
+    function handleInput(dirId) {
+      if (!isPlaying) return;
+      const target = queue[stepIndex];
+      if (!target) return;
+
+      if (dirId === target.id) {
+        combo++;
+        stepIndex++;
+        const pts = 10 + Math.min(combo, 10) * 2;
+        score += pts;
+        scoreEl.textContent = score;
+
+        fruitDisplayEl.classList.add('hit');
+        setTimeout(() => fruitDisplayEl.classList.remove('hit'), 90);
+        beep(500 + Math.min(combo, 12) * 35, 0.06, 'triangle');
+
+        if (stepIndex >= currentFruit.steps) {
+          peeledFruits++;
+          const bonusPts = 50;
+          const coinGain = 5;
+          score += bonusPts;
+          earnedCoinsRun += coinGain;
+          record(coinGain, 'fruitPeelBest', score);
+          scoreEl.textContent = score;
+
+          beep(784, 0.08);
+          setTimeout(() => beep(1046, 0.14), 70);
+          comboTextEl.textContent = `🎉 ${currentFruit.name} 완성! +${coinGain}코인`;
+          nextFruit();
+        } else {
+          record(0, 'fruitPeelBest', score);
+          comboTextEl.textContent = combo >= 3 ? `🔥 ${combo}콤보! 좋아요!` : '✨ 톡! 잘했어요!';
+          renderStage();
+        }
+      } else {
+        combo = 0;
+        fruitDisplayEl.classList.add('miss');
+        setTimeout(() => fruitDisplayEl.classList.remove('miss'), 120);
+        beep(220, 0.1, 'sawtooth');
+        comboTextEl.textContent = '앗! 위 화살표 방향을 다시 봐요 😊';
+      }
+    }
+
+    function startGame(seconds) {
+      timeLeft = seconds;
+      score = 0;
+      combo = 0;
+      peeledFruits = 0;
+      earnedCoinsRun = 0;
+      isPlaying = true;
+
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      comboTextEl.textContent = '화살표 방향을 톡톡 눌러주세요!';
+      updateSaveUI();
+
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+
+      nextFruit();
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (document.hidden) return;
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(timerId);
+      beep(523, 0.12);
+      setTimeout(() => beep(659, 0.12), 120);
+      setTimeout(() => beep(784, 0.2), 240);
+
+      document.getElementById('endSummary').innerHTML =
+        `과일 <b>${peeledFruits}개</b>를 깎았어요!<br/>오늘 점수: <b>${score}점</b> · 코인 <b>+${earnedCoinsRun}개</b> 🪙`;
+      updateSaveUI();
+      endOverlay.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.dir-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); handleInput(btn.dataset.dir); });
+    });
+
+    // 키보드 화살표 지원 (PC 테스트용)
+    window.addEventListener('keydown', (e) => {
+      if (!isPlaying || e.repeat) return;
+      if (e.key.startsWith('Arrow')) e.preventDefault();
+      if (e.key === 'ArrowUp') handleInput('up');
+      else if (e.key === 'ArrowDown') handleInput('down');
+      else if (e.key === 'ArrowLeft') handleInput('left');
+      else if (e.key === 'ArrowRight') handleInput('right');
+    });
+
+    document.getElementById('startEasyBtn').addEventListener('click', () => startGame(60));
+    document.getElementById('startChallengeBtn').addEventListener('click', () => startGame(45));
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => { location.href = '../play/'; });
+    const soundUI = () => { document.getElementById('soundBtn').textContent = muted() ? '🔇' : '🔊'; };
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      try { localStorage.setItem('somi-closet-mute', muted() ? '0' : '1'); } catch (e) {}
+      soundUI();
+      beep(660, 0.08);
+    });
+    const refresh = () => { saveData = loadSave(); updateSaveUI(); soundUI(); };
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    document.addEventListener('dblclick', e => e.preventDefault());
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    soundUI();
+    updateSaveUI();
+  </script>
+</body>
+</html>
