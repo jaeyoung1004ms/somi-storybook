@@ -212,6 +212,15 @@
 
     @media (max-height: 620px) { .grid-wrap { min-height: 0; } .cards-grid { max-width: calc((100dvh - 150px) * 1.18); gap: 6px; } .card-btn { font-size: 7vh; border-radius: 12px; border-width: 2px; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#0000,#0000),url(art/bg_memory.webp) center/cover;}
+.card-btn{overflow:hidden;padding:0;min-width:0;min-height:0}
+.card-btn img.px{width:82%;height:82%;font-size:inherit;vertical-align:0}
+.card-btn img.px.back{width:100%;height:100%;object-fit:contain}
+.card-btn:not(.flipped):not(.matched){background:#3b2a6b}
+.modal h1 img.px{font-size:1.6em;}
+</style>
 </head>
 <body>
   <div class="app">
@@ -237,7 +246,7 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🧪 마법 물약 기억력 카드</h1>
+      <h1><img class="px" src="art/m_owl.webp" alt=""> 마법 물약 기억력 카드</h1>
       <p>뒤집어진 <b>12장의 마법 카드</b>에서<br/>같은 그림 <b>6짝</b>을 모두 찾아보세요!<br/>다 찾으면 <b>+25 코인</b>을 받아요 🪙</p>
       <button class="big-btn" id="startBtn">✨ 카드 짝 맞추기 시작!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 성공 횟수: 🏆 <span id="startClears">0</span>회</div>
@@ -255,6 +264,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -295,7 +305,7 @@
     }
 
 
-    const SYMBOLS = ['🧪', '💎', '🌙', '🎩', '⭐', '🦄'];
+    const SYMBOLS = ['m_rabbit', 'm_cat', 'm_moon', 'm_mushroom', 'm_heart', 'm_owl'];
     let deck = [];
     let firstIdx = null;
     let secondIdx = null;
@@ -340,12 +350,12 @@
         btn.className = 'card-btn';
         if (card.matched) {
           btn.classList.add('matched');
-          btn.textContent = card.sym;
+          btn.innerHTML = pic(card.sym);
         } else if (card.flipped) {
           btn.classList.add('flipped');
-          btn.textContent = card.sym;
+          btn.innerHTML = pic(card.sym);
         } else {
-          btn.textContent = '❓';
+          btn.innerHTML = pic('m_back', 'back');
         }
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();

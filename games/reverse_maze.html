@@ -227,6 +227,16 @@
     .app button { touch-action: manipulation; }
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar, .msg-bar { grid-column: 1 / -1; } .maze-wrap, .controls { min-height: 0; } .maze-grid { width: calc(100dvh - 125px); height: calc(100dvh - 125px); } .cell { font-size: 6.5vh; min-height: 0; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8ee66,#fff8ee66),url(art/bg_maze.webp) center/cover;}
+.cell img.px{width:92%;height:92%;vertical-align:0}
+.cell{min-width:0;min-height:0;overflow:hidden}
+.cell.wall{background:#5c8f3a url(art/z_bush.webp) center/125% no-repeat;box-shadow:none;image-rendering:pixelated}
+.msg-bar{background:#fffd;border-radius:999px;padding:2px 10px}
+.pill img.px,.msg-bar img.px,.modal img.px{font-size:1.4em}
+.modal h1 img.px{font-size:1.6em}
+</style>
 </head>
 <body>
   <div class="app">
@@ -243,7 +253,7 @@
       </div>
     </div>
 
-    <div class="msg-bar" id="msgBar">별(⭐)을 모으고 깃발(🏁)까지 이동해요!</div>
+    <div class="msg-bar" id="msgBar">별을 모으고 깃발까지 이동해요!</div>
 
     <div class="maze-wrap">
       <div class="maze-grid" id="mazeGrid"></div>
@@ -263,8 +273,8 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🧭 거꾸로 미로 탈출</h1>
-      <p>방향 버튼을 눌러 귀여운 <b>🐰 토끼</b>를 움직여<br/><b>별(⭐)</b>을 모으고 <b>깃발(🏁)</b>까지 가요!<br/>탈출할 때마다 <b>+20 코인</b>을 받아요 🪙</p>
+      <h1><img class="px" src="art/z_compass.webp" alt=""> 거꾸로 미로 탈출</h1>
+      <p>방향 버튼을 눌러 귀여운 <b><img class="px" src="art/z_rabbit.webp" alt=""> 토끼</b>를 움직여<br/><b>별(<img class="px" src="art/gem_star.webp" alt="">)</b>을 모으고 <b>깃발(<img class="px" src="art/z_flag.webp" alt="">)</b>까지 가요!<br/>탈출할 때마다 <b>+20 코인</b>을 받아요 🪙</p>
       <button class="big-btn" id="startBtn">🚩 미로 출발하기!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 탈출 횟수: 🏆 <span id="startClears">0</span>회</div>
     </div>
@@ -272,7 +282,7 @@
 
   <div class="overlay hidden" id="endOverlay">
     <div class="modal">
-      <h1>🎉 미로 탈출 성공!</h1>
+      <h1><img class="px" src="art/z_crown.webp" alt=""> 미로 탈출 성공!</h1>
       <p id="endSummary">별을 모으고 출구에 도착했어요!<br/>보상: <b>+20 코인</b> 🪙</p>
       <button class="big-btn" id="nextBtn">➡️ 다음 미로 도전!</button>
       <div class="save-info">총 모은 코인: 🪙 <span id="endCoins">0</span>개 · 탈출 횟수: 🏆 <span id="endClears">0</span>회</div>
@@ -281,6 +291,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -379,7 +390,7 @@
       isPlaying = true;
       levelEl.textContent = levelIdx + 1;
       starsEl.textContent = stars;
-      msgBar.textContent = '별(⭐)을 모으고 깃발(🏁)까지 이동해요!';
+      msgBar.textContent = '별을 모으고 깃발까지 이동해요!';
       renderMaze();
     }
 
@@ -394,11 +405,11 @@
           else if (v === 3) cell.classList.add('exit');
 
           if (r === pr && c === pc) {
-            cell.textContent = '🐰';
+            cell.innerHTML = pic('z_rabbit');
           } else if (v === 2) {
-            cell.textContent = '⭐';
+            cell.innerHTML = pic('gem_star');
           } else if (v === 3) {
-            cell.textContent = '🏁';
+            cell.innerHTML = pic('z_flag');
           }
           mazeGrid.appendChild(cell);
         }

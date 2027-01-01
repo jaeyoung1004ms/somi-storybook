@@ -238,6 +238,14 @@
     .app button { touch-action: manipulation; }
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar, .msg-bar { grid-column: 1 / -1; } .board-wrap { min-height: 0; } .board { width: calc(100dvh - 125px); height: calc(100dvh - 125px); gap: 2px; } .tray { align-self: center; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8ee55,#fff8ee55),url(art/bg_block.webp) center/cover;}
+.msg-bar{background:#fffd;border-radius:999px;padding:2px 10px}
+.cell,.mini-cell{image-rendering:pixelated}
+.cell.filled{border:0;box-shadow:none}
+.modal h1 img.px{font-size:1.6em;}
+</style>
 </head>
 <body>
   <div class="app">
@@ -264,7 +272,7 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🧩 블록 톡톡! 테트리스 퍼즐</h1>
+      <h1><img class="px" src="art/blk_rainbow.webp" alt=""> 블록 톡톡! 테트리스 퍼즐</h1>
       <p>아래에 놓인 <b>블록을 톡 고른 뒤</b><br/>8×8 판에 올려 <b>가로·세로 한 줄</b>을 채워요!<br/>시간 제한 없이 편안하게 즐길 수 있어요 ✨</p>
       <button class="big-btn" id="startBtn">🧩 퍼즐 시작하기!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
@@ -282,6 +290,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -323,6 +332,8 @@
 
 
     const SIZE = 8;
+    const BLOCK_ART = { '#ff6b6b': 'coral', '#4dabf7': 'sky', '#51cf66': 'mint', '#ffd43b': 'yellow', '#ff922b': 'peach', '#845ef7': 'lavender', '#f06595': 'rainbow', '#20c997': 'mint' };
+    const paint = (el, color) => { el.style.background = `url(art/blk_${BLOCK_ART[color]}.webp) center/112% no-repeat`; };
     const SHAPES = [
       { cells: [[0,0]], color: '#ff6b6b' },
       { cells: [[0,0],[0,1]], color: '#4dabf7' },
@@ -373,7 +384,7 @@
           cell.className = 'cell';
           if (grid[r][c]) {
             cell.classList.add('filled');
-            cell.style.background = grid[r][c];
+            paint(cell, grid[r][c]);
           }
           cell.addEventListener('pointerdown', (e) => {
             e.preventDefault();
@@ -401,7 +412,7 @@
             const mc = document.createElement('div');
             mc.className = 'mini-cell';
             const has = p.cells.some(pt => pt[0] === r && pt[1] === c);
-            if (has) mc.style.background = p.color;
+            if (has) paint(mc, p.color);
             mini.appendChild(mc);
           }
         }

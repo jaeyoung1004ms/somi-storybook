@@ -223,6 +223,18 @@
     .app button { touch-action: manipulation; }
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar { grid-column: 1 / -1; } .sky-stage, .choices-grid { min-height: 0; } .choices-grid { align-content: stretch; } .choice-btn { min-height: 0; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#0000,#0000),url(art/bg_gugudan.webp) center/cover;}
+.sky-stage{background:url(art/bg_gugudan.webp) center bottom/cover}
+.meteor-emoji img.px{font-size:1.7em}
+.deco{position:absolute;width:64px!important;height:64px!important;opacity:.95}
+.deco.moon{left:10px;bottom:10px}.deco.cloud{right:10px;bottom:10px}
+.msg-bar img.px{font-size:1.4em}
+.big-btn img.px{font-size:1.5em;vertical-align:middle}
+.modal h1 img.px{font-size:1.6em;}
+@media (max-height:620px){.deco{display:none}.meteor-emoji img.px{font-size:1em}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -241,8 +253,9 @@
 
     <div class="sky-stage">
       <div class="msg-bar" id="msgBar">별똥별 문제의 정답을 톡! 터뜨려요!</div>
+      <img class="px deco moon" src="art/g_moon.webp" alt=""><img class="px deco cloud" src="art/g_cloud.webp" alt="">
       <div class="meteor-card">
-        <div class="meteor-emoji">🌠</div>
+        <div class="meteor-emoji" id="meteorPic"><img class="px" src="art/met_yellow.webp" alt=""></div>
         <div class="meteor-q" id="questionText">2 × 3 = ?</div>
       </div>
     </div>
@@ -252,7 +265,7 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>🌠 구구단 별똥별 팡팡</h1>
+      <h1><img class="px" src="art/telescope.webp" alt=""> 구구단 별똥별 팡팡</h1>
       <p>반짝이는 별똥별에 적힌 <b>구구단 문제</b>의<br/>정답 버튼을 톡톡 눌러 별을 터뜨려요!<br/>정답을 맞힐 때마다 <b>+5 코인</b>을 받아요 🪙</p>
       <div class="mode-btns">
         <button class="big-btn mint" id="startEasyBtn">😊 쉬움 (2~5단)</button>
@@ -273,6 +286,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -346,6 +360,7 @@
       const b = 1 + Math.floor(Math.random() * 9);
       currentAns = a * b;
       questionText.textContent = `${a} × ${b} = ?`;
+      document.getElementById('meteorPic').innerHTML = pic(['met_yellow', 'met_pink', 'met_blue'][Math.floor(Math.random() * 3)]);
 
       const opts = new Set([currentAns]);
       while (opts.size < 4) {
@@ -382,7 +397,7 @@
         updateSaveUI();
         beep(660, 0.07);
         setTimeout(() => beep(988, 0.12), 65);
-        msgBar.textContent = `🎉 팡! 정답이에요! +${coinGain}코인`;
+        msgBar.innerHTML = `${pic('medal')} 팡! 정답이에요! +${coinGain}코인`;
         setTimeout(() => { if (isPlaying) nextQuestion(); }, 300);
       } else {
         beep(220, 0.12, 'sawtooth');

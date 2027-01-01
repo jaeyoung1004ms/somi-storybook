@@ -237,6 +237,16 @@
     .app button { touch-action: manipulation; }
     @media (max-height: 620px) and (orientation: landscape) { .app { max-width: none; display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr); } .topbar { grid-column: 1 / -1; } .stage, .choices-grid { min-height: 0; } .choices-grid { align-content: stretch; } .choice-btn { min-height: 0; } }
   </style>
+<link rel="stylesheet" href="art/art.css">
+<style>
+body{background:linear-gradient(#fff8ee55,#fff8ee55),url(art/bg_scale.webp) center/cover;}
+.stage img.scale-art{height:min(150px,18vh);width:auto;font-size:inherit;vertical-align:0}
+.stage{gap:10px}
+.pan-label img.px{font-size:1.9em;vertical-align:middle}
+.msg-bar img.px{font-size:1.4em}
+.modal h1 img.px{font-size:1.6em;}
+@media (max-height:620px){.stage img.scale-art{display:none}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -254,14 +264,15 @@
 
     <div class="stage">
       <div class="msg-bar" id="msgBar">양쪽 저울이 똑같아지게 <b>?</b>에 알맞은 수를 골라요!</div>
+      <img class="px scale-art" src="art/scale.webp" alt="">
       <div class="scale-row">
         <div class="pan left">
-          <div class="pan-label">왼쪽 접시</div>
+          <div class="pan-label"><img class="px" id="leftIcon" src="art/apple.webp" alt=""> 왼쪽 접시</div>
           <div class="pan-value" id="leftVal">10 + ?</div>
         </div>
         <div class="equal-sign">=</div>
         <div class="pan right">
-          <div class="pan-label">오른쪽 접시</div>
+          <div class="pan-label"><img class="px" src="art/weight_l.webp" alt=""> 오른쪽 접시</div>
           <div class="pan-value" id="rightVal">15</div>
         </div>
       </div>
@@ -272,7 +283,7 @@
 
   <div class="overlay" id="startOverlay">
     <div class="modal">
-      <h1>⚖️ 마법 저울 숫자 맞추기</h1>
+      <h1><img class="px" src="art/scale.webp" alt=""> 마법 저울 숫자 맞추기</h1>
       <p>양쪽 저울이 똑같이 균형을 이루도록<br/><b>?</b> 자리에 들어갈 <b>알맞은 숫자</b>를 골라요!<br/>정답을 맞힐 때마다 <b>+5 코인</b>을 받아요 🪙</p>
       <button class="big-btn" id="startBtn">⚖️ 문제 풀기 시작!</button>
       <div class="save-info">모은 코인: 🪙 <span id="startCoins">0</span>개 · 최고점수: ⭐ <span id="startBest">0</span>점</div>
@@ -281,6 +292,7 @@
 
   <script>
     // 소미의 놀이터 공통 저장 키. 여러 놀이가 함께 쓰므로 저장 직전에 다시 읽어서 더함
+    const pic = (n, c = '') => `<img class="px ${c}" src="art/${n}.webp" alt="">`;
     const SAVE_KEY = 'somi_playground_save';
     function loadSave() {
       try {
@@ -357,6 +369,7 @@
         rightVal.textContent = `${target}`;
       }
       currentAnswer = ans;
+      document.getElementById('leftIcon').src = `art/${['apple', 'pineapple', 'watermelon', 'weight_s'][Math.floor(Math.random() * 4)]}.webp`;
 
       const opts = new Set([ans]);
       while (opts.size < 4) {
@@ -388,7 +401,7 @@
         updateSaveUI();
         beep(660, 0.08);
         setTimeout(() => beep(880, 0.14), 70);
-        msgBar.textContent = '🎉 딩동댕! 저울이 딱 맞았어요! +5코인';
+        msgBar.innerHTML = `${pic('s_shield')} 딩동댕! 저울이 딱 맞았어요! +5코인`;
         setTimeout(nextQuestion, 450);
       } else {
         beep(220, 0.14, 'sawtooth');

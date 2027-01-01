@@ -56,8 +56,17 @@ ART = [('game01-bunsik-food.png', 3, 3, 'tteokbokki tteokkochi eomuk sundae gimb
        ('game07-flower-items.png', 3, 3, 'tulip sunflower lavender rose_bunch daisy_bunch lilac_bunch basket wrapping letter'),
        ('game08-salon-items.png', 3, 3, 'scissors comb dryer shampoo dye iron ribbon tiara pin'),
        ('game09-pizza-items.png', 3, 3, 'dough sauce cheese pepperoni veggie pizza peel pizzabox cola'),
-       ('game10-gem-items.png', 3, 3, 'gem_ruby gem_sapphire gem_emerald gem_star gem_amethyst gem_shell gem_rainbow wand chest')]
-USE = set('tteokbokki gimbap eomuk pot_tteok cust_somi cust_mom cust_boy cust_granny coin heart sheet_vanilla sheet_berry sheet_choco giftbox bag_white bag_pink strawberry sprinkle cherry cone ice_vanilla ice_berry ice_mint ice_choco melted truffle heartmold mold batter redbean bungeo bungeo_burnt candy_mix sugarpot sunflower tulip basket wrapping ribbon tiara comb scissors dryer dough sauce cheese pepperoni pizza peel pizzabox gem_ruby gem_sapphire gem_emerald gem_star gem_amethyst gem_shell wand chest'.split())
+       ('game10-gem-items.png', 3, 3, 'gem_ruby gem_sapphire gem_emerald gem_star gem_amethyst gem_shell gem_rainbow wand chest'),
+       ('game11-memory-items.png', 3, 3, 'm_back m_rabbit m_cat m_moon m_mushroom m_heart m_potion m_owl m_match'),
+       ('game12-maze-items.png', 3, 3, 'z_rabbit z_carrot z_bush z_stone z_flag z_portal z_compass z_hedgehog z_crown'),
+       ('game13-block-items.png', 3, 3, 'blk_coral blk_sky blk_yellow blk_mint blk_lavender blk_peach blk_rainbow bomb hammer'),
+       ('game14-scale-items.png', 3, 3, 'scale weight_s weight_l apple pineapple watermelon bluepotion s_star s_shield'),
+       ('game15-gugudan-items.png', 3, 3, 'met_yellow met_pink met_blue g_moon g_cloud telescope g_wand g_shield medal')]
+USE = set('tteokbokki gimbap eomuk pot_tteok cust_somi cust_mom cust_boy cust_granny coin heart sheet_vanilla sheet_berry sheet_choco giftbox bag_white bag_pink strawberry sprinkle cherry cone ice_vanilla ice_berry ice_mint ice_choco melted truffle heartmold mold batter redbean bungeo bungeo_burnt candy_mix sugarpot sunflower tulip basket wrapping ribbon tiara comb scissors dryer dough sauce cheese pepperoni pizza peel pizzabox gem_ruby gem_sapphire gem_emerald gem_star gem_amethyst gem_shell wand chest '
+          'm_back m_rabbit m_cat m_moon m_mushroom m_heart m_owl z_rabbit z_bush z_flag z_compass z_crown '
+          'blk_coral blk_sky blk_yellow blk_mint blk_lavender blk_peach blk_rainbow '
+          'scale weight_s weight_l apple pineapple watermelon s_star s_shield '
+          'met_yellow met_pink met_blue g_moon g_cloud telescope g_shield medal'.split())
 
 have = lambda n: os.path.exists(os.path.join(src, n))   # 폴더에 있는 시트만 자름
 for name, c, r, ids in [a for a in ICONS if have(a[0])]:
@@ -70,7 +79,7 @@ for name, c, r, ids in [a for a in ART if have(a[0])]:
             im = im.crop((0, 0, im.width, int(im.height * .52))); im = im.crop(im.getbbox())
             im.save(f'{out}/art/scoop_{i[4:]}.webp', lossless=True)
             im = cut(name, c, r)[ids.split().index(i)]
-        if i.startswith('sheet_') or i in ('cone', 'dough', 'pizza'):   # 겹쳐 쌓는 그림은 여백 없이
+        if i.startswith('sheet_') or i in ('cone', 'dough', 'pizza', 'm_back', 'scale'):   # 겹쳐 쌓는 그림은 여백 없이
             im.save(f'{out}/art/{i}.webp', lossless=True)
         else:
             square(im, 192).save(f'{out}/art/{i}.webp', quality=92)
@@ -97,5 +106,6 @@ if have('game06-tanghulu-items.png'):                           # 청포도 색�
     Image.fromarray(np.dstack([rgb, g[:, :, 3]])).save(f'{out}/art/one_grape.webp', quality=92)
 
 for n, k in [('game01-bunsik-bg', 'bunsik'), ('game02-cake-bg', 'cake'), ('game03-icecream-bg', 'icecream'), ('game04-choco-bg', 'choco'), ('game05-bungeo-bg', 'bungeo'), ('game06-tanghulu-bg', 'tanghulu'),
-             ('game07-flower-bg', 'flower'), ('game08-salon-bg', 'salon'), ('game09-pizza-bg', 'pizza'), ('game10-gem-bg', 'gem')]:
+             ('game07-flower-bg', 'flower'), ('game08-salon-bg', 'salon'), ('game09-pizza-bg', 'pizza'), ('game10-gem-bg', 'gem'),
+             ('game11-memory-bg', 'memory'), ('game12-maze-bg', 'maze'), ('game13-block-bg', 'block'), ('game14-scale-bg', 'scale'), ('game15-gugudan-bg', 'gugudan')]:
     if have(n + '.png'): Image.open(os.path.join(src, n + '.png')).convert('RGB').save(f'{out}/art/bg_{k}.webp', quality=82)
